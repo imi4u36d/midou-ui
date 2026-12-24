@@ -2,8 +2,10 @@
 // Copyright (c) 2026 wangzhuo
 
 import { useState, type ButtonHTMLAttributes } from "react";
+import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 
 import { Icon, type IconName } from "../icon";
+import { omitMotionConflicts, springs } from "../motion";
 import { copyText, cx } from "../utils";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "danger";
@@ -20,13 +22,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const buttonVariants: Record<ButtonVariant, string> = {
   primary: "btn-primary text-on-accent border border-transparent",
   secondary:
-    "bg-white/90 text-ink border border-black/[0.11] shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:bg-well/70 hover:border-black/[0.16] dark:bg-white/[0.045] dark:border-white/[0.10] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] dark:hover:bg-white/[0.08] dark:hover:border-white/[0.16]",
+    "bg-surface text-ink border border-line-strong/80 shadow-[var(--shadow-control)] hover:bg-well/75 hover:border-line-strong dark:bg-white/[0.05] dark:border-white/[0.11] dark:hover:bg-white/[0.09] dark:hover:border-white/[0.18]",
   ghost:
-    "bg-transparent text-ink2 border border-transparent hover:bg-[color-mix(in_oklab,var(--ink)_8%,transparent)] hover:text-ink",
+    "bg-transparent text-ink2 border border-transparent hover:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] hover:text-ink",
   soft:
-    "bg-accent-soft text-accent border border-accent-line/65 hover:bg-[color-mix(in_oklab,var(--accent-fill)_15%,transparent)] hover:border-accent-line",
+    "bg-accent-soft text-accent border border-accent-line/70 hover:bg-accent-soft-hover hover:border-accent-line",
   danger:
-    "bg-[color-mix(in_oklab,var(--bad)_10%,transparent)] text-bad border border-[color-mix(in_oklab,var(--bad)_24%,transparent)] hover:bg-[color-mix(in_oklab,var(--bad)_16%,transparent)]",
+    "bg-[color-mix(in_oklab,var(--bad)_10%,transparent)] text-bad border border-[color-mix(in_oklab,var(--bad)_24%,transparent)] hover:bg-[color-mix(in_oklab,var(--bad)_16%,transparent)] hover:border-[color-mix(in_oklab,var(--bad)_34%,transparent)]",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -46,12 +48,31 @@ function buttonIconSize(size: ButtonSize): number {
   return 15;
 }
 
-export function Spinner({ size = 14 }: { size?: number }) {
+export function Spinner({ size = 14, className }: { size?: number; className?: string }) {
   return (
-    <span
-      className="working-orbit inline-block shrink-0 rounded-full border-[1.6px] border-current border-r-transparent"
-      style={{ width: size, height: size }}
-    />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={cx("working-orbit shrink-0", className)}
+    >
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+        stroke="currentColor"
+        strokeOpacity="0.2"
+        strokeWidth="2.4"
+      />
+      <path
+        d="M12 3a9 9 0 0 1 9 9"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }
 
@@ -67,26 +88,50 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const iconPx = buttonIconSize(size);
+  const isDisabled = Boolean(disabled || loading);
+  const safeProps = omitMotionConflicts(rest as Record<string, unknown>);
   return (
-    <button
+    <motion.button
+      whileTap={isDisabled ? undefined : { scale: 0.965 }}
+      transition={springs.tactile}
       className={cx(
-        "inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap transition-[background-color,border-color,color,filter,transform,box-shadow] duration-150 ease-[var(--ease-spring)] outline-none active:scale-[0.975]",
-        "focus-visible:ring-2 focus-visible:ring-accent/25 disabled:opacity-45 disabled:pointer-events-none",
+        "relative inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,opacity] duration-150 outline-none",
+        "focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-45 disabled:pointer-events-none",
         buttonVariants[variant],
         buttonSizes[size],
         pill && "!rounded-full",
         className,
       )}
-      disabled={disabled || loading}
-      {...rest}
+      disabled={isDisabled}
+      {...(safeProps as HTMLMotionProps<"button">)}
     >
-      {loading ? (
-        <Spinner size={Math.max(11, iconPx - 1)} />
-      ) : icon ? (
-        <Icon name={icon} size={iconPx} className="shrink-0" />
-      ) : null}
+      <AnimatePresence initial={false} mode="popLayout">
+        {loading ? (
+          <motion.span
+            key="spinner"
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.6 }}
+            transition={springs.snappy}
+            className="inline-flex shrink-0"
+          >
+            <Spinner size={Math.max(11, iconPx)} />
+          </motion.span>
+        ) : icon ? (
+          <motion.span
+            key={`icon-${icon}`}
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.7 }}
+            transition={springs.snappy}
+            className="inline-flex shrink-0"
+          >
+            <Icon name={icon} size={iconPx} />
+          </motion.span>
+        ) : null}
+      </AnimatePresence>
       {children}
-    </button>
+    </motion.button>
   );
 }
 
@@ -131,7 +176,11 @@ export function CopyButton({
       size={size}
       title={label}
       aria-label={label}
-      className={cx(copied && "text-good hover:text-good", className)}
+      className={cx(
+        copied &&
+          "bg-[color-mix(in_oklab,var(--good)_10%,transparent)] text-good hover:bg-[color-mix(in_oklab,var(--good)_14%,transparent)] hover:text-good",
+        className,
+      )}
       onClick={async () => {
         if (await copyText(text)) {
           setCopied(true);
@@ -139,14 +188,44 @@ export function CopyButton({
         }
       }}
     >
-      {copied ? (
-        <span key="check" className="inline-flex animate-pop-in">
-          <Icon name="check" size={iconPx} />
-        </span>
-      ) : (
-        <Icon name="copy" size={iconPx} />
-      )}
-      {hasLabel ? (copied ? copiedLabel : label) : null}
+      <AnimatePresence mode="wait" initial={false}>
+        {copied ? (
+          <motion.span
+            key="check"
+            initial={{ opacity: 0, scale: 0.55, rotate: -18 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            exit={{ opacity: 0, scale: 0.55, rotate: 12 }}
+            transition={springs.bouncy}
+            className="inline-flex shrink-0"
+          >
+            <Icon name="check" size={iconPx} strokeWidth={2.2} />
+          </motion.span>
+        ) : (
+          <motion.span
+            key="copy"
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.7 }}
+            transition={springs.snappy}
+            className="inline-flex shrink-0"
+          >
+            <Icon name="copy" size={iconPx} />
+          </motion.span>
+        )}
+      </AnimatePresence>
+      {hasLabel ? (
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={copied ? "copied-lbl" : "copy-lbl"}
+            initial={{ opacity: 0, y: 3 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -3 }}
+            transition={{ duration: 0.14 }}
+          >
+            {copied ? copiedLabel : label}
+          </motion.span>
+        </AnimatePresence>
+      ) : null}
     </Button>
   );
 }

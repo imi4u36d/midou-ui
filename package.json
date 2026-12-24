@@ -1,10 +1,12 @@
 {
   "name": "midou",
-  "version": "0.1.0",
-  "description": "Midou UI —— 从 mimi 沉淀的 React + Tailwind v4 组件库与设计令牌",
+  "version": "0.2.0",
+  "description": "Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库",
   "type": "module",
   "license": "MIT",
-  "sideEffects": ["*.css"],
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -12,7 +14,11 @@
     },
     "./style.css": "./dist/midou.css"
   },
-  "files": ["dist", "src", "README.md"],
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
   "scripts": {
     "dev": "vite demo --config vite.config.ts --port 5174 --strictPort",
     "build": "vite build && tsc -p tsconfig.build.json",
@@ -32,5 +38,9 @@
     "tailwindcss": "^4.1.14",
     "typescript": "^5.9.3",
     "vite": "^7.1.9"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "motion": "^15.0.3"
   }
 }

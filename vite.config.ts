@@ -14,7 +14,14 @@ export default defineConfig({
       fileName: () => "midou.js",
     },
     rollupOptions: {
-      external: ["react", "react-dom", "react/jsx-runtime"],
+      external: [
+        "react",
+        "react-dom",
+        "react/jsx-runtime",
+        "motion",
+        "motion/react",
+        "@phosphor-icons/react",
+      ],
     },
   },
 });

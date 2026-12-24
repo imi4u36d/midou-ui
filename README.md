@@ -1,57 +1,58 @@
 # midou
 
-Midou UI —— 从 [mimi](https://github.com/imi4u36d/mimi) 沉淀出来的一套 React + Tailwind v4
-UI 库：通用组件、图标、设计令牌与动效，全部来自 mimi 前端日常打磨的同一套视觉语言。
+Midou UI v0.2 —— 面向本地 AI 引擎的高质量、多主题、物理动效 React + Tailwind v4 组件库。
 
-- **零运行时依赖**：peer 依赖只有 `react` / `react-dom`（≥19），不绑定 i18n、路由或任何状态库。
-- **自带编译好的样式**：`midou/style.css` 包含全部令牌与组件类，使用方无需再配 Tailwind。
-- **暗色模式**：在 `<html>` 上切换 `.dark` 类即可；应用还可通过 `.reduce-motion` 类或系统
-  `prefers-reduced-motion` 一键关掉动效。
+- **多主题强调色**：内置 7 套经 WCAG 校准的主题色（`ember` / `cobalt` / `emerald` / `violet` / `rose` / `cyan` / `graphite`），支持日间 / 夜间 / 跟随系统，并支持局部 `data-accent` 容器嵌套作用域与自定义品牌色覆盖。
+- **真实物理动效**：基于 `motion/react` 统一弹簧曲线（`snappy` / `smooth` / `gentle` / `popover` / `tactile` / `bouncy`），涵盖共享元素滑动指示器、弹簧开关、SVG 路径绘制勾选、平滑高度折叠与浮层进出场，完整尊重 `.reduce-motion` 与系统 `prefers-reduced-motion`。
+- **向下兼容**：完整保留 v0.1 所有组件 API，升级基于 Phosphor Icons 的 74 枚精美图标（默认 `duotone` 双色风格，支持全局切换 `regular` / `light` / `bold` / `fill` / `thin`）。
+- **自带编译样式**：`midou/style.css` 包含全部令牌与组件类，使用方无需额外配置 Tailwind。
 
 ## 安装与使用
 
 ```bash
-npm install midou
+npm install midou motion
 ```
 
 ```tsx
 import "midou/style.css";
-import { Button, Pill, Switch } from "midou";
+import { MidouProvider, AccentPicker, Toaster, toast, Button, Pill } from "midou";
 
-function Demo() {
-  const [on, setOn] = useState(true);
+function App() {
   return (
-    <div>
-      <Button variant="primary" icon="send">发送</Button>
-      <Pill tone="good" dot>运行中</Pill>
-      <Switch checked={on} onChange={setOn} label="流式输出" />
-    </div>
+    <MidouProvider defaultAccent="cobalt" defaultMode="dark">
+      <AccentPicker showLabels />
+      <Pill tone="good" dot pulse>运行中</Pill>
+      <Button
+        variant="primary"
+        icon="sparkles"
+        onClick={() => toast.success("模型已就绪", "Qwen3-32B · 48.6 tok/s")}
+      >
+        加载模型
+      </Button>
+      <Toaster />
+    </MidouProvider>
   );
 }
 ```
-
-组件 API 与 mimi 的 `src/components/ui.tsx` 保持一致；差别只在文案：库内不内置翻译，
-占位符与按钮标签通过 props 传入（`placeholder`、`label`、`copiedLabel`、`clearLabel`、
-`closeLabel`），缺省为英文，调用方按自己的 i18n 覆盖。
 
 ## 组件清单
 
 | 分组 | 组件 |
 | --- | --- |
+| 主题与动效 | `MidouProvider` `ThemeProvider` `useTheme` `AccentPicker` `ACCENT_PRESETS` `springs` |
 | 按钮 | `Button` `IconButton` `Spinner` `CopyButton` |
 | 表单 | `Input` `SearchInput` `Textarea` `Select` `Slider` `Switch` `Checkbox` `Segmented` `Field` |
-| 浮层 | `Modal` `Popover` `MenuItem` `MenuDivider` `MenuLabel` `Collapsible` `Empty` |
-| 展示 | `Pill` `Tag` `Metric` `Progress` `PulseDot` `SectionHeader` `Row` `MarqueeText` `SwitcherList` |
-| 图标 | `Icon`（56 枚内联 SVG，`IconName` 联合类型） |
-| Hooks | `usePresence` `useClickOutside` `useOverlayEscape` |
+| 卡片与布局 | `Card` `CardHeader` `CardContent` `CardFooter` `StatCard` `SettingsGroup` `Callout` `AppShell` `SidebarNav` `Toolbar` `SplitPane` `Grid` `GridItem` `Divider` `Tabs` `TabPanel` |
+| 浮层与反馈 | `Modal` `Drawer` `Popover` `Tooltip` `MenuItem` `MenuDivider` `MenuLabel` `Collapsible` `Toaster` `toast` `useToast` `Empty` |
+| 数据与 AI | `Pill` `Tag` `Metric` `Sparkline` `ResourceMeter` `ThinkingIndicator` `Progress` `PulseDot` `Skeleton` `Kbd` `SectionHeader` `Row` `MarqueeText` `SwitcherList` |
+| 图标 | `Icon`（74 枚 Phosphor 图标，默认 `duotone` 双色，支持 `IconWeight` 全局切换） |
+| Hooks | `usePresence` `useClickOutside` `useOverlayEscape` `useReducedMotionPreference` |
 | 工具 | `cx` `copyText` |
 
-## 设计令牌
+## 多主题定制
 
-主题色板、中性色、动效曲线全部以 CSS 变量定义在 `:root` / `.dark`（见 `src/theme.css`），
-并映射为 Tailwind 工具类（`bg-surface`、`text-ink2`、`border-line`、`bg-accent-soft` 等）。
-使用方可以直接改这些变量做品牌定制，也可以在 Tailwind v4 项目里 `@source` midou 源码
-自行编译工具类（`src/theme.css` 使用 `source(none)` + 显式 `@source "./"`，构建产物只含库自身用到的类）。
+- 通过 `<MidouProvider defaultAccent="emerald" defaultMode="system">` 管理全局主题；传 `applyToDocument={false}` 可对局部区域应用独立主题。
+- 也可直接在任意 DOM 节点上设置 `data-accent="violet"` 或覆盖 `--accent` / `--accent-fill` CSS 变量，所有派生色（`--accent-soft` / `--accent-line` / `--accent-ring` / `--shadow-accent`）自动重算。
 
 ## 开发
 
@@ -61,14 +62,6 @@ npm run dev        # demo 预览页（http://127.0.0.1:5174）
 npm run typecheck  # tsc --noEmit（src + demo）
 npm run build      # vite 库构建 + d.ts → dist/
 ```
-
-`demo/` 是组件预览页，覆盖全部组件的明暗两套主题；改组件时顺手在 demo 里补一个用例。
-
-## 与 mimi 的关系
-
-midou 沉淀自 mimi 前端的通用 UI 层，mimi 后续可直接切换为依赖 midou。以下 mimi 专属
-组件**不在**库内（依赖应用资产、Tauri API 或页面级样式）：`AppMark`、`EngineMark`、
-`engineColor`、`LocalImage`、`PanelToolbar`、`Sparkline`、`ToastHost`、输入框镜像层等。
 
 ## 许可
 
