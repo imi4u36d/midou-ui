@@ -44,6 +44,7 @@ function App() {
 | 表单 | `Input` `SearchInput` `Textarea` `Select` `Slider` `Switch` `Checkbox` `Segmented` `Field` |
 | 卡片与布局 | `Card` `CardHeader` `CardContent` `CardFooter` `StatCard` `SettingsGroup` `Callout` `AppShell` `SidebarNav` `Toolbar` `SplitPane` `Grid` `GridItem` `Divider` `Tabs` `TabPanel` |
 | 浮层与反馈 | `Modal` `Drawer` `Popover` `Tooltip` `MenuItem` `MenuDivider` `MenuLabel` `Collapsible` `Toaster` `toast` `useToast` `Empty` |
+| 动画交互 | `Reveal` `StaggerList` `StaggerItem` `AnimatedNumber` `SpotlightCard` `Magnetic` `MorphPill` `GlowFrame` `StreamingText` |
 | 数据与 AI | `Pill` `Tag` `Metric` `Sparkline` `ResourceMeter` `ThinkingIndicator` `Progress` `PulseDot` `Skeleton` `Kbd` `SectionHeader` `Row` `MarqueeText` `SwitcherList` |
 | 图标 | `Icon`（74 枚 Phosphor 图标，默认 `duotone` 双色，支持 `IconWeight` 全局切换） |
 | Hooks | `usePresence` `useClickOutside` `useOverlayEscape` `useReducedMotionPreference` |

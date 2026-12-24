@@ -2,10 +2,12 @@
 // Copyright (c) 2026 wangzhuo
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 
 import {
   ACCENT_PRESETS,
   AccentPicker,
+  AnimatedNumber,
   AppShell,
   Button,
   Callout,
@@ -20,11 +22,13 @@ import {
   Drawer,
   Empty,
   Field,
+  GlowFrame,
   Grid,
   Icon,
   IconButton,
   Input,
   Kbd,
+  Magnetic,
   MarqueeText,
   MenuDivider,
   MenuItem,
@@ -32,11 +36,13 @@ import {
   Metric,
   MidouProvider,
   Modal,
+  MorphPill,
   Pill,
   Popover,
   Progress,
   PulseDot,
   ResourceMeter,
+  Reveal,
   Row,
   SearchInput,
   SectionHeader,
@@ -49,7 +55,11 @@ import {
   Sparkline,
   Spinner,
   SplitPane,
+  SpotlightCard,
+  StaggerItem,
+  StaggerList,
   StatCard,
+  StreamingText,
   Switch,
   SwitcherList,
   TabPanel,
@@ -61,6 +71,7 @@ import {
   Toolbar,
   Tooltip,
   copyText,
+  springs,
   toast,
   useClickOutside,
   useOverlayEscape,
@@ -68,8 +79,10 @@ import {
   type IconName,
   type IconWeight,
   type SidebarNavGroup,
+  type SpringPreset,
   type SwitcherGroup,
   type ThinkingVariant,
+  type Tone,
 } from "../src";
 
 const ICON_NAMES: IconName[] = [
@@ -86,7 +99,51 @@ const ICON_NAMES: IconName[] = [
   "brain", "database", "gauge", "microphone", "waveform", "code", "key", "lock",
 ];
 
-type DemoTab = "overview" | "layout" | "buttons" | "forms" | "data" | "overlays" | "icons";
+type DemoTab = "overview" | "layout" | "motion" | "buttons" | "forms" | "data" | "overlays" | "icons";
+
+type EnginePhase = "idle" | "loading" | "thinking" | "streaming" | "done" | "error";
+
+const ENGINE_PHASES: Array<{
+  key: EnginePhase;
+  label: string;
+  pillLabel: string;
+  meta: string;
+  tone: Tone;
+  icon: IconName;
+  tps: number;
+  vram: number;
+  tokens: number;
+}> = [
+  { key: "idle", label: "空闲", pillLabel: "引擎待命", meta: "0.0 tok/s", tone: "neutral", icon: "cpu", tps: 0, vram: 18.4, tokens: 0 },
+  { key: "loading", label: "加载权重", pillLabel: "正在加载权重…", meta: "64%", tone: "info", icon: "download", tps: 0, vram: 21.8, tokens: 0 },
+  { key: "thinking", label: "深度思考", pillLabel: "Reasoning…", meta: "1.4s", tone: "accent", icon: "brain", tps: 18.2, vram: 23.6, tokens: 128 },
+  { key: "streaming", label: "流式输出", pillLabel: "正在生成", meta: "48.6 tok/s", tone: "good", icon: "waveform", tps: 48.6, vram: 24.4, tokens: 1024 },
+  { key: "done", label: "已完成", pillLabel: "生成完成", meta: "1,284 tok", tone: "good", icon: "checkCircle", tps: 46.2, vram: 22.0, tokens: 1284 },
+  { key: "error", label: "异常", pillLabel: "显存不足", meta: "OOM", tone: "bad", icon: "alertCircle", tps: 0, vram: 63.8, tokens: 342 },
+];
+
+const SPRING_META: Array<{
+  key: SpringPreset;
+  spec: string;
+  desc: string;
+}> = [
+  { key: "tactile", spec: "560 / 34 / 0.7", desc: "按钮按压与磁吸回弹" },
+  { key: "snappy", spec: "520 / 32 / 0.8", desc: "开关、徽章、状态切换" },
+  { key: "smooth", spec: "420 / 34 / 0.9", desc: "Tabs、Segmented 滑动指示器" },
+  { key: "popover", spec: "480 / 32 / 0.75", desc: "菜单、Tooltip、Toast 弹层" },
+  { key: "gentle", spec: "320 / 30 / 0.95", desc: "Modal、Drawer、卡片入场" },
+  { key: "bouncy", spec: "460 / 22 / 0.7", desc: "复制成功、点赞等点缀回弹" },
+];
+
+const INITIAL_QUEUE = [
+  { id: "q1", title: "Qwen3 32B · 长文档摘要", meta: "48.6 tok/s", tone: "good" as Tone },
+  { id: "q2", title: "DeepSeek-R1 · 代码审查", meta: "推理中", tone: "accent" as Tone },
+  { id: "q3", title: "BGE-M3 · 向量索引构建", meta: "排队中", tone: "info" as Tone },
+  { id: "q4", title: "Whisper-Large · 会议转写", meta: "已完成", tone: "neutral" as Tone },
+];
+
+const STREAM_SAMPLE =
+  "Midou v0.2 采用真实物理弹簧系统驱动微交互，结合多主题 CSS 变量与 Phosphor 双色图标，在本地 AI 引擎（如 Apple Silicon Metal 推理）下保持 120Hz 顺滑手感与清晰层次。";
 
 const MODEL_PRESETS = {
   qwen3: { name: "Qwen3 32B", quant: "4-bit MLX", weights: 18.4, kv: 3.6, runtime: 1.8, baseTps: 46.2 },
@@ -142,6 +199,51 @@ function DemoInner() {
   const [shellCollapsed, setShellCollapsed] = useState(false);
   const [shellInspectorOpen, setShellInspectorOpen] = useState(true);
   const [shellNav, setShellNav] = useState("overview");
+  const [phase, setPhase] = useState<EnginePhase>("streaming");
+  const [autoPhase, setAutoPhase] = useState(false);
+  const [springOn, setSpringOn] = useState<Record<SpringPreset, boolean>>({
+    tactile: false,
+    snappy: false,
+    smooth: false,
+    popover: false,
+    gentle: false,
+    bouncy: false,
+  });
+  const [tiltEnabled, setTiltEnabled] = useState(true);
+  const [glowActive, setGlowActive] = useState(true);
+  const [queue, setQueue] = useState(INITIAL_QUEUE);
+  const [queueSeed, setQueueSeed] = useState(0);
+  const [streamSeed, setStreamSeed] = useState(0);
+  const [revealSeed, setRevealSeed] = useState(0);
+  const [queueSeq, setQueueSeq] = useState(5);
+
+  const activePhase =
+    ENGINE_PHASES.find((p) => p.key === phase) ?? ENGINE_PHASES[0];
+
+  useEffect(() => {
+    if (!autoPhase) return;
+    const timer = window.setInterval(() => {
+      setPhase((prev) => {
+        const idx = ENGINE_PHASES.findIndex((p) => p.key === prev);
+        return ENGINE_PHASES[(idx + 1) % ENGINE_PHASES.length].key;
+      });
+    }, 1800);
+    return () => window.clearInterval(timer);
+  }, [autoPhase]);
+
+  const fireAllSprings = () => {
+    setSpringOn((prev) => {
+      const next = !prev.smooth;
+      return {
+        tactile: next,
+        snappy: next,
+        smooth: next,
+        popover: next,
+        gentle: next,
+        bouncy: next,
+      };
+    });
+  };
 
   const activeModel = MODEL_PRESETS[model];
   const currentTps = tpsSeries[tpsSeries.length - 1];
@@ -412,7 +514,8 @@ function DemoInner() {
             onChange={setTab}
             options={[
               { value: "overview", label: "多主题预览", icon: "palette", badge: 7 },
-              { value: "layout", label: "卡片与布局", icon: "sidebar", badge: "新" },
+              { value: "layout", label: "卡片与布局", icon: "sidebar" },
+              { value: "motion", label: "动画交互", icon: "sparkles", badge: "新" },
               { value: "buttons", label: "按钮与提示", icon: "bolt" },
               { value: "forms", label: "表单控件", icon: "sliders" },
               { value: "data", label: "数据与 AI", icon: "cpu" },
@@ -856,6 +959,336 @@ function DemoInner() {
                   />
                 </AppShell>
               </div>
+            </div>
+          ) : null}
+
+          {tab === "motion" ? (
+            <div className="demo-section demo-stack" style={{ gap: 24 }}>
+              {/* 1. 灵动状态胶囊 + 物理弹簧数字 */}
+              <div>
+                <SectionHeader
+                  title="灵动状态胶囊 (MorphPill) 与弹簧数字 (AnimatedNumber)"
+                  detail="模拟本地 AI 引擎全生命周期状态流转：宽度、图标、色调与关键指标全部由弹簧无缝插值。"
+                  actions={
+                    <Button
+                      size="xs"
+                      variant={autoPhase ? "soft" : "secondary"}
+                      icon={autoPhase ? "pause" : "play"}
+                      onClick={() => setAutoPhase((prev) => !prev)}
+                    >
+                      {autoPhase ? "停止轮播" : "自动演示流程"}
+                    </Button>
+                  }
+                />
+                <Card padding="md" className="demo-stack">
+                  <div className="demo-row-between" style={{ gap: 14 }}>
+                    <MorphPill
+                      stateKey={activePhase.key}
+                      tone={activePhase.tone}
+                      label={activePhase.pillLabel}
+                      meta={activePhase.meta}
+                      leading={
+                        activePhase.key === "loading" ? (
+                          <Spinner size={13} />
+                        ) : activePhase.key === "streaming" ? (
+                          <PulseDot size={6} color="var(--good)" active />
+                        ) : (
+                          <Icon name={activePhase.icon} size={14} />
+                        )
+                      }
+                    />
+                    <Segmented<EnginePhase>
+                      size="sm"
+                      value={phase}
+                      onChange={(next) => {
+                        setAutoPhase(false);
+                        setPhase(next);
+                      }}
+                      options={ENGINE_PHASES.map((p) => ({ value: p.key, label: p.label }))}
+                    />
+                  </div>
+                  <Divider />
+                  <Grid cols={3} gap="md" className="demo-responsive-grid">
+                    <Card variant="well" padding="sm">
+                      <div className="demo-label" style={{ marginBottom: 4 }}>实时解码吞吐</div>
+                      <div className="text-[26px] font-bold tracking-[-0.03em] text-ink">
+                        <AnimatedNumber value={activePhase.tps} decimals={1} suffix=" tok/s" />
+                      </div>
+                    </Card>
+                    <Card variant="well" padding="sm">
+                      <div className="demo-label" style={{ marginBottom: 4 }}>统一内存占用</div>
+                      <div className="text-[26px] font-bold tracking-[-0.03em] text-ink">
+                        <AnimatedNumber value={activePhase.vram} decimals={1} suffix=" GB" />
+                      </div>
+                    </Card>
+                    <Card variant="well" padding="sm">
+                      <div className="demo-label" style={{ marginBottom: 4 }}>累计生成 Token</div>
+                      <div className="text-[26px] font-bold tracking-[-0.03em] text-ink">
+                        <AnimatedNumber
+                          value={activePhase.tokens}
+                          format={(n) => Math.round(n).toLocaleString()}
+                          suffix=" tok"
+                        />
+                      </div>
+                    </Card>
+                  </Grid>
+                </Card>
+              </div>
+
+              {/* 2. 物理弹簧曲线实验室 */}
+              <div>
+                <SectionHeader
+                  title="物理弹簧实验室 (springs)"
+                  detail="点击任意轨道或「同步发射」，直观对比 6 套内置弹簧曲线（刚度 / 阻尼 / 质量）的回弹手感。"
+                  actions={
+                    <Button size="xs" variant="primary" icon="bolt" onClick={fireAllSprings}>
+                      同步发射
+                    </Button>
+                  }
+                />
+                <Card padding="md" className="demo-stack-sm">
+                  {SPRING_META.map((item) => {
+                    const active = springOn[item.key];
+                    return (
+                      <div
+                        key={item.key}
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "minmax(150px, 190px) minmax(0, 1fr)",
+                          alignItems: "center",
+                          gap: 14,
+                        }}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-[12px] font-semibold text-ink">
+                              {item.key}
+                            </span>
+                            <Tag>{item.spec}</Tag>
+                          </div>
+                          <div className="text-[11px] text-ink3" style={{ marginTop: 2 }}>
+                            {item.desc}
+                          </div>
+                        </div>
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`发射 ${item.key} 弹簧`}
+                          className="demo-spring-track"
+                          onClick={() =>
+                            setSpringOn((prev) => ({ ...prev, [item.key]: !prev[item.key] }))
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setSpringOn((prev) => ({ ...prev, [item.key]: !prev[item.key] }));
+                            }
+                          }}
+                          style={{ justifyContent: active ? "flex-end" : "flex-start" }}
+                        >
+                          <motion.span
+                            layout
+                            transition={springs[item.key]}
+                            className="demo-spring-puck"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </Card>
+              </div>
+
+              {/* 3. SpotlightCard 聚光卡 + GlowFrame 流光框 */}
+              <div>
+                <SectionHeader
+                  title="光标聚光卡 (SpotlightCard) 与流光描边 (GlowFrame)"
+                  detail="基于 useMotionValue 零重渲染追踪光标，120fps 顺滑响应；GlowFrame 兼容 WKWebView / Safari 15。"
+                  actions={
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-[12px] text-ink2 select-none">
+                      <Switch checked={tiltEnabled} onChange={setTiltEnabled} label="3D 微倾" />
+                      <span>3D 微倾</span>
+                    </label>
+                  }
+                />
+                <Grid cols={3} gap="md" className="demo-responsive-grid">
+                  {[
+                    { icon: "brain" as IconName, title: "本地隐私推理", desc: "移动鼠标感受随光标游走的主题色柔光与边缘高光描边。" },
+                    { icon: "waveform" as IconName, title: "实时流式响应", desc: "全部动画属性均运行在 GPU 合成层，不触发 React 重渲染。" },
+                    { icon: "palette" as IconName, title: "多主题自适应", desc: "切换顶部任意主题色，聚光晕与流光束即时同步更新。" },
+                  ].map((card) => (
+                    <SpotlightCard key={card.title} tilt={tiltEnabled} padding="md">
+                      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-[10px] border border-line bg-well text-accent">
+                        <Icon name={card.icon} size={18} />
+                      </div>
+                      <div className="text-[13.5px] font-semibold text-ink">{card.title}</div>
+                      <p style={{ margin: "6px 0 0", fontSize: 12, lineHeight: 1.55, color: "var(--ink2)" }}>
+                        {card.desc}
+                      </p>
+                    </SpotlightCard>
+                  ))}
+                </Grid>
+
+                <div style={{ marginTop: 14 }}>
+                  <GlowFrame active={glowActive}>
+                    <div className="demo-row-between" style={{ gap: 12, padding: "16px 18px" }}>
+                      <div className="min-w-0" style={{ flex: 1 }}>
+                        <div className="flex items-center gap-2" style={{ marginBottom: 6 }}>
+                          <Icon name="sparkles" size={16} className="text-accent" />
+                          <span className="text-[13px] font-semibold text-ink">AI 对话输入框 / 流光状态容器</span>
+                          <Pill tone={glowActive ? "accent" : "neutral"} dot pulse={glowActive} className="!h-[18px] !px-2 !text-[10px]">
+                            {glowActive ? "推理流光中" : "已静默"}
+                          </Pill>
+                        </div>
+                        <p style={{ margin: 0, fontSize: 12, color: "var(--ink2)" }}>
+                          适合包裹正在生成响应的输入框或活跃 Agent 任务卡片，无需 CSS @property。
+                        </p>
+                      </div>
+                      <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 text-[12px] text-ink2 select-none">
+                        <Switch checked={glowActive} onChange={setGlowActive} label="激活流光" />
+                        <span>流光</span>
+                      </label>
+                    </div>
+                  </GlowFrame>
+                </div>
+              </div>
+
+              {/* 4. 磁吸微交互 + 错峰列表编排 */}
+              <Grid cols={2} gap="md" className="demo-responsive-grid-2">
+                <Card padding="md" className="demo-stack">
+                  <SectionHeader
+                    title="磁吸交互 (Magnetic)"
+                    detail="指针靠近时轻柔吸附并跟随偏移，离开后以 tactile 弹簧归位。"
+                  />
+                  <div className="demo-flex" style={{ gap: 14, padding: "12px 4px" }}>
+                    <Magnetic>
+                      <Button variant="primary" icon="send">发送指令</Button>
+                    </Magnetic>
+                    <Magnetic>
+                      <Button variant="soft" icon="sparkles">优化提示词</Button>
+                    </Magnetic>
+                    <Magnetic>
+                      <IconButton variant="secondary" size="icon" icon="microphone" label="语音输入" />
+                    </Magnetic>
+                    <Magnetic>
+                      <IconButton variant="secondary" size="icon" icon="heart" label="收藏" />
+                    </Magnetic>
+                  </div>
+                  <Divider label="Reveal 方向入场" />
+                  <div className="demo-row-between">
+                    <span className="text-[12px] text-ink3">带模糊消散的物理浮现</span>
+                    <Button size="xs" variant="ghost" icon="refresh" onClick={() => setRevealSeed((s) => s + 1)}>
+                      重播浮现
+                    </Button>
+                  </div>
+                  <Grid cols={3} gap="sm" key={revealSeed}>
+                    <Reveal direction="up" delay={0}>
+                      <Card variant="well" padding="sm" className="text-center text-[11.5px] font-medium text-ink2">Up 浮入</Card>
+                    </Reveal>
+                    <Reveal direction="left" delay={0.08}>
+                      <Card variant="well" padding="sm" className="text-center text-[11.5px] font-medium text-ink2">Left 滑入</Card>
+                    </Reveal>
+                    <Reveal direction="none" delay={0.16}>
+                      <Card variant="well" padding="sm" className="text-center text-[11.5px] font-medium text-ink2">Blur 聚焦</Card>
+                    </Reveal>
+                  </Grid>
+                </Card>
+
+                <Card padding="md" className="demo-stack">
+                  <SectionHeader
+                    title="错峰列表编排 (StaggerList)"
+                    detail="新增、移除或重排任务时触发平滑 layout 重排。"
+                    actions={
+                      <div className="demo-flex" style={{ gap: 6 }}>
+                        <Button
+                          size="xs"
+                          variant="soft"
+                          icon="plus"
+                          onClick={() => {
+                            const id = `q${queueSeq}`;
+                            setQueueSeq((n) => n + 1);
+                            setQueue((prev) => [
+                              { id, title: `新推理任务 #${queueSeq}`, meta: "刚加入", tone: "accent" },
+                              ...prev,
+                            ]);
+                          }}
+                        >
+                          新增
+                        </Button>
+                        <Button
+                          size="xs"
+                          variant="secondary"
+                          onClick={() => setQueue((prev) => [...prev].sort(() => Math.random() - 0.5))}
+                        >
+                          洗牌
+                        </Button>
+                        <Button
+                          size="xs"
+                          variant="ghost"
+                          icon="refresh"
+                          onClick={() => {
+                            setQueue(INITIAL_QUEUE);
+                            setQueueSeed((s) => s + 1);
+                          }}
+                        >
+                          重播
+                        </Button>
+                      </div>
+                    }
+                  />
+                  <StaggerList key={queueSeed} className="demo-stack-sm">
+                    <AnimatePresence initial={false}>
+                      {queue.map((item) => (
+                        <StaggerItem key={item.id}>
+                          <div
+                            className="demo-row-between rounded-[10px] border border-line bg-well/65"
+                            style={{ padding: "8px 10px" }}
+                          >
+                            <div className="flex min-w-0 items-center gap-2">
+                              <Pill tone={item.tone} dot className="!h-[18px] !px-1.5 !text-[10px]">
+                                {item.meta}
+                              </Pill>
+                              <span className="truncate text-[12px] font-medium text-ink">
+                                {item.title}
+                              </span>
+                            </div>
+                            <IconButton
+                              size="iconXs"
+                              variant="ghost"
+                              icon="close"
+                              label="移除任务"
+                              onClick={() => setQueue((prev) => prev.filter((q) => q.id !== item.id))}
+                            />
+                          </div>
+                        </StaggerItem>
+                      ))}
+                    </AnimatePresence>
+                  </StaggerList>
+                </Card>
+              </Grid>
+
+              {/* 5. StreamingText 流式文字渐显 */}
+              <Card padding="md" className="demo-stack">
+                <SectionHeader
+                  title="AI 流式文字渐显 (StreamingText)"
+                  detail="中英混排智能分词（中文逐字、英文逐词），带柔焦渐显与呼吸光标。"
+                  actions={
+                    <Button
+                      size="xs"
+                      variant="primary"
+                      icon="refresh"
+                      onClick={() => setStreamSeed((s) => s + 1)}
+                    >
+                      重播流式生成
+                    </Button>
+                  }
+                />
+                <div
+                  className="rounded-[12px] border border-line bg-well/60 text-[13.5px] leading-[1.75] text-ink"
+                  style={{ padding: "14px 16px", minHeight: 74 }}
+                >
+                  <StreamingText key={streamSeed} text={STREAM_SAMPLE} speedMs={28} />
+                </div>
+              </Card>
             </div>
           ) : null}
 
