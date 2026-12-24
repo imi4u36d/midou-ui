@@ -44,6 +44,8 @@ function App() {
 | 表单 | `Input` `SearchInput` `Textarea` `Select` `Slider` `Switch` `Checkbox` `Segmented` `Field` |
 | 卡片与布局 | `Card` `CardHeader` `CardContent` `CardFooter` `StatCard` `SettingsGroup` `Callout` `AppShell` `SidebarNav` `Toolbar` `SplitPane` `Grid` `GridItem` `Divider` `Tabs` `TabPanel` |
 | 浮层与反馈 | `Modal` `Drawer` `Popover` `Tooltip` `MenuItem` `MenuDivider` `MenuLabel` `Collapsible` `Toaster` `toast` `useToast` `Empty` |
+| 菜单栏弹窗（MIMI / Splash） | `MenuBarPanel` `TrayHeader` `TrayActionGrid` `TrayActionButton` `TrayTrendCard` `TrayMetricTile` `TraySessionList` `TraySessionRow` |
+| 数据图表 | `AreaChart` `BarChart` `DonutChart` `RadialGauge` `MiniRing` `HeatmapChart` |
 | 对话输入（MIMI / MINA） | `Composer` `SendButton` `AttachButton` `VoiceButton` `ComposerToggle` `ReasoningPicker` `ModelTrigger` `AttachmentChip` |
 | 动画交互 | `Reveal` `StaggerList` `StaggerItem` `AnimatedNumber` `SpotlightCard` `Magnetic` `MorphPill` `GlowFrame` `StreamingText` |
 | 数据与 AI | `Pill` `Tag` `Metric` `Sparkline` `ResourceMeter` `ThinkingIndicator` `Progress` `PulseDot` `Skeleton` `Kbd` `SectionHeader` `Row` `MarqueeText` `SwitcherList` |

@@ -1,6 +1,6 @@
 {
   "name": "midou",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库",
   "type": "module",
   "license": "MIT",

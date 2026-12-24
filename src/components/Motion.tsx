@@ -471,32 +471,30 @@ export function GlowFrame({
 
   return (
     <div
-      className={cx("relative overflow-hidden p-[1.5px]", className)}
+      className={cx("relative p-[1.5px]", className)}
       style={{ borderRadius: radius }}
     >
-      {/* 静态底边框 */}
+      {/* 静态底边框与旋转主题色流光束（独立 overflow-hidden，不裁剪内部弹出浮层） */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-line-strong/75"
-        style={{ borderRadius: radius }}
-      />
-      {/* 旋转主题色流光束 */}
-      <motion.span
-        aria-hidden="true"
-        initial={false}
-        animate={{ opacity: active ? 1 : 0 }}
-        transition={{ duration: 0.35, ease: easings.smooth }}
-        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-line-strong/75"
         style={{ borderRadius: radius }}
       >
-        <span
-          className="animate-beam-spin block aspect-square w-[220%] shrink-0"
-          style={{
-            background:
-              "conic-gradient(from 0deg, transparent 0deg, transparent 220deg, var(--accent-line) 275deg, var(--accent-fill) 315deg, transparent 360deg)",
-          }}
-        />
-      </motion.span>
+        <motion.span
+          initial={false}
+          animate={{ opacity: active ? 1 : 0 }}
+          transition={{ duration: 0.35, ease: easings.smooth }}
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
+        >
+          <span
+            className="animate-beam-spin block aspect-square w-[220%] shrink-0"
+            style={{
+              background:
+                "conic-gradient(from 0deg, transparent 0deg, transparent 220deg, var(--accent-line) 275deg, var(--accent-fill) 315deg, transparent 360deg)",
+            }}
+          />
+        </motion.span>
+      </span>
       {/* 内层实体表面 */}
       <div
         className={cx("relative z-10 bg-surface", innerClassName)}

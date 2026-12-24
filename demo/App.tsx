@@ -9,8 +9,10 @@ import {
   AccentPicker,
   AnimatedNumber,
   AppShell,
+  AreaChart,
   AttachButton,
   AttachmentChip,
+  BarChart,
   Button,
   Callout,
   Card,
@@ -23,22 +25,26 @@ import {
   ComposerToggle,
   CopyButton,
   Divider,
+  DonutChart,
   Drawer,
   Empty,
   Field,
   GlowFrame,
   Grid,
+  HeatmapChart,
   Icon,
   IconButton,
   Input,
   Kbd,
   Magnetic,
   MarqueeText,
+  MenuBarPanel,
   MenuDivider,
   MenuItem,
   MenuLabel,
   Metric,
   MidouProvider,
+  MiniRing,
   Modal,
   ModelTrigger,
   MorphPill,
@@ -46,6 +52,7 @@ import {
   Popover,
   Progress,
   PulseDot,
+  RadialGauge,
   ReasoningPicker,
   ResourceMeter,
   Reveal,
@@ -77,6 +84,13 @@ import {
   Toaster,
   Toolbar,
   Tooltip,
+  TrayActionButton,
+  TrayActionGrid,
+  TrayHeader,
+  TrayMetricTile,
+  TraySessionList,
+  TraySessionRow,
+  TrayTrendCard,
   VoiceButton,
   copyText,
   springs,
@@ -85,6 +99,10 @@ import {
   useOverlayEscape,
   useTheme,
   type AttachmentKind,
+  type ChartSeries,
+  type ComposerGlowMode,
+  type DonutSlice,
+  type HeatmapCell,
   type IconName,
   type IconWeight,
   type ReasoningOption,
@@ -111,7 +129,73 @@ const ICON_NAMES: IconName[] = [
   "paperclip", "fileText", "camera",
 ];
 
-type DemoTab = "composer" | "overview" | "layout" | "motion" | "buttons" | "forms" | "data" | "overlays" | "icons";
+type DemoTab = "menubar" | "charts" | "composer" | "overview" | "layout" | "motion" | "controls" | "data" | "overlays" | "icons";
+
+const CHART_RANGES: Record<"24h" | "7d" | "30d", { labels: string[]; series: ChartSeries[] }> = {
+  "24h": {
+    labels: ["00:00", "04:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"],
+    series: [
+      { key: "decode", label: "解码速率", data: [38, 42, 68, 124, 152, 188, 204, 176, 148, 112] },
+      { key: "prefill", label: "首字延迟 (ms)", data: [148, 140, 126, 118, 132, 146, 158, 142, 130, 122] },
+    ],
+  },
+  "7d": {
+    labels: ["周一", "周二", "周三", "周四", "周五", "周六", "周日"],
+    series: [
+      { key: "decode", label: "解码速率", data: [112, 138, 162, 184, 206, 142, 128] },
+      { key: "prefill", label: "首字延迟 (ms)", data: [134, 128, 142, 155, 164, 120, 116] },
+    ],
+  },
+  "30d": {
+    labels: ["1日", "5日", "10日", "15日", "20日", "25日", "30日"],
+    series: [
+      { key: "decode", label: "解码速率", data: [84, 108, 134, 156, 172, 198, 212] },
+      { key: "prefill", label: "首字延迟 (ms)", data: [172, 162, 154, 148, 142, 138, 129] },
+    ],
+  },
+};
+
+const BAR_LABELS = ["Qwen3 32B", "DeepSeek-R1", "Llama 3.3", "Gemma 3"];
+const BAR_SERIES: ChartSeries[] = [
+  { key: "prompt", label: "Prompt (K)", data: [128, 96, 164, 72], color: "var(--accent-fill)" },
+  { key: "completion", label: "Completion (K)", data: [84, 112, 94, 58], color: "var(--good)" },
+];
+
+const DONUT_MEMORY: DonutSlice[] = [
+  { key: "weights", label: "模型权重", value: 38.4, color: "var(--accent-fill)" },
+  { key: "kv", label: "KV Cache", value: 14.2, color: "var(--good)" },
+  { key: "runtime", label: "推理运行时", value: 6.8, color: "var(--warn)" },
+  { key: "os", label: "系统预留", value: 8.3, color: "var(--bad)" },
+];
+
+const HEATMAP_DATA: HeatmapCell[] = Array.from({ length: 308 }, (_, idx) => {
+  const wave = Math.sin(idx * 0.42) * 18 + Math.cos(idx * 0.17) * 14;
+  const burst = idx % 11 === 0 ? 36 : idx % 7 === 0 ? -12 : 0;
+  const val = Math.max(0, Math.round(20 + wave + burst));
+  const week = Math.floor(idx / 7) + 1;
+  const day = (idx % 7) + 1;
+  return { label: `第${week}周 · 周${["一", "二", "三", "四", "五", "六", "日"][day - 1]}`, value: val };
+});
+
+interface TraySessionItem {
+  id: string;
+  phase: string;
+  phaseTone: Tone;
+  model: string;
+  generated: string;
+  speed: string;
+}
+
+const INITIAL_TRAY_SESSIONS: TraySessionItem[] = [
+  {
+    id: "s1",
+    phase: "预填",
+    phaseTone: "info",
+    model: "Qwen4-35B-A3B-GSQ-RCO-GGUF--Qwen4-35B-A3B-Q4_K_M",
+    generated: "已生成 0 tok",
+    speed: "4.9K tok/s",
+  },
+];
 
 type EffortLevel = "off" | "low" | "medium" | "high" | "max";
 
@@ -198,7 +282,7 @@ function DemoInner() {
     iconWeight,
     setIconWeight,
   } = useTheme();
-  const [tab, setTab] = useState<DemoTab>("composer");
+  const [tab, setTab] = useState<DemoTab>("menubar");
   const [model, setModel] = useState<ModelKey>("qwen3");
   const [streaming, setStreaming] = useState(true);
   const [thinkMode, setThinkMode] = useState<ThinkingVariant>("orbital");
@@ -254,6 +338,7 @@ function DemoInner() {
   // MIMI / MINA 对话输入演示状态
   const [prompt, setPrompt] = useState("分析当前本地推理引擎的 KV Cache 占用，并给出量化建议");
   const [composerStreaming, setComposerStreaming] = useState(false);
+  const [composerGlow, setComposerGlow] = useState<ComposerGlowMode>("always");
   const [attachOpen, setAttachOpen] = useState(false);
   const [modelPopoverOpen, setModelPopoverOpen] = useState(false);
   const [voiceState, setVoiceState] = useState<VoiceButtonState>("idle");
@@ -264,6 +349,33 @@ function DemoInner() {
   const [attachments, setAttachments] = useState<DemoAttachment[]>(INITIAL_ATTACHMENTS);
   const [attachSeq, setAttachSeq] = useState(3);
   const [lastReply, setLastReply] = useState<string>("");
+
+  // 菜单栏弹窗（Splash / 咪咪）与图表状态
+  const [trayOpen, setTrayOpen] = useState(true);
+  const [trayRunning, setTrayRunning] = useState(true);
+  const [trayCopied, setTrayCopied] = useState(false);
+  const [trayHighLoad, setTrayHighLoad] = useState(false);
+  const [trayWave, setTrayWave] = useState<number[]>([
+    0, 0, 24, 96, 62, 110, 44, 152, 168, 92, 172, 184, 192, 198, 204, 110, 146, 84, 198, 212, 194, 112, 164, 204,
+  ]);
+  const [traySessions, setTraySessions] = useState<TraySessionItem[]>(INITIAL_TRAY_SESSIONS);
+  const [traySeq, setTraySeq] = useState(2);
+
+  const [chartRange, setChartRange] = useState<"24h" | "7d" | "30d">("24h");
+  const [barStacked, setBarStacked] = useState(false);
+  const [gaugePeak, setGaugePeak] = useState(false);
+
+  useEffect(() => {
+    if (!trayRunning) return;
+    const timer = window.setInterval(() => {
+      setTrayWave((prev) => {
+        const base = trayHighLoad ? 248 : 186;
+        const next = Math.max(40, Math.round(base + (Math.random() - 0.45) * 90));
+        return [...prev.slice(1), next];
+      });
+    }, 1400);
+    return () => window.clearInterval(timer);
+  }, [trayRunning, trayHighLoad]);
 
   const closeAttach = useCallback(() => setAttachOpen(false), []);
   const attachRef = useClickOutside<HTMLDivElement>(closeAttach);
@@ -601,29 +713,389 @@ function DemoInner() {
         {/* ——— 导航 Tabs ——— */}
         <div className="demo-tabs-bar">
           <Tabs<DemoTab>
+            size="sm"
             value={tab}
             onChange={setTab}
             options={[
-              { value: "composer", label: "对话输入", icon: "chat", badge: "新" },
-              { value: "overview", label: "多主题预览", icon: "palette", badge: 7 },
-              { value: "layout", label: "卡片与布局", icon: "sidebar" },
+              { value: "menubar", label: "菜单栏", icon: "cpu", badge: "新" },
+              { value: "charts", label: "数据图表", icon: "gauge", badge: "新" },
+              { value: "composer", label: "对话输入", icon: "chat" },
+              { value: "overview", label: "多主题", icon: "palette", badge: 7 },
+              { value: "layout", label: "卡片布局", icon: "sidebar" },
               { value: "motion", label: "动画交互", icon: "sparkles" },
-              { value: "buttons", label: "按钮与提示", icon: "bolt" },
-              { value: "forms", label: "表单控件", icon: "sliders" },
-              { value: "data", label: "数据与 AI", icon: "cpu" },
-              { value: "overlays", label: "浮层与反馈", icon: "layers" },
+              { value: "controls", label: "按钮表单", icon: "sliders" },
+              { value: "data", label: "AI 展示", icon: "brain" },
+              { value: "overlays", label: "浮层反馈", icon: "layers" },
               { value: "icons", label: "图标库", icon: "overview", badge: ICON_NAMES.length },
             ]}
           />
         </div>
 
         <TabPanel activeKey={tab}>
+          {tab === "menubar" ? (
+            <div className="demo-section demo-stack" style={{ gap: 20 }}>
+              <SectionHeader
+                title="macOS 菜单栏弹窗（Splash / 咪咪量身重构）"
+                detail="重构统一操作网格（解决孤立「退出」按钮）、清晰 MiniRing 留白（95% 不再贴环）、实时解码波形与可交互活跃会话列表。"
+              />
+              <div className="demo-menubar-layout">
+                <div className="demo-macos-stage">
+                  <div className="demo-macos-bar">
+                    <span className="inline-flex items-center gap-2">
+                      <Icon name="command" size={12} />
+                      <span>macOS Menu Bar 模拟</span>
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        data-open={trayOpen}
+                        className="demo-tray-trigger"
+                        onClick={() => setTrayOpen((prev) => !prev)}
+                      >
+                        <PulseDot size={5} color={trayRunning ? "var(--good)" : "var(--ink3)"} active={trayRunning} />
+                        <span className="num font-mono text-[10.5px]">
+                          {trayRunning ? `${trayWave[trayWave.length - 1]} tok/s` : "已停止"}
+                        </span>
+                      </button>
+                      <span className="num text-[11px] text-ink3">18:16</span>
+                    </div>
+                  </div>
+
+                  <MenuBarPanel open={trayOpen} width={376} caret>
+                    <TrayHeader
+                      brand={
+                        <span className="demo-splash-mark">
+                          <Icon name="sparkles" size={18} />
+                        </span>
+                      }
+                      title="Splash"
+                      status={trayRunning ? "运行中" : "已停止"}
+                      statusTone={trayRunning ? "good" : "neutral"}
+                      subtitle="Qwen4-35B-A3B-GSQ-RCO-GGUF--Qwen4-35B-A3B-Q4_K_M"
+                    />
+
+                    <TrayActionGrid cols={2}>
+                      <TrayActionButton
+                        icon="external"
+                        label="显示 咪咪"
+                        variant="accent"
+                        onClick={() => toast.accent("已唤起 咪咪 主窗口")}
+                      />
+                      <TrayActionButton
+                        icon={trayRunning ? "stop" : "play"}
+                        label={trayRunning ? "停止引擎" : "启动引擎"}
+                        onClick={() => {
+                          setTrayRunning((prev) => !prev);
+                          toast.info(trayRunning ? "已停止 Splash 引擎" : "Splash 引擎已启动");
+                        }}
+                      />
+                      <TrayActionButton
+                        icon={trayCopied ? "check" : "copy"}
+                        label={trayCopied ? "已复制地址" : "复制网关地址"}
+                        active={trayCopied}
+                        onClick={async () => {
+                          await copyText("http://127.0.0.1:8080/v1");
+                          setTrayCopied(true);
+                          toast.success("已复制网关地址", "http://127.0.0.1:8080/v1");
+                          window.setTimeout(() => setTrayCopied(false), 1600);
+                        }}
+                      />
+                      <TrayActionButton
+                        icon="power"
+                        label="退出"
+                        variant="danger"
+                        onClick={() => {
+                          setTrayOpen(false);
+                          toast.warning("已收起菜单栏弹窗", "点击右上角状态栏可重新打开");
+                        }}
+                      />
+                    </TrayActionGrid>
+
+                    <TrayTrendCard
+                      icon="pulse"
+                      title="解码速率"
+                      badge={trayRunning ? "实时" : "离线"}
+                      live={trayRunning}
+                      value={trayRunning ? trayWave[trayWave.length - 1] : 0}
+                      unit="tok/s"
+                      data={trayRunning ? trayWave : trayWave.map(() => 0)}
+                    />
+
+                    <Grid cols={2} gap="sm">
+                      <TrayMetricTile
+                        icon="bolt"
+                        title="预填充速率"
+                        badge={trayRunning ? "待处理" : undefined}
+                        value={trayRunning ? "4.9K" : "0"}
+                        unit="tok/s"
+                        detail={trayRunning ? "队列 2 个任务" : "引擎空闲"}
+                      />
+                      <TrayMetricTile
+                        icon="book"
+                        title="上下文占用"
+                        value="37.2K"
+                        unit="/ 1M"
+                        detail="当前会话窗口"
+                        ring={{ value: trayHighLoad ? 78 : 4, tone: "auto" }}
+                      />
+                      <TrayMetricTile
+                        icon="chip"
+                        title="内存占用"
+                        value={trayHighLoad ? "118.4" : "67.7"}
+                        unit="GB"
+                        detail="引擎占用 21.2 GB"
+                        ring={{ value: trayHighLoad ? 92 : 53, tone: "auto" }}
+                      />
+                      <TrayMetricTile
+                        icon="spark"
+                        title="KV 缓存"
+                        value={trayHighLoad ? "68%" : "95%"}
+                        detail="实时命中率"
+                        ring={{ value: trayHighLoad ? 68 : 95, tone: trayHighLoad ? "warn" : "accent" }}
+                      />
+                    </Grid>
+
+                    <TraySessionList
+                      title="活跃会话"
+                      countLabel={traySessions.length > 0 ? `${traySessions.length} 个进行中` : undefined}
+                      emptyLabel="当前无活跃推理会话"
+                    >
+                      {traySessions.map((sess) => (
+                        <TraySessionRow
+                          key={sess.id}
+                          phase={sess.phase}
+                          phaseTone={sess.phaseTone}
+                          model={sess.model}
+                          metaLeft={sess.generated}
+                          metaRight={sess.speed}
+                          active={trayRunning}
+                          onStop={() => {
+                            setTraySessions((prev) => prev.filter((item) => item.id !== sess.id));
+                            toast.info("已中止会话");
+                          }}
+                        />
+                      ))}
+                    </TraySessionList>
+                  </MenuBarPanel>
+                </div>
+
+                <Card padding="md" className="demo-stack">
+                  <SectionHeader
+                    title="交互控制面板"
+                    detail="实时切换状态，检验弹窗与阈值变色效果。"
+                  />
+                  <div className="demo-stack-sm">
+                    <Row title="弹出 / 收起浮窗" detail="点击模拟菜单栏图标也可切换">
+                      <Switch checked={trayOpen} onChange={setTrayOpen} label="显示菜单栏浮窗" />
+                    </Row>
+                    <Row title="引擎运行状态" detail="实时波形与会话脉冲联动">
+                      <Switch checked={trayRunning} onChange={setTrayRunning} label="引擎运行状态" />
+                    </Row>
+                    <Row title="模拟高负载告警" detail="观察 MiniRing 自动切换琥珀/红色">
+                      <Switch checked={trayHighLoad} onChange={setTrayHighLoad} label="高负载告警" />
+                    </Row>
+                  </div>
+                  <Divider label="会话操作" />
+                  <div className="demo-flex">
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      icon="plus"
+                      onClick={() => {
+                        const id = `s${traySeq}`;
+                        setTraySeq((n) => n + 1);
+                        setTraySessions((prev) => [
+                          {
+                            id,
+                            phase: traySeq % 2 === 0 ? "生成" : "预填",
+                            phaseTone: traySeq % 2 === 0 ? "good" : "info",
+                            model: traySeq % 2 === 0 ? "DeepSeek-R1-70B-Q4_K_M" : "Qwen3-32B-MLX-4bit",
+                            generated: `已生成 ${traySeq * 128} tok`,
+                            speed: traySeq % 2 === 0 ? "48.2 tok/s" : "3.6K tok/s",
+                          },
+                          ...prev,
+                        ]);
+                      }}
+                    >
+                      新增模拟会话
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="soft"
+                      icon="layers"
+                      onClick={() => {
+                        const batch: TraySessionItem[] = Array.from({ length: 5 }, (_, i) => {
+                          const num = traySeq + i;
+                          const isGen = num % 2 === 0;
+                          return {
+                            id: `s${num}`,
+                            phase: isGen ? "生成" : "预填",
+                            phaseTone: isGen ? "good" : "info",
+                            model: isGen ? `DeepSeek-R1-70B-Q4 #${num}` : `Qwen3-32B-MLX #${num}`,
+                            generated: `已生成 ${num * 96} tok`,
+                            speed: isGen ? `${(42 + (num % 7) * 3.1).toFixed(1)} tok/s` : `${(3.2 + (num % 5) * 0.4).toFixed(1)}K tok/s`,
+                          };
+                        });
+                        setTraySeq((n) => n + 5);
+                        setTraySessions((prev) => [...batch, ...prev]);
+                        toast.info("已批量添加 5 个会话", "超出 3 个默认折叠并支持内部滚动");
+                      }}
+                    >
+                      批量 +5 会话
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setTraySessions(INITIAL_TRAY_SESSIONS)}
+                    >
+                      重置会话
+                    </Button>
+                  </div>
+                  <Divider label="设计亮点" />
+                  <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, lineHeight: 1.75, color: "var(--ink2)" }}>
+                    <li>4 枚操作按钮统一触感容器，修复原图孤立「退出」按钮。</li>
+                    <li><code className="font-mono text-[11px] text-ink">MiniRing</code> 留足内圈间隙，95% / 100% 均不再贴边。</li>
+                    <li><code className="font-mono text-[11px] text-ink">TrayHeader</code> / <code className="font-mono text-[11px] text-ink">TraySessionRow</code> 内建 <code className="font-mono text-[11px] text-ink">MarqueeText</code> 悬浮滚动长模型名。</li>
+                    <li>所有色值自动跟随当前主题与明暗模式。</li>
+                  </ul>
+                </Card>
+              </div>
+            </div>
+          ) : null}
+
+          {tab === "charts" ? (
+            <div className="demo-section demo-stack" style={{ gap: 20 }}>
+              <SectionHeader
+                title="数据图表套件（零额外依赖 · 多主题自适应）"
+                detail="全部图表使用 ResizeObserver 像素级对齐 SVG 与 Motion 弹簧动画，切换顶部主题色立即同步。"
+              />
+
+              <Card padding="md">
+                <SectionHeader
+                  title="多系列趋势面积图 (AreaChart)"
+                  detail="点击图例可显示/隐藏单个系列；鼠标悬浮显示十字准线与毛砂读数卡。"
+                  actions={
+                    <Segmented<"24h" | "7d" | "30d">
+                      size="sm"
+                      value={chartRange}
+                      onChange={setChartRange}
+                      options={[
+                        { value: "24h", label: "24小时" },
+                        { value: "7d", label: "7天" },
+                        { value: "30d", label: "30天" },
+                      ]}
+                    />
+                  }
+                />
+                <AreaChart
+                  labels={CHART_RANGES[chartRange].labels}
+                  series={CHART_RANGES[chartRange].series}
+                  height={230}
+                />
+              </Card>
+
+              <Grid cols={2} gap="md" className="demo-responsive-grid-2">
+                <Card padding="md">
+                  <SectionHeader
+                    title="分组 / 堆叠柱状图 (BarChart)"
+                    detail="对比各本地模型的 Prompt 与 Completion 消耗。"
+                    actions={
+                      <Segmented<"group" | "stack">
+                        size="sm"
+                        value={barStacked ? "stack" : "group"}
+                        onChange={(v) => setBarStacked(v === "stack")}
+                        options={[
+                          { value: "group", label: "分组" },
+                          { value: "stack", label: "堆叠" },
+                        ]}
+                      />
+                    }
+                  />
+                  <BarChart
+                    labels={BAR_LABELS}
+                    series={BAR_SERIES}
+                    stacked={barStacked}
+                    height={220}
+                    unit="K"
+                  />
+                </Card>
+
+                <Card padding="md">
+                  <SectionHeader
+                    title="交互式环形分布图 (DonutChart)"
+                    detail="悬浮环段或图例行，中心读数实时平滑切换。"
+                  />
+                  <DonutChart
+                    data={DONUT_MEMORY}
+                    size={168}
+                    thickness={18}
+                    unit="GB"
+                    centerLabel="已分配内存"
+                    centerValue="67.7 GB"
+                  />
+                </Card>
+              </Grid>
+
+              <Card padding="md" className="demo-stack">
+                <SectionHeader
+                  title="硬件仪表盘 (RadialGauge) 与紧凑进度环 (MiniRing)"
+                  detail="auto 模式在 ≥75% 自动转琥珀警示、≥90% 自动转红色告警。"
+                  actions={
+                    <Button
+                      size="xs"
+                      variant={gaugePeak ? "danger" : "soft"}
+                      icon="bolt"
+                      onClick={() => setGaugePeak((prev) => !prev)}
+                    >
+                      {gaugePeak ? "恢复常态" : "模拟负载峰值"}
+                    </Button>
+                  }
+                />
+                <div className="demo-flex" style={{ justifyContent: "space-around", gap: 24, padding: "6px 0" }}>
+                  <RadialGauge value={gaugePeak ? 94 : 62} label="GPU 负载" arc="ring" />
+                  <RadialGauge value={gaugePeak ? 82 : 38} label="上下文窗口" arc="ring" />
+                  <RadialGauge value={gaugePeak ? 88 : 54} max={100} unit="°C" label="芯片温度" arc="semi" />
+                  <div className="demo-stack-sm" style={{ alignItems: "center" }}>
+                    <div className="demo-flex" style={{ gap: 12 }}>
+                      <MiniRing value={4} />
+                      <MiniRing value={gaugePeak ? 92 : 53} />
+                      <MiniRing value={95} tone="accent" />
+                      <MiniRing value={gaugePeak ? 78 : 98} tone="good" />
+                    </div>
+                    <span className="text-[11px] font-medium text-ink3">MiniRing · 44px</span>
+                  </div>
+                </div>
+              </Card>
+
+              <Card padding="md">
+                <SectionHeader
+                  title="推理活跃热力图 (HeatmapChart)"
+                  detail="近 44 周本地模型调用频次分布，色阶自动跟随当前主题色。"
+                />
+                <HeatmapChart data={HEATMAP_DATA} rows={7} cellSize={16} gap={5} unit="次" />
+              </Card>
+            </div>
+          ) : null}
+
           {tab === "composer" ? (
             <div className="demo-section demo-stack" style={{ gap: 24 }}>
               <div>
                 <SectionHeader
-                  title="MIMI / MINA 对话输入框（完整交互预览）"
-                  detail="重构附件按钮、发送/停止多态按钮、语音波形按钮、模型选择触发器与推理强度选择器，高对比度适配明暗双色与 7 套主题。"
+                  title="MIMI / MINA 对话输入框（复用 GlowFrame · 无阴影扁平风）"
+                  detail="直接复用动画系统的 GlowFrame 流光描边（无外部阴影），支持常驻 / 聚焦 / 仅生成 / 关闭四种模式，向上弹出菜单不被裁剪。"
+                  actions={
+                    <Segmented<ComposerGlowMode>
+                      size="sm"
+                      value={composerGlow}
+                      onChange={setComposerGlow}
+                      options={[
+                        { value: "always", label: "常驻流光" },
+                        { value: "active", label: "聚焦流光" },
+                        { value: "streaming", label: "仅生成" },
+                        { value: "off", label: "关闭" },
+                      ]}
+                    />
+                  }
                 />
 
                 {lastReply ? (
@@ -647,6 +1119,7 @@ function DemoInner() {
                 <div style={{ paddingTop: 12 }}>
                   <Composer
                     streaming={composerStreaming}
+                    glow={composerGlow}
                     attachments={
                       attachments.length > 0 ? (
                         <AnimatePresence initial={false}>
@@ -1645,7 +2118,7 @@ function DemoInner() {
             </div>
           ) : null}
 
-          {tab === "buttons" ? (
+          {tab === "controls" ? (
             <div className="demo-section demo-stack">
               <SectionHeader
                 title="Button / IconButton / CopyButton / Tooltip"
@@ -1733,11 +2206,7 @@ function DemoInner() {
                   </div>
                 </Card>
               </div>
-            </div>
-          ) : null}
-
-          {tab === "forms" ? (
-            <div className="demo-section demo-stack">
+              <Divider />
               <SectionHeader
                 title="精密表单控件"
                 detail="下凹式输入槽、发光聚焦环、键盘可导航 Select、按压拉伸 Switch、SVG 路径勾选 Checkbox 与滑动 Segmented。"
