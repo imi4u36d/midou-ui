@@ -1,0 +1,36 @@
+{
+  "name": "midou",
+  "version": "0.1.0",
+  "description": "Midou UI —— 从 mimi 沉淀的 React + Tailwind v4 组件库与设计令牌",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": ["*.css"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/midou.js"
+    },
+    "./style.css": "./dist/midou.css"
+  },
+  "files": ["dist", "src", "README.md"],
+  "scripts": {
+    "dev": "vite demo --config vite.config.ts --port 5174 --strictPort",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.14",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.1.14",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.9"
+  }
+}
