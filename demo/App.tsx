@@ -9,6 +9,8 @@ import {
   AccentPicker,
   AnimatedNumber,
   AppShell,
+  AttachButton,
+  AttachmentChip,
   Button,
   Callout,
   Card,
@@ -17,6 +19,8 @@ import {
   CardHeader,
   Checkbox,
   Collapsible,
+  Composer,
+  ComposerToggle,
   CopyButton,
   Divider,
   Drawer,
@@ -36,11 +40,13 @@ import {
   Metric,
   MidouProvider,
   Modal,
+  ModelTrigger,
   MorphPill,
   Pill,
   Popover,
   Progress,
   PulseDot,
+  ReasoningPicker,
   ResourceMeter,
   Reveal,
   Row,
@@ -48,6 +54,7 @@ import {
   SectionHeader,
   Segmented,
   Select,
+  SendButton,
   SettingsGroup,
   SidebarNav,
   Skeleton,
@@ -70,19 +77,23 @@ import {
   Toaster,
   Toolbar,
   Tooltip,
+  VoiceButton,
   copyText,
   springs,
   toast,
   useClickOutside,
   useOverlayEscape,
   useTheme,
+  type AttachmentKind,
   type IconName,
   type IconWeight,
+  type ReasoningOption,
   type SidebarNavGroup,
   type SpringPreset,
   type SwitcherGroup,
   type ThinkingVariant,
   type Tone,
+  type VoiceButtonState,
 } from "../src";
 
 const ICON_NAMES: IconName[] = [
@@ -97,9 +108,32 @@ const ICON_NAMES: IconName[] = [
   "sun", "moon", "palette", "cpu", "layers", "command", "sidebar",
   "checkCircle", "alertCircle", "sparkles",
   "brain", "database", "gauge", "microphone", "waveform", "code", "key", "lock",
+  "paperclip", "fileText", "camera",
 ];
 
-type DemoTab = "overview" | "layout" | "motion" | "buttons" | "forms" | "data" | "overlays" | "icons";
+type DemoTab = "composer" | "overview" | "layout" | "motion" | "buttons" | "forms" | "data" | "overlays" | "icons";
+
+type EffortLevel = "off" | "low" | "medium" | "high" | "max";
+
+const REASONING_OPTIONS: Array<ReasoningOption<EffortLevel>> = [
+  { value: "off", label: "关闭", description: "直接回答，最低延迟", level: 0 },
+  { value: "low", label: "低", description: "轻量快速推理", level: 1 },
+  { value: "medium", label: "中", description: "均衡思考深度与速度", level: 2 },
+  { value: "high", label: "高", description: "适合复杂代码与分析", level: 3 },
+  { value: "max", label: "极高", description: "最大化推理预算", level: 4 },
+];
+
+interface DemoAttachment {
+  id: string;
+  name: string;
+  meta: string;
+  kind: AttachmentKind;
+}
+
+const INITIAL_ATTACHMENTS: DemoAttachment[] = [
+  { id: "a1", name: "architecture.png", meta: "1.4 MB", kind: "image" },
+  { id: "a2", name: "engine_config.json", meta: "4.2 KB", kind: "code" },
+];
 
 type EnginePhase = "idle" | "loading" | "thinking" | "streaming" | "done" | "error";
 
@@ -164,7 +198,7 @@ function DemoInner() {
     iconWeight,
     setIconWeight,
   } = useTheme();
-  const [tab, setTab] = useState<DemoTab>("overview");
+  const [tab, setTab] = useState<DemoTab>("composer");
   const [model, setModel] = useState<ModelKey>("qwen3");
   const [streaming, setStreaming] = useState(true);
   const [thinkMode, setThinkMode] = useState<ThinkingVariant>("orbital");
@@ -216,6 +250,63 @@ function DemoInner() {
   const [streamSeed, setStreamSeed] = useState(0);
   const [revealSeed, setRevealSeed] = useState(0);
   const [queueSeq, setQueueSeq] = useState(5);
+
+  // MIMI / MINA 对话输入演示状态
+  const [prompt, setPrompt] = useState("分析当前本地推理引擎的 KV Cache 占用，并给出量化建议");
+  const [composerStreaming, setComposerStreaming] = useState(false);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [modelPopoverOpen, setModelPopoverOpen] = useState(false);
+  const [voiceState, setVoiceState] = useState<VoiceButtonState>("idle");
+  const [voiceSecs, setVoiceSecs] = useState(0);
+  const [effort, setEffort] = useState<EffortLevel>("max");
+  const [webSearch, setWebSearch] = useState(false);
+  const [mcpTools, setMcpTools] = useState(true);
+  const [attachments, setAttachments] = useState<DemoAttachment[]>(INITIAL_ATTACHMENTS);
+  const [attachSeq, setAttachSeq] = useState(3);
+  const [lastReply, setLastReply] = useState<string>("");
+
+  const closeAttach = useCallback(() => setAttachOpen(false), []);
+  const attachRef = useClickOutside<HTMLDivElement>(closeAttach);
+  useOverlayEscape(attachOpen, closeAttach);
+
+  const closeModelPopover = useCallback(() => setModelPopoverOpen(false), []);
+  const modelPopoverRef = useClickOutside<HTMLDivElement>(closeModelPopover);
+  useOverlayEscape(modelPopoverOpen, closeModelPopover);
+
+  useEffect(() => {
+    if (voiceState !== "listening") {
+      setVoiceSecs(0);
+      return;
+    }
+    const timer = window.setInterval(() => setVoiceSecs((s) => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [voiceState]);
+
+  const handleSendComposer = () => {
+    if (composerStreaming) {
+      setComposerStreaming(false);
+      toast.info("已停止生成");
+      return;
+    }
+    if (!prompt.trim() && attachments.length === 0) return;
+    const sentText = prompt.trim();
+    setComposerStreaming(true);
+    setLastReply(
+      `已收到「${sentText || "附件内容"}」，正在使用 ${activeModel.name}（推理强度：${REASONING_OPTIONS.find((o) => o.value === effort)?.label}）分析并生成优化建议…`,
+    );
+    toast.accent("已发送指令", `${activeModel.name} 开始流式生成`);
+    window.setTimeout(() => {
+      setComposerStreaming(false);
+    }, 3200);
+  };
+
+  const addDemoAttachment = (name: string, meta: string, kind: AttachmentKind) => {
+    const id = `a${attachSeq}`;
+    setAttachSeq((n) => n + 1);
+    setAttachments((prev) => [...prev, { id, name, meta, kind }]);
+    setAttachOpen(false);
+    toast.success("已添加附件", name);
+  };
 
   const activePhase =
     ENGINE_PHASES.find((p) => p.key === phase) ?? ENGINE_PHASES[0];
@@ -513,9 +604,10 @@ function DemoInner() {
             value={tab}
             onChange={setTab}
             options={[
+              { value: "composer", label: "对话输入", icon: "chat", badge: "新" },
               { value: "overview", label: "多主题预览", icon: "palette", badge: 7 },
               { value: "layout", label: "卡片与布局", icon: "sidebar" },
-              { value: "motion", label: "动画交互", icon: "sparkles", badge: "新" },
+              { value: "motion", label: "动画交互", icon: "sparkles" },
               { value: "buttons", label: "按钮与提示", icon: "bolt" },
               { value: "forms", label: "表单控件", icon: "sliders" },
               { value: "data", label: "数据与 AI", icon: "cpu" },
@@ -526,6 +618,267 @@ function DemoInner() {
         </div>
 
         <TabPanel activeKey={tab}>
+          {tab === "composer" ? (
+            <div className="demo-section demo-stack" style={{ gap: 24 }}>
+              <div>
+                <SectionHeader
+                  title="MIMI / MINA 对话输入框（完整交互预览）"
+                  detail="重构附件按钮、发送/停止多态按钮、语音波形按钮、模型选择触发器与推理强度选择器，高对比度适配明暗双色与 7 套主题。"
+                />
+
+                {lastReply ? (
+                  <Card variant="well" padding="sm" style={{ marginBottom: 14 }}>
+                    <div className="demo-row-between" style={{ marginBottom: 6 }}>
+                      <div className="flex items-center gap-2">
+                        <Pill tone={composerStreaming ? "accent" : "good"} dot pulse={composerStreaming} className="!h-[18px] !px-2 !text-[10px]">
+                          {composerStreaming ? "正在流式输出" : "本轮响应完成"}
+                        </Pill>
+                        <Tag>{activeModel.name}</Tag>
+                      </div>
+                      <Button size="xs" variant="ghost" onClick={() => setLastReply("")}>
+                        清空
+                      </Button>
+                    </div>
+                    <StreamingText text={lastReply} active={composerStreaming} speedMs={24} className="text-[12.5px] leading-6 text-ink" />
+                  </Card>
+                ) : null}
+
+                {/* 给上方弹出菜单留出呼吸空间 */}
+                <div style={{ paddingTop: 12 }}>
+                  <Composer
+                    streaming={composerStreaming}
+                    attachments={
+                      attachments.length > 0 ? (
+                        <AnimatePresence initial={false}>
+                          {attachments.map((att) => (
+                            <AttachmentChip
+                              key={att.id}
+                              name={att.name}
+                              meta={att.meta}
+                              kind={att.kind}
+                              onRemove={() =>
+                                setAttachments((prev) => prev.filter((item) => item.id !== att.id))
+                              }
+                            />
+                          ))}
+                        </AnimatePresence>
+                      ) : null
+                    }
+                    left={
+                      <>
+                        <div ref={attachRef} style={{ position: "relative" }}>
+                          <AttachButton
+                            open={attachOpen}
+                            count={attachments.length}
+                            tooltip="添加附件"
+                            onClick={() => setAttachOpen((prev) => !prev)}
+                          />
+                          <Popover
+                            open={attachOpen}
+                            direction="up"
+                            className="absolute bottom-[calc(100%+8px)] left-0 z-40 w-[210px]"
+                          >
+                            <MenuLabel>添加上下文</MenuLabel>
+                            <MenuItem
+                              icon="image"
+                              label="上传图片"
+                              shortcut="⌘U"
+                              onClick={() => addDemoAttachment("screenshot.png", "860 KB", "image")}
+                            />
+                            <MenuItem
+                              icon="fileText"
+                              label="添加文档"
+                              onClick={() => addDemoAttachment("notes.md", "18 KB", "file")}
+                            />
+                            <MenuItem
+                              icon="code"
+                              label="代码片段"
+                              onClick={() => addDemoAttachment("runner.rs", "6.4 KB", "code")}
+                            />
+                            <MenuDivider />
+                            <MenuItem
+                              icon="camera"
+                              label="屏幕截图"
+                              onClick={() => addDemoAttachment("capture.png", "1.1 MB", "image")}
+                            />
+                          </Popover>
+                        </div>
+
+                        <ComposerToggle
+                          icon="globe"
+                          label="联网"
+                          active={webSearch}
+                          onChange={setWebSearch}
+                        />
+                        <ComposerToggle
+                          icon="tool"
+                          label="MCP"
+                          badge={3}
+                          active={mcpTools}
+                          onChange={setMcpTools}
+                        />
+                      </>
+                    }
+                    right={
+                      <>
+                        <div ref={modelPopoverRef} style={{ position: "relative" }}>
+                          <ModelTrigger
+                            name={
+                              model === "qwen3"
+                                ? "ISTA-DASLab/Qwen4-35B-A3B-Q4"
+                                : model === "deepseek"
+                                  ? "DeepSeek-R1-70B-Q4_K_M"
+                                  : "Llama-3.3-8B-Instruct-8bit"
+                            }
+                            status={composerStreaming ? "loading" : "ready"}
+                            open={modelPopoverOpen}
+                            maxWidth={195}
+                            onClick={() => setModelPopoverOpen((prev) => !prev)}
+                          />
+                          <Popover
+                            open={modelPopoverOpen}
+                            direction="up"
+                            className="absolute bottom-[calc(100%+8px)] right-0 z-40 w-[280px] p-1.5"
+                          >
+                            <SwitcherList
+                              label="选择模型"
+                              groups={switcherGroups.map((g) => ({
+                                ...g,
+                                rows: g.rows.map((r) => ({
+                                  ...r,
+                                  onSelect: () => {
+                                    r.onSelect();
+                                    closeModelPopover();
+                                  },
+                                })),
+                              }))}
+                            />
+                          </Popover>
+                        </div>
+
+                        <ReasoningPicker
+                          value={effort}
+                          options={REASONING_OPTIONS}
+                          onChange={setEffort}
+                          direction="up"
+                        />
+
+                        <VoiceButton
+                          state={voiceState}
+                          duration={`0:${String(voiceSecs).padStart(2, "0")}`}
+                          onClick={() => {
+                            if (voiceState === "idle") {
+                              setVoiceState("listening");
+                              toast.info("开始语音聆听", "再次点击结束录音");
+                            } else {
+                              setVoiceState("idle");
+                              toast.success("已结束语音输入");
+                            }
+                          }}
+                        />
+
+                        <SendButton
+                          state={
+                            composerStreaming
+                              ? "streaming"
+                              : prompt.trim() || attachments.length > 0
+                                ? "ready"
+                                : "idle"
+                          }
+                          tooltip={composerStreaming ? "停止生成" : "发送消息"}
+                          shortcut="↵"
+                          onClick={handleSendComposer}
+                        />
+                      </>
+                    }
+                  >
+                    <textarea
+                      rows={2}
+                      value={prompt}
+                      onChange={(e) => setPrompt(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                          e.preventDefault();
+                          handleSendComposer();
+                        }
+                      }}
+                      placeholder="向本地模型提问，或拖入文件 / 图片…"
+                      className="demo-composer-textarea"
+                    />
+                  </Composer>
+                </div>
+              </div>
+
+              {/* 状态拆解与尺寸矩阵 */}
+              <Grid cols={2} gap="md" className="demo-responsive-grid-2">
+                <Card padding="md" className="demo-stack">
+                  <SectionHeader
+                    title="SendButton 发送 / 停止按钮"
+                    detail="圆形与胶囊两种形态，完整覆盖 idle / ready / streaming / loading 四态。"
+                  />
+                  <div>
+                    <div className="demo-label">圆形（Circle）· 状态对比</div>
+                    <div className="demo-flex" style={{ gap: 14 }}>
+                      <SendButton state="idle" />
+                      <SendButton state="ready" tooltip="发送" shortcut="↵" />
+                      <SendButton state="streaming" tooltip="停止" />
+                      <SendButton state="loading" />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="demo-label">尺寸层级（sm 30 / md 34 / lg 38）</div>
+                    <div className="demo-flex" style={{ gap: 14 }}>
+                      <SendButton size="sm" state="ready" />
+                      <SendButton size="md" state="ready" />
+                      <SendButton size="lg" state="ready" />
+                      <SendButton shape="pill" size="md" state="ready" label="发送" />
+                      <SendButton shape="pill" size="md" state="streaming" stopLabel="停止" />
+                    </div>
+                  </div>
+                </Card>
+
+                <Card padding="md" className="demo-stack">
+                  <SectionHeader
+                    title="AttachButton / VoiceButton / ReasoningPicker"
+                    detail="干净锐利的线条图标（已去除 + / × / ✓ 灰底），带弹簧形变与徽标。"
+                  />
+                  <div>
+                    <div className="demo-label">附件按钮（常态 / 打开旋转 / 计数徽标 / 回形针）</div>
+                    <div className="demo-flex" style={{ gap: 14 }}>
+                      <AttachButton />
+                      <AttachButton open />
+                      <AttachButton count={3} />
+                      <AttachButton icon="paperclip" count={1} />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="demo-label">语音按钮（idle / listening 波形 / processing）</div>
+                    <div className="demo-flex" style={{ gap: 14 }}>
+                      <VoiceButton state="idle" />
+                      <VoiceButton state="listening" duration="0:04" />
+                      <VoiceButton state="processing" />
+                      <ReasoningPicker value={effort} options={REASONING_OPTIONS} onChange={setEffort} direction="up" />
+                    </div>
+                  </div>
+                </Card>
+              </Grid>
+
+              <Card padding="md" className="demo-stack">
+                <SectionHeader
+                  title="AttachmentChip 附件胶囊"
+                  detail="支持图片、文档、代码、音频四种类型与加载态。"
+                />
+                <div className="demo-flex">
+                  <AttachmentChip name="diagram.png" meta="1.4 MB" kind="image" onRemove={() => {}} />
+                  <AttachmentChip name="spec-v2.pdf" meta="3.8 MB" kind="file" onRemove={() => {}} />
+                  <AttachmentChip name="kv_cache.rs" meta="8.2 KB" kind="code" onRemove={() => {}} />
+                  <AttachmentChip name="voice_note.m4a" meta="0:18" kind="audio" onRemove={() => {}} />
+                  <AttachmentChip name="embedding.bin" meta="解析中…" kind="file" loading />
+                </div>
+              </Card>
+            </div>
+          ) : null}
+
           {tab === "overview" ? (
             <div className="demo-section">
               <SectionHeader
