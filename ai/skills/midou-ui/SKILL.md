@@ -1,6 +1,6 @@
 ---
 name: midou-ui
-description: Use midou-ui (v0.4.2) correctly to build multi-theme, physics-animated React 19 + Tailwind v4 interfaces, local AI workspaces, telemetry dashboards, macOS settings pages, and MenuBar tray popovers without inventing props, colors, or icon names.
+description: Use midou-ui (v0.4.3) correctly to build multi-theme, physics-animated React 19 + Tailwind v4 interfaces, local AI workspaces, telemetry dashboards, macOS settings pages, and MenuBar tray popovers without inventing props, colors, or icon names.
 ---
 
 # midou-ui Skill

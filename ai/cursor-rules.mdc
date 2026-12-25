@@ -4,7 +4,7 @@ globs: **/*.{ts,tsx,css}
 alwaysApply: false
 ---
 
-# midou-ui (v0.4.2) Rules
+# midou-ui (v0.4.3) Rules
 
 - Package name is `midou-ui`. Always import stylesheet once at entry: `import "midou-ui/style.css";`
 - Always wrap app root with `<MidouProvider defaultAccent="ember" defaultMode="dark">` and include `<Toaster />`.
