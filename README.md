@@ -1,4 +1,4 @@
-# midou
+# midou-ui
 
 Midou UI v0.2 —— 面向本地 AI 引擎的高质量、多主题、物理动效 React + Tailwind v4 组件库。
 
@@ -10,7 +10,7 @@ Midou UI v0.2 —— 面向本地 AI 引擎的高质量、多主题、物理动�
 ## 安装与使用
 
 ```bash
-npm install midou motion
+npm install midou-ui motion
 ```
 
 ```tsx
@@ -66,6 +66,18 @@ npm run dev        # demo 预览页（http://127.0.0.1:5174）
 npm run typecheck  # tsc --noEmit（src + demo）
 npm run build      # vite 库构建 + d.ts → dist/
 ```
+
+## 发布
+
+包名为 `midou-ui`，通过 GitHub Actions 自动发布：
+
+```bash
+npm version patch   # 或 minor / major，同步更新 package.json 版本
+git push && git push --tags
+```
+
+推送 `v*` tag 会触发 `.github/workflows/publish.yml` 自动构建并发布到 npm。
+前置条件：在 GitHub 仓库 Settings → Secrets 配置 `NPM_TOKEN`（npm → Access Tokens → 创建 **Automation** token）。
 
 ## 许可
 

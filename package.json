@@ -27,6 +27,9 @@
     "src",
     "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "vite demo --config vite.config.ts --port 5174 --strictPort",
     "build": "vite build && tsc -p tsconfig.build.json",
