@@ -307,6 +307,13 @@ description: Use midou-ui (v${pkg.version}) correctly to build multi-theme, phys
   - 强调：\`bg-accent-fill\` / \`bg-accent-soft\` / \`text-accent\` / \`border-accent-line\` / \`ring-accent-ring\` / \`text-on-accent\`
   - 状态：\`text-good\` / \`text-warn\` / \`text-bad\` / \`text-info\`
 
+## 视觉一致性与防风格割裂
+
+- **同一操作栏/工具栏严禁混用多种按钮材质**：不要将重灰底带投影按钮、无底裸 \`<button>\` 图标、白底描边空壳胶囊、高饱和彩色描边药丸混排在同一行。
+- **Ghost-first + 克制着墨**：辅助控件默认透明无边框、Hover 显轻底；多激活项共存时采用无硬描边的极淡语义底 + 图标着色 + 清晰正文，仅主操作锚点（如 \`SendButton\`）保留强实色对比。
+- **尺寸、圆角与图标字重统一**：同组控件严格对齐高度与同心圆角（如 \`Composer\` 工具栏统一 \`sm=28px rounded-[8px]\`、\`md=30px rounded-[9px]\`），小图标常态统一 \`weight="regular"\`。
+- **优先组合同族原子组件**：在 \`Composer\` 内使用 \`AttachButton\` / \`PermissionPicker\` / \`ComposerAction\` / \`ComposerToggle\` / \`VoiceButton\` / \`ModelTrigger\` / \`ReasoningPicker\` / \`SendButton\`，不要散拼跨体系按钮或裸 \`<button>\`。
+
 ## 选型决策树
 
 ${decisionList}
@@ -340,12 +347,13 @@ alwaysApply: false
 - Use ONLY semantic color tokens (\`bg-canvas\`, \`bg-surface\`, \`bg-raised\`, \`bg-well\`, \`text-ink\`, \`text-ink2\`, \`text-ink3\`, \`border-line\`, \`border-line-strong\`, \`bg-accent-fill\`, \`bg-accent-soft\`, \`text-accent\`, \`text-good\`, \`text-warn\`, \`text-bad\`, \`text-info\`). Never hardcode \`bg-white\`, \`text-black\`, or \`gray-*\`.
 - Prefer built-in components:
   - Desktop shell: \`AppShell\`, \`SidebarNav\`, \`Toolbar\`, \`SplitPane\`
-  - AI chat input: \`Composer\`, \`ModelTrigger\`, \`ReasoningPicker\`, \`AttachButton\`, \`VoiceButton\`, \`SendButton\`, \`AttachmentChip\`
+  - AI chat input: \`Composer\`, \`ModelTrigger\`, \`ReasoningPicker\`, \`AttachButton\`, \`PermissionPicker\`, \`ComposerAction\`, \`ComposerToggle\`, \`VoiceButton\`, \`SendButton\`, \`AttachmentChip\`
   - Settings: \`SettingsGroup\`, \`Row\`, \`Switch\`, \`Select\`, \`Slider\`, \`AccentPicker\`
   - MenuBar tray: \`MenuBarPanel\`, \`TrayHeader\`, \`TrayActionGrid\`, \`TrayTrendCard\`, \`TrayMetricTile\`, \`TraySessionList\`
   - Charts (zero extra chart libs): \`AreaChart\`, \`BarChart\`, \`DonutChart\`, \`RadialGauge\`, \`MiniRing\`, \`HeatmapChart\`
   - Motion: \`Reveal\`, \`StaggerList\`, \`SpotlightCard\`, \`GlowFrame\`, \`AnimatedNumber\`, \`Magnetic\`, \`StreamingText\`, \`springs.*\`
   - Overlays: \`Modal\`, \`Drawer\`, \`Popover\`, \`Tooltip\`, \`Collapsible\`, \`toast.*\`
+- Never mix raw \`<button>\`, heavy bordered pills, and ghost icons in the same toolbar/Composer row; use matching family primitives for consistent height, concentric radius, icon weight, and restrained active tint.
 - Valid \`IconName\` values (${iconNames.length}): ${iconNames.join(", ")}. Never invent icon names.
 - Full API reference: \`node_modules/midou-ui/ai/llms-full.txt\` and \`node_modules/midou-ui/ai/registry.json\`.`;
 }
