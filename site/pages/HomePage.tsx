@@ -3,6 +3,7 @@
 
 import { useEffect, useState, type MouseEvent } from "react";
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
+import { version as pkgVersion } from "../../package.json";
 
 import {
   AccentPicker,
@@ -204,7 +205,7 @@ export function HomePage({ onNavigate }: { onNavigate: (page: RoutePage, param?:
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/75 px-3.5 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-ink2 backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full bg-good animate-pulse" />
-              MIDOU UI · v0.3.0
+              MIDOU UI · v{pkgVersion}
             </div>
           </motion.div>
 
