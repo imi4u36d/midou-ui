@@ -1,7 +1,7 @@
 {
   "$schema": "https://midou-ui.dev/schemas/registry-v1.json",
   "name": "midou-ui",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库（AI-First）",
   "generatedAt": "2026-12-25",
   "install": {
