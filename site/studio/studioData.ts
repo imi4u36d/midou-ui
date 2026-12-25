@@ -85,7 +85,18 @@ export interface RequestLogRow {
   model: string;
   latencyMs: number;
   tokensLabel: string;
+  ttftLabel: string;
+  decodeTpsLabel: string;
+  ctxLabel: string;
+  durationLabel: string;
   timeLabel: string;
+}
+
+export interface DailyActivityData {
+  labels: string[];
+  values: number[];
+  totalRequests: number;
+  totalTokensLabel: string;
 }
 
 export interface EngineLogEntry {
@@ -323,12 +334,22 @@ export const ACTIVE_SESSION_ROWS: ActiveSessionRow[] = [
 ];
 
 export const RECENT_REQUESTS: RequestLogRow[] = [
-  { id: "req-1", protocol: "openai", kind: "api", model: "Qwen3.6-35B-A3B-4bit-DWQ", latencyMs: 420, tokensLabel: "12.0K", timeLabel: "刚刚" },
-  { id: "req-2", protocol: "claude", kind: "api", model: "Qwen3.6-35B-A3B-4bit-DWQ", latencyMs: 610, tokensLabel: "26.8K", timeLabel: "1 分钟前" },
-  { id: "req-3", protocol: "openai", kind: "chat", model: "Qwen3.6-35B-A3B-4bit-DWQ", latencyMs: 380, tokensLabel: "3.2K", timeLabel: "3 分钟前" },
-  { id: "req-4", protocol: "openai", kind: "chat", model: "DeepSeek-R1-Distill-14B", latencyMs: 540, tokensLabel: "5.4K", timeLabel: "9 分钟前" },
-  { id: "req-5", protocol: "claude", kind: "api", model: "Gemma-3-27B-it-4bit", latencyMs: 290, tokensLabel: "8.1K", timeLabel: "14 分钟前" },
+  { id: "req-1", protocol: "openai", kind: "api", model: "Qwen4-35B-A3B-GSQ-RCO-GGUF--Q3_K_XL", latencyMs: 95, tokensLabel: "131.6K", ttftLabel: "95 ms", decodeTpsLabel: "263 t/s", ctxLabel: "131.6K", durationLabel: "2.3 s", timeLabel: "11m" },
+  { id: "req-2", protocol: "openai", kind: "api", model: "Qwen4-35B-A3B-GSQ-RCO-GGUF--Q3_K_XL", latencyMs: 202, tokensLabel: "131.4K", ttftLabel: "202 ms", decodeTpsLabel: "391 t/s", ctxLabel: "131.4K", durationLabel: "634 ms", timeLabel: "11m" },
+  { id: "req-3", protocol: "openai", kind: "chat", model: "Qwen4-35B-A3B-GSQ-RCO-GGUF--Q3_K_XL", latencyMs: 108, tokensLabel: "128.6K", ttftLabel: "108 ms", decodeTpsLabel: "256 t/s", ctxLabel: "128.6K", durationLabel: "8.1 s", timeLabel: "11m" },
+  { id: "req-4", protocol: "openai", kind: "api", model: "Qwen4-35B-A3B-GSQ-RCO-GGUF--Q3_K_XL", latencyMs: 226, tokensLabel: "128.4K", ttftLabel: "226 ms", decodeTpsLabel: "429 t/s", ctxLabel: "128.4K", durationLabel: "590 ms", timeLabel: "11m" },
+  { id: "req-5", protocol: "claude", kind: "chat", model: "Qwen4-35B-A3B-GSQ-RCO-GGUF--Q3_K_XL", latencyMs: 126, tokensLabel: "127.1K", ttftLabel: "126 ms", decodeTpsLabel: "562 t/s", ctxLabel: "127.1K", durationLabel: "1.2 s", timeLabel: "11m" },
+  { id: "req-6", protocol: "openai", kind: "api", model: "Qwen4-35B-A3B-GSQ-RCO-GGUF--Q3_K_XL", latencyMs: 108, tokensLabel: "126.7K", ttftLabel: "108 ms", decodeTpsLabel: "250 t/s", ctxLabel: "126.7K", durationLabel: "1.3 s", timeLabel: "12m" },
+  { id: "req-7", protocol: "claude", kind: "chat", model: "DeepSeek-R1-Distill-14B", latencyMs: 142, tokensLabel: "64.2K", ttftLabel: "142 ms", decodeTpsLabel: "188 t/s", ctxLabel: "64.2K", durationLabel: "3.4 s", timeLabel: "14m" },
+  { id: "req-8", protocol: "openai", kind: "api", model: "Gemma-3-27B-it-4bit", latencyMs: 118, tokensLabel: "48.8K", ttftLabel: "118 ms", decodeTpsLabel: "152 t/s", ctxLabel: "48.8K", durationLabel: "1.9 s", timeLabel: "18m" },
 ];
+
+export const DAILY_ACTIVITY_7D: DailyActivityData = {
+  labels: ["12/19", "12/20", "12/21", "12/22", "12/23", "12/24", "今天"],
+  values: [280, 0, 1880, 740, 0, 1620, 1180],
+  totalRequests: 6641,
+  totalTokensLabel: "821.3M tok",
+};
 
 export const INITIAL_LOGS: EngineLogEntry[] = [
   { id: "l1", level: "INFO", source: "splash", time: "10:04:12", message: "Metal 3 pipeline warm-up complete · Qwen3.6-35B-A3B-4bit-DWQ resident (19.3 GB)" },

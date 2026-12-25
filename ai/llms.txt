@@ -1,4 +1,4 @@
-# midou-ui (v0.3.1)
+# midou-ui (v0.4.0)
 
 > Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库（AI-First）
 
@@ -14,12 +14,12 @@
 
 ## AI 上下文资源
 
-- [完整单文件知识库 (llms-full.txt)](./llms-full.txt): 包含全部 102 个导出符号、Props API、选型决策树、77 枚图标、5 套页面配方与反模式清单。
+- [完整单文件知识库 (llms-full.txt)](./llms-full.txt): 包含全部 103 个导出符号、Props API、选型决策树、77 枚图标、5 套页面配方与反模式清单。
 - [机器可读元数据 (registry.json)](./registry.json): 适合 RAG、MCP 工具与脚本检索。
 - [页面组合配方 (recipes.md)](./recipes.md): 典型 AI 工作台、仪表盘、设置页与菜单栏托盘完整 TSX 示例。
 - [Agent Skill (SKILL.md)](./skills/midou-ui/SKILL.md): 可直接放入下游项目的 Antigravity / Claude Code / Codex Skill。
 
-## 组件族总览（20 族 / 102 符号）
+## 组件族总览（21 族 / 103 符号）
 
 - **MidouProvider & Theme** (`MidouProvider`, `ThemeProvider`, `useTheme`, `AccentPicker`, `ACCENT_PRESETS`): 管理全局或局部容器的 7 套强调色、日/夜/跟随系统模式、减少动效偏好以及 Phosphor 全局图标字重。
 - **Icon** (`Icon`, `ICON_NAMES`): 封装 77 枚 Phosphor Icons 语义图标，默认 duotone 双色质感，并对加减乘除/箭头等极简线条自动回落 regular 以避免脏色块。
@@ -32,6 +32,7 @@
 - **Card / StatCard / SettingsGroup / Callout** (`Card`, `CardHeader`, `CardContent`, `CardFooter`, `StatCard`, `SettingsGroup`, `Callout`): 构建清晰表面层次的核心容器族：支持 6 种变体（default/well/glass/interactive/accent/dashed）、KPI 指标卡、macOS 分组容器与语义提示条。
 - **AppShell / SidebarNav / Toolbar / SplitPane / Grid** (`AppShell`, `SidebarNav`, `Toolbar`, `SplitPane`, `Grid`, `GridItem`, `Divider`): 专为桌面级 AI 应用打磨的三段式壳层：弹性折叠侧栏导航、共享 layoutId 活跃指示器、工具栏、可拖拽分栏与响应式网格。
 - **Tabs & TabPanel** (`Tabs`, `TabPanel`): 支持平滑 layoutId 指示器与图标徽标的页面级标签切换。
+- **ScrollArea** (`ScrollArea`): 保留 100% 原生滚轮/触控板惯性物理的悬浮自定义滚动容器，内置主题联动拖拽式细长胶囊滚动条、轨道点击跳转与动态边缘渐隐遮罩，零布局抖动。
 - **Modal & Drawer** (`Modal`, `Drawer`): 内置焦点陷阱、背景模糊遮罩、IME 安全 Escape 叠层管理与柔和弹簧进出场的对话框和抽屉。
 - **Popover / Tooltip / Collapsible / Empty** (`Popover`, `MenuItem`, `MenuDivider`, `MenuLabel`, `Tooltip`, `Collapsible`, `Empty`): 完整的轻交互浮层原语、高度平滑动画折叠容器与优雅的空数据占位组件。
 - **Toaster & toast** (`Toaster`, `toast`, `useToast`): 支持 success / info / warning / error、附带操作按钮、悬停暂停与弹性堆叠的全局 Toast 通知系统。

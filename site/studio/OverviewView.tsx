@@ -2,20 +2,21 @@
 // Copyright (c) 2026 wangzhuo
 
 import { useCallback, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 
 import {
   AnimatedNumber,
+  BarChart,
   Button,
-  CopyButton,
   Icon,
   MiniRing,
-  Pill,
   Popover,
-  PulseDot,
+  ScrollArea,
   Segmented,
-  Sparkline,
   SwitcherList,
+  copyText,
   cx,
+  easings,
   toast,
   useClickOutside,
   useOverlayEscape,
@@ -23,9 +24,8 @@ import {
 import type { RoutePage } from "../router";
 import {
   ACTIVE_SESSION_ROWS,
-  DECODE_SPARK,
+  DAILY_ACTIVITY_7D,
   MIMI_ENGINES,
-  PREFILL_SPARK,
   RECENT_REQUESTS,
   type LocalModelItem,
 } from "./studioData";
@@ -41,6 +41,7 @@ export function OverviewView({
   activeModel,
   onSelectModel,
   engineRunning,
+  liveTps,
   onGoChat,
   xray,
   onNavigate,
@@ -49,20 +50,24 @@ export function OverviewView({
   activeModel: string;
   onSelectModel: (model: LocalModelItem) => void;
   engineRunning: boolean;
+  liveTps?: number;
+  liveDecodeSpark?: number[];
+  livePrefillSpark?: number[];
   onGoChat: () => void;
   xray: boolean;
   onNavigate: (page: RoutePage, param?: string) => void;
 }) {
   const [filter, setFilter] = useState<"all" | "chat" | "api">("all");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showActiveMock, setShowActiveMock] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const menuRef = useClickOutside<HTMLDivElement>(closeMenu);
   useOverlayEscape(menuOpen, closeMenu);
 
-  const currentModel =
-    models.find((m) => m.id === activeModel) ?? models[0];
+  const currentModel = models.find((m) => m.id === activeModel) ?? models[0];
   const currentEngine =
     MIMI_ENGINES.find((e) => e.id === currentModel?.engineId) ?? MIMI_ENGINES[0];
+  const displayedTps = liveTps ?? currentModel.tps;
 
   const switcherGroups = useMemo(
     () =>
@@ -102,371 +107,405 @@ export function OverviewView({
     return RECENT_REQUESTS.filter((r) => r.kind === filter);
   }, [filter]);
 
+  const handleCopyEndpoint = async (label: string, url: string) => {
+    await copyText(url);
+    toast.success(`已复制 ${label} 接口`, url);
+  };
+
   return (
-    <div className="code-scroll h-full overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-      <div className="mx-auto max-w-[1060px] space-y-4">
-        {/* 顶部模型身份栏（1:1 复刻真实 MIMI 概览页头） */}
-        <div className="xray-target flex flex-wrap items-center justify-between gap-4 pb-1">
+    <ScrollArea className="h-full" fade="vertical" fadeSize={18} size="sm">
+      <div className="mx-auto max-w-[1180px] space-y-3.5 p-4 sm:p-5">
+        {/* 1. 顶部模型身份横卡（1:1 复刻真实 MIMI 概览页头） */}
+        <div className="surface-card xray-target flex flex-wrap items-center justify-between gap-4 rounded-[16px] px-4 py-3.5 sm:px-5">
           <XRayTag
             enabled={xray}
-            label="Popover + SwitcherList"
-            docId="status-badges"
-            aiPrompt="概览页头部使用模型标题触发 Popover + SwitcherList 跨引擎切换模型，右侧配去对话主按钮。"
+            label="SurfaceCard + Popover + SwitcherList"
+            docId="card-system"
+            aiPrompt="顶部模型身份卡：左侧引擎图标 + 模型全名 + 状态行，右侧主按钮「去对话」+ 次按钮「切换模型」触发 Popover + SwitcherList。"
             onNavigate={onNavigate}
           />
-          <div className="flex min-w-0 items-center gap-3.5">
+          <div className="flex min-w-0 flex-1 items-center gap-3.5">
             <span
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-accent-line/50 bg-accent-soft text-accent"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-info/30 bg-info/12 text-info"
               aria-hidden="true"
             >
-              <Icon name="chip" size={20} />
+              <Icon name="chip" size={22} weight="fill" />
             </span>
-            <div className="min-w-0">
-              <div ref={menuRef} className="relative inline-flex items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen((v) => !v)}
-                  className="group inline-flex cursor-pointer items-center gap-1.5 text-left text-[20px] font-bold tracking-tight text-ink transition-colors hover:text-accent sm:text-[22px]"
-                >
-                  <span className="truncate">{currentModel.name}</span>
-                  <Icon
-                    name="chevronDown"
-                    size={15}
-                    className={cx(
-                      "shrink-0 text-ink3 transition-transform duration-150",
-                      menuOpen && "rotate-180 text-accent",
-                    )}
-                  />
-                </button>
-                <span className="hidden items-center gap-1.5 text-[12px] font-medium text-ink2 sm:inline-flex">
-                  <span className={cx("h-1.5 w-1.5 rounded-full", engineRunning ? "bg-good" : "bg-ink3")} />
-                  {engineRunning ? "运行中" : "已停止"}
-                </span>
-
-                <Popover
-                  open={menuOpen}
-                  direction="down"
-                  className="absolute left-0 top-[calc(100%+8px)] z-50 w-[330px] p-1.5"
-                >
-                  <SwitcherList label="切换到模型" groups={switcherGroups} />
-                </Popover>
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-ink3">
-                <span className="inline-flex items-center gap-1 text-ink2">
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-[17px] font-bold tracking-tight text-ink sm:text-[19px]">
+                {currentModel.name}
+              </h2>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] text-ink3">
+                <span className="inline-flex items-center gap-1.5 font-medium text-ink2">
                   <span
                     className="h-2 w-2 rounded-[2px]"
                     style={{ background: currentEngine.accent }}
                   />
                   {currentEngine.name}
                 </span>
-                <span>{currentModel.quant}</span>
-                <span>{currentModel.sizeGb} GB</span>
-                <span>Apple M4 Max</span>
-                <span>{engineRunning ? "已运行 2h 0m" : "待机中"}</span>
+                <span>·</span>
+                <span className="font-mono">{currentModel.sizeGb} GB</span>
+                <span>·</span>
+                <span>Apple M5 Max</span>
+                <span>·</span>
+                <span
+                  className={cx(
+                    "inline-flex items-center gap-1 font-medium",
+                    engineRunning ? "text-good" : "text-ink3",
+                  )}
+                >
+                  <span
+                    className={cx(
+                      "h-1.5 w-1.5 rounded-full",
+                      engineRunning ? "bg-good" : "bg-ink3",
+                    )}
+                  />
+                  {engineRunning ? "已运行 47m" : "待机中"}
+                </span>
               </div>
             </div>
           </div>
 
-          <Button variant="secondary" size="sm" icon="chat" onClick={onGoChat}>
-            去对话
-          </Button>
+          <div ref={menuRef} className="relative flex shrink-0 items-center gap-2">
+            <Button variant="primary" size="sm" icon="chat" onClick={onGoChat}>
+              去对话
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon="models"
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              切换模型
+            </Button>
+            <Popover
+              open={menuOpen}
+              direction="down"
+              className="absolute right-0 top-[calc(100%+8px)] z-50 w-[330px] p-1.5"
+            >
+              <SwitcherList label="切换到模型" groups={switcherGroups} />
+            </Popover>
+          </div>
         </div>
 
-        {/* 4 列精密遥测大卡：统一 4 段行高，所有基线与分割线严格齐平 */}
-        <div className="xray-target grid grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* 2. 5 列 KPI 遥测行（统一 h-[116px]，严格齐平） */}
+        <div className="xray-target grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
           <XRayTag
             enabled={xray}
-            label="Sparkline + MiniRing + PulseDot"
-            docId="ai-indicators"
-            aiPrompt="4 列精密 KPI 大卡：Sparkline（预填充/解码）+ MiniRing（上下文占用）+ PulseDot（请求队列）。"
+            label="5× KPI + AnimatedNumber + MiniRing"
+            docId="charts"
+            aiPrompt="5 列等高遥测 KPI 行：预填充速率、解码速率、上下文占用、内存占用、KV 缓存命中率，后三项右侧配 MiniRing。"
             onNavigate={onNavigate}
           />
 
-          {/* 预填充 */}
-          <div className="surface-card flex flex-col gap-2.5 rounded-[14px] p-4">
-            <div className="flex h-[18px] items-center gap-1.5 text-[11.5px] font-medium text-ink2">
-              <span>预填充</span>
-              {engineRunning ? <span className="text-info">· 实时</span> : null}
+          {/* 预填充速率 */}
+          <div className="surface-card flex h-[116px] flex-col justify-between rounded-[14px] p-4">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink2">
+              <Icon name="bolt" size={14} className="text-accent" />
+              <span className="truncate">预填充速率</span>
             </div>
-            <div className="flex h-[38px] items-center justify-between gap-2">
-              <div className="flex items-baseline gap-1">
-                <span className="font-mono text-[24px] font-bold leading-none tracking-tight text-ink tabular-nums">
-                  {engineRunning ? "3.0K" : "—"}
-                </span>
-                <span className="text-[11px] text-ink3">tok/s</span>
-              </div>
-              {engineRunning ? (
-                <Pill tone="info" className="!py-0.5 !text-[10.5px]">首字 ~8.9 s</Pill>
-              ) : null}
-            </div>
-            <div className="flex h-[32px] items-center">
-              <Sparkline
-                data={engineRunning ? PREFILL_SPARK : [0, 0, 0, 0, 0]}
-                height={32}
-                color="var(--info)"
-              />
-            </div>
-            <div className="flex h-[28px] items-center border-t border-line/60 pt-2 text-[11px] text-ink3">
-              {engineRunning ? "待处理 26.8K tok" : "引擎未启动"}
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-mono text-[26px] font-bold leading-none tracking-tight text-ink tabular-nums">
+                {engineRunning ? "2.1K" : "—"}
+              </span>
+              <span className="text-[11px] text-ink3">tok/s</span>
             </div>
           </div>
 
-          {/* 解码 */}
-          <div className="surface-card flex flex-col gap-2.5 rounded-[14px] p-4">
-            <div className="flex h-[18px] items-center gap-1.5 text-[11.5px] font-medium text-ink2">
-              <span>解码</span>
-              {engineRunning ? <span className="text-good">· 实时</span> : null}
+          {/* 解码速率 */}
+          <div className="surface-card flex h-[116px] flex-col justify-between rounded-[14px] p-4">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink2">
+              <Icon name="pulse" size={14} className="text-accent" />
+              <span className="truncate">解码速率</span>
             </div>
-            <div className="flex h-[38px] items-center justify-between gap-2">
-              <div className="flex items-baseline gap-1">
-                <span className="font-mono text-[24px] font-bold leading-none tracking-tight text-ink tabular-nums">
-                  {engineRunning ? (
-                    <AnimatedNumber value={currentModel.tps} decimals={1} />
-                  ) : (
-                    "—"
-                  )}
-                </span>
-                <span className="text-[11px] text-ink3">tok/s</span>
-              </div>
-              {engineRunning ? (
-                <Pill tone="good" className="!py-0.5 !text-[10.5px]">↑ 12%</Pill>
-              ) : null}
-            </div>
-            <div className="flex h-[32px] items-center">
-              <Sparkline
-                data={engineRunning ? DECODE_SPARK : [0, 0, 0, 0, 0]}
-                height={32}
-                color="var(--good)"
-              />
-            </div>
-            <div className="flex h-[28px] items-center border-t border-line/60 pt-2 text-[11px] text-ink3">
-              均值 84.6 tok/s 引擎累计
+            <div className="flex items-baseline gap-1.5">
+              <span className="font-mono text-[26px] font-bold leading-none tracking-tight text-ink tabular-nums">
+                {engineRunning ? (
+                  <AnimatedNumber value={displayedTps} decimals={0} />
+                ) : (
+                  "—"
+                )}
+              </span>
+              <span className="text-[11px] text-ink3">tok/s</span>
             </div>
           </div>
 
           {/* 上下文占用 */}
-          <div className="surface-card flex flex-col gap-2.5 rounded-[14px] p-4">
-            <div className="flex h-[18px] items-center text-[11.5px] font-medium text-ink2">
-              上下文占用
+          <div className="surface-card flex h-[116px] flex-col justify-between rounded-[14px] p-4">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink2">
+              <Icon name="book" size={14} className="text-accent" />
+              <span className="truncate">上下文占用</span>
             </div>
-            <div className="flex h-[38px] items-center justify-between gap-2">
-              <div className="flex min-w-0 items-baseline gap-1.5">
-                <span className="font-mono text-[24px] font-bold leading-none tracking-tight text-ink tabular-nums">
-                  {engineRunning ? "42%" : "0%"}
-                </span>
-                <span className="truncate font-mono text-[10.5px] text-ink3 tabular-nums">
-                  · 55.0K / 131K
-                </span>
+            <div className="flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-mono text-[24px] font-bold leading-none tracking-tight text-ink tabular-nums">
+                  {engineRunning ? "21%" : "0%"}
+                </div>
+                <div className="mt-1.5 truncate font-mono text-[10.5px] text-ink3 tabular-nums">
+                  {engineRunning ? "218.5K / 1M" : "0 / 1M"}
+                </div>
               </div>
-              <MiniRing value={engineRunning ? 42 : 0} size={36} tone="accent" muted={!engineRunning} />
-            </div>
-            <div className="flex h-[32px] items-center">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-well">
-                <div
-                  className="h-full rounded-full bg-accent-fill transition-[width] duration-300"
-                  style={{ width: engineRunning ? "42%" : "0%" }}
-                />
-              </div>
-            </div>
-            <div className="flex h-[28px] items-center border-t border-line/60 pt-2 text-[11px] text-ink3">
-              上限 131K tokens
+              <MiniRing
+                value={engineRunning ? 21 : 0}
+                size={40}
+                tone="accent"
+                muted={!engineRunning}
+              />
             </div>
           </div>
 
-          {/* 请求队列 */}
-          <div className="surface-card flex flex-col gap-2.5 rounded-[14px] p-4">
-            <div className="flex h-[18px] items-center text-[11.5px] font-medium text-ink2">
-              请求队列
+          {/* 内存占用 */}
+          <div className="surface-card flex h-[116px] flex-col justify-between rounded-[14px] p-4">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink2">
+              <Icon name="chip" size={14} className="text-accent" />
+              <span className="truncate">内存占用</span>
             </div>
-            <div className="flex h-[38px] items-center gap-2">
-              <span className="font-mono text-[24px] font-bold leading-none tracking-tight text-ink tabular-nums">
-                {engineRunning ? 3 : 0}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-[12px] text-ink2">
-                个进行中
-                <PulseDot color="var(--good)" active={engineRunning} />
-              </span>
+            <div className="flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <div className="flex items-baseline gap-1">
+                  <span className="font-mono text-[20px] font-bold leading-none tracking-tight text-ink tabular-nums">
+                    45.9 GB
+                  </span>
+                  <span className="hidden truncate font-mono text-[10px] text-ink3 2xl:inline">
+                    / 128 GB
+                  </span>
+                </div>
+                <div className="mt-1.5 truncate font-mono text-[10.5px] text-ink3 tabular-nums">
+                  引擎占用 279.1 MB
+                </div>
+              </div>
+              <MiniRing value={36} size={40} tone="accent" />
             </div>
-            <div className="flex h-[32px] items-center gap-1.5">
-              {(engineRunning ? [1, 1, 1, 0.35] : [0.2, 0.2, 0.2, 0.2]).map((op, i) => (
-                <span
-                  key={i}
-                  className="h-2 flex-1 rounded-full bg-accent-fill"
-                  style={{ opacity: op }}
-                />
-              ))}
+          </div>
+
+          {/* KV 缓存 */}
+          <div className="surface-card flex h-[116px] flex-col justify-between rounded-[14px] p-4">
+            <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-ink2">
+              <Icon name="spark" size={14} className="text-accent" />
+              <span className="truncate">KV 缓存</span>
             </div>
-            <div className="flex h-[28px] items-center border-t border-line/60 pt-2 text-[11px] text-ink3">
-              {engineRunning ? "1 个排队 · 最久运行 18.4 s" : "空闲待命中"}
+            <div className="flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-mono text-[24px] font-bold leading-none tracking-tight text-ink tabular-nums">
+                  {engineRunning ? "99%" : "—"}
+                </div>
+                <div className="mt-1.5 truncate text-[10.5px] text-ink3">
+                  引擎实时命中率
+                </div>
+              </div>
+              <MiniRing
+                value={engineRunning ? 99 : 0}
+                size={40}
+                tone="accent"
+                muted={!engineRunning}
+              />
             </div>
           </div>
         </div>
 
-        {/* Row 1：活跃会话 + 运行状态（同一 Grid 行，顶底边严格齐平） */}
-        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
-          <div className="surface-card xray-target flex h-full flex-col overflow-hidden rounded-[14px] lg:col-span-8">
+        {/* 3. 中部行：活跃会话（左 7） + 系统状态（右 5） */}
+        <div className="grid grid-cols-1 items-stretch gap-3.5 lg:grid-cols-12">
+          {/* 活跃会话 */}
+          <div className="surface-card xray-target flex h-full flex-col rounded-[14px] p-4 lg:col-span-7">
             <XRayTag
               enabled={xray}
               inside
-              label="活跃会话 Table"
-              docId="status-badges"
-              aiPrompt="使用 surface-card + 阶段色点 + 协议 Tag + 细进度条呈现实时活跃推理会话。"
+              label="活跃会话（待命 / 实时态）"
+              docId="scroll-area"
+              aiPrompt="左侧 7 列活跃会话卡：固定高度内凹视口，无请求时展示居中待命空态，有请求时使用 ScrollArea 滚动显示进度条。"
               onNavigate={onNavigate}
             />
-            <div className="flex h-[48px] shrink-0 items-center gap-2 border-b border-line px-4">
-              <span className="text-[13.5px] font-semibold text-ink">活跃会话</span>
-              <span className="text-[12px] text-ink3">
-                {engineRunning ? `${ACTIVE_SESSION_ROWS.length} 个进行中` : "引擎未运行"}
-              </span>
+            <div className="mb-3 flex h-[28px] shrink-0 items-center justify-between gap-2">
+              <div className="flex items-baseline gap-2">
+                <span className="text-[13.5px] font-semibold text-ink">活跃会话</span>
+                <span className="text-[11.5px] text-ink3">
+                  {showActiveMock && engineRunning
+                    ? `${ACTIVE_SESSION_ROWS.length} 个进行中`
+                    : "待命"}
+                </span>
+              </div>
+              <Segmented<"standby" | "active">
+                size="sm"
+                value={showActiveMock ? "active" : "standby"}
+                onChange={(v) => setShowActiveMock(v === "active")}
+                options={[
+                  { value: "standby", label: "待命" },
+                  { value: "active", label: "模拟请求" },
+                ]}
+              />
             </div>
-            <div className="flex-1 overflow-x-auto">
-              <table className="w-full border-collapse text-left text-[12px]">
-                <thead>
-                  <tr className="border-b border-line/70 text-[10.5px] text-ink3">
-                    <th className="w-[68px] px-4 py-2.5 font-medium">阶段</th>
-                    <th className="w-[68px] px-2 py-2.5 font-medium">协议</th>
-                    <th className="px-2 py-2.5 font-medium">会话</th>
-                    <th className="min-w-[148px] px-2 py-2.5 font-medium">进度</th>
-                    <th className="w-[90px] px-2 py-2.5 text-right font-medium">速率</th>
-                    <th className="w-[92px] px-4 py-2.5 text-right font-medium">剩余</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ACTIVE_SESSION_ROWS.map((row) => {
-                    const pct = row.totalTokens
-                      ? Math.min(100, Math.round((row.doneTokens / row.totalTokens) * 100))
-                      : null;
-                    return (
-                      <tr
-                        key={row.id}
-                        className="border-b border-line/50 transition-colors last:border-b-0 hover:bg-well/40"
-                      >
-                        <td className="whitespace-nowrap px-4 py-3">
-                          <span
-                            className={cx(
-                              "inline-flex items-center gap-1.5 text-[11.5px] font-medium",
-                              row.phase === "prefill" ? "text-info" : "text-good",
-                            )}
-                          >
-                            <span
-                              className={cx(
-                                "h-1.5 w-1.5 rounded-full",
-                                row.phase === "prefill" ? "bg-info" : "bg-good",
-                              )}
-                            />
-                            {row.phase === "prefill" ? "预填" : "解码"}
-                          </span>
-                        </td>
-                        <td className="whitespace-nowrap px-2 py-3">
-                          <span
-                            className={cx(
-                              "inline-flex w-[52px] justify-center rounded-[5px] py-0.5 font-mono text-[10px] font-medium",
-                              row.protocol === "openai"
-                                ? "bg-info/12 text-info"
-                                : "bg-accent-soft text-accent",
-                            )}
-                          >
-                            {row.protocol}
-                          </span>
-                        </td>
-                        <td className="px-2 py-3">
-                          <div className="font-medium text-ink">{row.title}</div>
-                          <div className="font-mono text-[10.5px] text-ink3">{row.model}</div>
-                        </td>
-                        <td className="px-2 py-3">
-                          <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] text-ink2 tabular-nums">
-                            <span>
-                              {row.totalTokens
-                                ? `${fmtTokens(row.doneTokens)} / ${fmtTokens(row.totalTokens)} tok`
-                                : `已生成 ${row.doneTokens} tok`}
-                            </span>
-                            {pct !== null ? <span className="shrink-0">{pct}%</span> : null}
-                          </div>
-                          <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-well">
+
+            <div className="craft-recess h-[236px] overflow-hidden rounded-[12px]">
+              <AnimatePresence mode="wait" initial={false}>
+                {!showActiveMock || !engineRunning ? (
+                  <motion.div
+                    key="standby"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.16, ease: easings.smooth }}
+                    className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center"
+                  >
+                    <Icon name="pulse" size={20} className="text-ink3/55" />
+                    <div className="text-[12.5px] font-medium text-ink2">
+                      {engineRunning
+                        ? "暂无进行中的请求，等待对话或接口调用"
+                        : "引擎当前已停止，点击右上角启动引擎"}
+                    </div>
+                    <div className="font-mono text-[11px] text-ink3 tabular-nums">
+                      今日 1003 次请求 · 167.8M tok · 127.0.0.1:{currentEngine.port}
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="active"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.16, ease: easings.smooth }}
+                    className="h-full"
+                  >
+                    <ScrollArea className="h-full" size="sm" fade="vertical">
+                      <div className="divide-y divide-line/60 px-3">
+                        {ACTIVE_SESSION_ROWS.map((row) => {
+                          const pct = row.totalTokens
+                            ? Math.min(100, Math.round((row.doneTokens / row.totalTokens) * 100))
+                            : 56;
+                          return (
                             <div
-                              className={cx(
-                                "h-full rounded-full",
-                                row.phase === "prefill" ? "bg-info" : "bg-good",
-                              )}
-                              style={{ width: `${pct ?? 56}%` }}
-                            />
-                          </div>
-                        </td>
-                        <td className="whitespace-nowrap px-2 py-3 text-right font-mono text-ink tabular-nums">
-                          {row.tps >= 1000 ? `${(row.tps / 1000).toFixed(1)}K` : row.tps.toFixed(1)} tok/s
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono text-ink3 tabular-nums">
-                          {row.etaText}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                              key={row.id}
+                              className="flex items-center justify-between gap-3 py-3 text-[12px]"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className={cx(
+                                      "h-1.5 w-1.5 shrink-0 rounded-full",
+                                      row.phase === "prefill" ? "bg-info" : "bg-good",
+                                    )}
+                                  />
+                                  <span
+                                    className={cx(
+                                      "rounded-[4px] px-1.5 py-0.5 font-mono text-[10px] font-medium",
+                                      row.protocol === "openai"
+                                        ? "bg-info/12 text-info"
+                                        : "bg-accent-soft text-accent",
+                                    )}
+                                  >
+                                    {row.protocol}
+                                  </span>
+                                  <span className="truncate font-medium text-ink">{row.title}</span>
+                                </div>
+                                <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-surface">
+                                  <div
+                                    className={cx(
+                                      "h-full rounded-full",
+                                      row.phase === "prefill" ? "bg-info" : "bg-good",
+                                    )}
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
+                              </div>
+                              <div className="shrink-0 text-right font-mono tabular-nums">
+                                <div className="text-[11.5px] font-semibold text-ink">
+                                  {row.tps >= 1000 ? `${(row.tps / 1000).toFixed(1)}K` : row.tps.toFixed(1)} t/s
+                                </div>
+                                <div className="text-[10.5px] text-ink3">
+                                  {row.totalTokens
+                                    ? `${fmtTokens(row.doneTokens)} / ${fmtTokens(row.totalTokens)}`
+                                    : row.etaText}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </ScrollArea>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 
-          <div className="surface-card flex h-full flex-col rounded-[14px] lg:col-span-4">
-            <div className="flex h-[48px] shrink-0 items-center justify-between border-b border-line px-4">
-              <span className="text-[13.5px] font-semibold text-ink">运行状态</span>
-              <span className="font-mono text-[11px] text-ink3">
-                {currentEngine.name} {currentEngine.version}
-              </span>
+          {/* 系统状态 */}
+          <div className="surface-card flex h-full flex-col justify-between rounded-[14px] p-4 lg:col-span-5">
+            <div>
+              <div className="mb-3 flex h-[28px] items-center">
+                <span className="text-[13.5px] font-semibold text-ink">系统状态</span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                {[
+                  { icon: "cpu" as const, label: "CPU 占用", val: "11", unit: "%" },
+                  { icon: "gauge" as const, label: "GPU 占用", val: "57", unit: "%" },
+                  { icon: "thermometer" as const, label: "CPU 温度", val: "54", unit: "°C" },
+                  { icon: "thermometer" as const, label: "GPU 温度", val: "52", unit: "°C" },
+                ].map((tile) => (
+                  <div
+                    key={tile.label}
+                    className="craft-recess flex flex-col justify-between gap-2 rounded-[11px] px-3.5 py-3"
+                  >
+                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink3">
+                      <Icon name={tile.icon} size={13} />
+                      {tile.label}
+                    </div>
+                    <div className="flex items-baseline gap-1 font-mono tabular-nums">
+                      <span className="text-[20px] font-bold leading-none text-ink">
+                        {tile.val}
+                      </span>
+                      <span className="text-[11px] text-ink3">{tile.unit}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="flex flex-1 flex-col justify-between gap-3.5 p-4">
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-[12px]">
-                  <span className="text-ink2">内存占用</span>
-                  <span className="font-mono font-semibold text-ink tabular-nums">48.0 GB / 128 GB</span>
-                </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-well">
-                  <div className="h-full w-[38%] rounded-full bg-accent-fill" />
-                </div>
-                <div className="text-right font-mono text-[10.5px] text-ink3 tabular-nums">峰值 56.0 GB</div>
-              </div>
-
-              <div className="space-y-1.5 border-t border-line/60 pt-3">
-                <div className="flex justify-between text-[12px]">
-                  <span className="text-ink2">KV 缓存命中</span>
-                  <span className="font-mono font-semibold text-ink tabular-nums">50%</span>
-                </div>
-                <div className="h-1.5 overflow-hidden rounded-full bg-well">
-                  <div className="h-full w-[50%] rounded-full bg-good" />
-                </div>
-              </div>
-
-              <div className="space-y-2 border-t border-line/60 pt-3 text-[12px]">
-                <div className="flex items-center justify-between">
-                  <span className="text-ink2">引擎端口</span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-ink tabular-nums">
-                    127.0.0.1:{currentEngine.port}
-                    <CopyButton text={`127.0.0.1:${currentEngine.port}`} size="iconXs" label="复制端口" />
+            <div className="mt-4 space-y-2 border-t border-line/70 pt-3">
+              {[
+                { label: "OpenAI", url: `http://127.0.0.1:${currentEngine.port}/v1` },
+                { label: "Claude", url: `http://127.0.0.1:${currentEngine.port}` },
+              ].map((ep) => (
+                <button
+                  key={ep.label}
+                  type="button"
+                  onClick={() => void handleCopyEndpoint(ep.label, ep.url)}
+                  className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-[8px] px-2 py-1 text-left transition-colors hover:bg-well/65"
+                  title={`点击复制 ${ep.label} 接口地址`}
+                >
+                  <span className="text-[11.5px] font-medium text-ink3 group-hover:text-ink2">
+                    {ep.label}
                   </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-ink2">请求队列</span>
-                  <span className="font-mono text-ink tabular-nums">3 活跃 · 1 排队</span>
-                </div>
-                <div className="space-y-1.5 pt-1">
-                  <div className="flex justify-between">
-                    <span className="text-ink2">草稿接受率</span>
-                    <span className="font-mono font-semibold text-ink tabular-nums">72%</span>
-                  </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-well">
-                    <div className="h-full w-[72%] rounded-full bg-good" />
-                  </div>
-                </div>
-              </div>
+                  <span className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[11.5px] text-ink2 group-hover:text-accent">
+                    <span className="truncate">{ep.url}</span>
+                    <Icon
+                      name="copy"
+                      size={11}
+                      className="shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                    />
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
         </div>
 
-        {/* Row 2：最近请求 + 本机接口（同一 Grid 行，顶底边严格齐平） */}
-        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
-          <div className="surface-card flex h-full flex-col overflow-hidden rounded-[14px] lg:col-span-8">
-            <div className="flex h-[50px] shrink-0 items-center justify-between gap-2 border-b border-line px-4">
-              <span className="text-[13.5px] font-semibold text-ink">最近请求</span>
+        {/* 4. 底部行：最近请求（左 7） + 近 7 日活跃（右 5） */}
+        <div className="grid grid-cols-1 items-stretch gap-3.5 lg:grid-cols-12">
+          {/* 最近请求 */}
+          <div className="surface-card xray-target flex h-full flex-col overflow-hidden rounded-[14px] p-4 lg:col-span-7">
+            <XRayTag
+              enabled={xray}
+              inside
+              label="ScrollArea + 最近请求 Table"
+              docId="scroll-area"
+              aiPrompt="使用 ScrollArea 包裹 6 列最近请求表（模型/首字/解码/上下文/耗时/时间），右侧配 Segmented(全部/对话/接口)。"
+              onNavigate={onNavigate}
+            />
+            <div className="mb-3 flex shrink-0 flex-wrap items-center justify-between gap-2">
+              <div className="flex items-baseline gap-2">
+                <span className="text-[13.5px] font-semibold text-ink">最近请求</span>
+                <span className="text-[11.5px] text-ink3">100 条记录</span>
+              </div>
               <Segmented
                 size="sm"
                 value={filter}
@@ -478,73 +517,106 @@ export function OverviewView({
                 ]}
               />
             </div>
-            <div className="flex-1 divide-y divide-line/50">
-              {filteredRequests.map((req) => (
-                <div
-                  key={req.id}
-                  className="flex h-[42px] items-center justify-between gap-3 px-4 text-[12px] transition-colors hover:bg-well/40"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-good/80" />
-                    <span
-                      className={cx(
-                        "inline-flex w-[54px] shrink-0 justify-center rounded-[5px] py-0.5 font-mono text-[10px] font-medium",
-                        req.protocol === "openai"
-                          ? "bg-info/12 text-info"
-                          : "bg-accent-soft text-accent",
-                      )}
-                    >
-                      {req.protocol}
-                    </span>
-                    <span className="truncate font-mono text-ink">{req.model}</span>
-                  </div>
-                  <div className="flex shrink-0 items-center font-mono text-[11.5px] tabular-nums">
-                    <span className="w-[62px] text-right text-ink3">{req.latencyMs} ms</span>
-                    <span className="w-[54px] text-right font-medium text-ink2">{req.tokensLabel}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
+
+            <ScrollArea maxHeight={252} size="sm" fade="vertical" scrollbarVisibility="auto">
+              <div className="overflow-x-auto pr-2">
+                <table className="w-full min-w-[540px] border-collapse text-left text-[11.5px]">
+                  <thead>
+                    <tr className="border-b border-line/70 text-[10.5px] text-ink3">
+                      <th className="py-2 pl-1 pr-2 font-medium">模型</th>
+                      <th className="w-[62px] px-2 py-2 text-right font-medium">首字</th>
+                      <th className="w-[66px] px-2 py-2 text-right font-medium">解码</th>
+                      <th className="w-[62px] px-2 py-2 text-right font-medium">上下文</th>
+                      <th className="w-[60px] px-2 py-2 text-right font-medium">耗时</th>
+                      <th className="w-[46px] py-2 pl-2 pr-1 text-right font-medium">时间</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line/45">
+                    {filteredRequests.map((req) => (
+                      <tr
+                        key={req.id}
+                        className="transition-colors hover:bg-well/45"
+                      >
+                        <td className="max-w-[230px] py-2.5 pl-1 pr-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-good" />
+                            <span
+                              className={cx(
+                                "inline-flex w-[48px] shrink-0 justify-center rounded-[5px] py-0.5 font-mono text-[10px] font-medium",
+                                req.protocol === "openai"
+                                  ? "bg-info/12 text-info"
+                                  : "bg-accent-soft text-accent",
+                              )}
+                            >
+                              {req.protocol}
+                            </span>
+                            <span className="truncate font-mono text-ink">
+                              {req.model}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-ink3 tabular-nums">
+                          {req.ttftLabel}
+                        </td>
+                        <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono font-semibold text-ink tabular-nums">
+                          {req.decodeTpsLabel}
+                        </td>
+                        <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-ink3 tabular-nums">
+                          {req.ctxLabel}
+                        </td>
+                        <td className="whitespace-nowrap px-2 py-2.5 text-right font-mono text-ink3 tabular-nums">
+                          {req.durationLabel}
+                        </td>
+                        <td className="whitespace-nowrap py-2.5 pl-2 pr-1 text-right font-mono text-ink3 tabular-nums">
+                          {req.timeLabel}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </ScrollArea>
           </div>
 
-          <div className="surface-card flex h-full flex-col rounded-[14px] lg:col-span-4">
-            <div className="flex h-[50px] shrink-0 items-center border-b border-line px-4">
-              <div className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
-                <span>本机接口</span>
-                <span className={cx("text-[11.5px] font-medium", engineRunning ? "text-good" : "text-ink3")}>
-                  · {engineRunning ? "运行中" : "已停止"}
+          {/* 近 7 日活跃 */}
+          <div className="surface-card xray-target flex h-full flex-col rounded-[14px] p-4 lg:col-span-5">
+            <XRayTag
+              enabled={xray}
+              inside
+              label="BarChart（近 7 日活跃）"
+              docId="charts"
+              aiPrompt="使用 midou-ui 纯 SVG BarChart（showGrid={false} showLegend={false}）呈现近 7 日请求活跃柱状图。"
+              onNavigate={onNavigate}
+            />
+            <div className="mb-3 flex shrink-0 flex-wrap items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-2">
+                <span className="text-[13.5px] font-semibold text-ink">近 7 日活跃</span>
+                <span className="font-mono text-[11px] text-ink3 tabular-nums">
+                  共 {DAILY_ACTIVITY_7D.totalRequests} 次 · {DAILY_ACTIVITY_7D.totalTokensLabel}
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-1 flex-col gap-3 p-4">
-              {[
-                { label: "OpenAI", url: `http://127.0.0.1:${currentEngine.port}/v1` },
-                { label: "Claude", url: `http://127.0.0.1:${currentEngine.port}` },
-              ].map((ep) => (
-                <div
-                  key={ep.label}
-                  className="flex h-[42px] items-center justify-between gap-2 rounded-[9px] border border-line bg-well/65 px-3"
-                >
-                  <div className="flex min-w-0 items-center">
-                    <span className="w-[52px] shrink-0 text-[11.5px] font-semibold text-ink2">
-                      {ep.label}
-                    </span>
-                    <span className="truncate font-mono text-[11px] text-ink">
-                      {ep.url}
-                    </span>
-                  </div>
-                  <CopyButton text={ep.url} size="iconXs" label={`复制 ${ep.label} 接口`} />
-                </div>
-              ))}
-
-              <p className="mt-auto pt-1 text-[11.5px] leading-relaxed text-ink3">
-                同一端口兼容 OpenAI 与 Anthropic 协议，无需 API Key。
-              </p>
+            <div className="flex flex-1 items-end pt-2">
+              <BarChart
+                labels={DAILY_ACTIVITY_7D.labels}
+                series={[
+                  {
+                    key: "requests",
+                    label: "请求数",
+                    data: DAILY_ACTIVITY_7D.values,
+                    color: "var(--accent-fill)",
+                  },
+                ]}
+                height={224}
+                showGrid={false}
+                showLegend={false}
+                unit="次"
+              />
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </ScrollArea>
   );
 }

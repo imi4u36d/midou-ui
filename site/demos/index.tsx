@@ -11,6 +11,7 @@ import {
   MotionCoreDemo,
   OverlaysDemo,
   ProviderThemeDemo,
+  ScrollAreaDemo,
   SelectionDemo,
   StatusBadgesDemo,
   TabsDemo,
@@ -48,6 +49,8 @@ export function renderComponentDemo(id: string): ReactNode {
       return <CardDemo />;
     case "tabs":
       return <TabsDemo />;
+    case "scroll-area":
+      return <ScrollAreaDemo />;
     case "modal-drawer":
     case "popover-tooltip-collapsible":
     case "toast":

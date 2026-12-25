@@ -1,4 +1,4 @@
-# midou-ui v0.3.1 — Complete AI Reference (llms-full.txt)
+# midou-ui v0.4.0 — Complete AI Reference (llms-full.txt)
 
 > Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库（AI-First）
 > 生成日期：2026-12-25
@@ -340,6 +340,37 @@ useOverlayEscape(open, () => setOpen(false));
     { value: "api", label: "API", icon: "code" },
   ]}
 />
+```
+
+---
+
+### ScrollArea — 悬浮滚动容器
+- **分类**：`layout`
+- **导出符号**：`ScrollArea`
+- **简介**：保留 100% 原生滚轮/触控板惯性物理的悬浮自定义滚动容器，内置主题联动拖拽式细长胶囊滚动条、轨道点击跳转与动态边缘渐隐遮罩，零布局抖动。
+- **适用场景**：侧栏目录、长日志面板、代码区、横向标签带等需要精致滚动条与边缘渐隐遮罩的容器；需要在深浅色与 7 套主题色下保持统一滚动条视觉与拖拽手感时使用 ScrollArea
+- **不适用场景**：整页主文档滚动直接使用浏览器默认窗口滚动（已由 theme.css 全局美化）；菜单栏窄托盘等超轻量容器可直接沿用 .tray-scroll 工具类
+- **核心 Props**：
+  - `orientation` (`"vertical" | "horizontal" | "both"`, default: `"vertical"`): 允许滚动的方向
+  - `scrollbarVisibility` (`"auto" | "always" | "hover" | "never"`, default: `"auto"`): 滚动条显隐策略（滚动/悬停/拖拽自动显现）
+  - `size` (`"sm" | "md"`, default: `"md"`): 悬浮胶囊滚动条粗细档位
+  - `fade` (`boolean | ScrollAreaOrientation`, default: `false`): 仅在存在隐藏内容的方向启用动态边缘渐隐遮罩
+  - `fadeSize` (`number`, default: `24`): 边缘渐隐遮罩宽度/高度（px）
+  - `hideDelay` (`number`, default: `900`): auto 模式下停止滚动后的延迟隐藏毫秒数
+  - `maxHeight / maxWidth` (`number | string`): 滚动容器最大高度/宽度
+  - `viewportRef` (`Ref<HTMLDivElement>`): 获取内部原生滚动视口元素引用
+  - `onScrollPositionChange` (`(pos) => void`): 返回 scrollTop / scrollLeft / maxScrollTop / maxScrollLeft
+
+```tsx
+<ScrollArea maxHeight={260} fade scrollbarVisibility="auto">
+  <div className="space-y-2 pr-2">
+    {items.map((item) => (
+      <div key={item.id} className="rounded-[10px] border border-line bg-surface p-3">
+        {item.label}
+      </div>
+    ))}
+  </div>
+</ScrollArea>
 ```
 
 ---

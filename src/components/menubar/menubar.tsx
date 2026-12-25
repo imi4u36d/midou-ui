@@ -34,10 +34,7 @@ export function MenuBarPanel({
   const inner = (
     <div
       style={{ maxHeight }}
-      className={cx(
-        "tray-scroll relative z-10 flex flex-col gap-2.5 overflow-x-hidden overflow-y-auto p-3.5",
-        glow ? "rounded-[18.5px]" : "glass-panel rounded-[20px]",
-      )}
+      className="tray-scroll relative z-10 flex flex-col gap-2.5 overflow-x-hidden overflow-y-auto rounded-[18.5px] p-3.5"
     >
       {children}
     </div>
@@ -62,13 +59,14 @@ export function MenuBarPanel({
               style={{ zIndex: 1 }}
             />
           ) : null}
-          {glow ? (
-            <GlowFrame active radius={20} innerClassName="glass-panel rounded-[18.5px]">
-              {inner}
-            </GlowFrame>
-          ) : (
-            inner
-          )}
+          {/* 始终挂载 GlowFrame，仅过渡光束 opacity，彻底消除启停时的尺寸形变与子树重挂载 */}
+          <GlowFrame
+            active={glow}
+            radius={20}
+            innerClassName="glass-panel !border-transparent rounded-[18.5px]"
+          >
+            {inner}
+          </GlowFrame>
         </motion.div>
       ) : null}
     </AnimatePresence>
@@ -127,7 +125,7 @@ export function TrayHeader({
         {subtitle ? (
           <MarqueeText
             text={subtitle}
-            className="mt-0.5 block font-mono text-[11px] text-ink3"
+            className="mt-0.5 block font-mono text-[11px] leading-[1.4] text-ink3"
           />
         ) : null}
       </div>

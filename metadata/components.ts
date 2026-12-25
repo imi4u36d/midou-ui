@@ -340,6 +340,43 @@ useOverlayEscape(open, () => setOpen(false));
 />`,
     aiSnippet: "<Tabs value={tab} onChange={setTab} options={[{ value, label, icon, badge }]} />。",
   },
+  {
+    id: "scroll-area",
+    name: "ScrollArea",
+    title: "悬浮滚动容器",
+    category: "layout",
+    exports: ["ScrollArea"],
+    summary: "保留 100% 原生滚轮/触控板惯性物理的悬浮自定义滚动容器，内置主题联动拖拽式细长胶囊滚动条、轨道点击跳转与动态边缘渐隐遮罩，零布局抖动。",
+    whenToUse: [
+      "侧栏目录、长日志面板、代码区、横向标签带等需要精致滚动条与边缘渐隐遮罩的容器",
+      "需要在深浅色与 7 套主题色下保持统一滚动条视觉与拖拽手感时使用 ScrollArea",
+    ],
+    whenNotToUse: [
+      "整页主文档滚动直接使用浏览器默认窗口滚动（已由 theme.css 全局美化）",
+      "菜单栏窄托盘等超轻量容器可直接沿用 .tray-scroll 工具类",
+    ],
+    props: [
+      { name: "orientation", type: "\"vertical\" | \"horizontal\" | \"both\"", defaultValue: "\"vertical\"", description: "允许滚动的方向" },
+      { name: "scrollbarVisibility", type: "\"auto\" | \"always\" | \"hover\" | \"never\"", defaultValue: "\"auto\"", description: "滚动条显隐策略（滚动/悬停/拖拽自动显现）" },
+      { name: "size", type: "\"sm\" | \"md\"", defaultValue: "\"md\"", description: "悬浮胶囊滚动条粗细档位" },
+      { name: "fade", type: "boolean | ScrollAreaOrientation", defaultValue: "false", description: "仅在存在隐藏内容的方向启用动态边缘渐隐遮罩" },
+      { name: "fadeSize", type: "number", defaultValue: "24", description: "边缘渐隐遮罩宽度/高度（px）" },
+      { name: "hideDelay", type: "number", defaultValue: "900", description: "auto 模式下停止滚动后的延迟隐藏毫秒数" },
+      { name: "maxHeight / maxWidth", type: "number | string", description: "滚动容器最大高度/宽度" },
+      { name: "viewportRef", type: "Ref<HTMLDivElement>", description: "获取内部原生滚动视口元素引用" },
+      { name: "onScrollPositionChange", type: "(pos) => void", description: "返回 scrollTop / scrollLeft / maxScrollTop / maxScrollLeft" },
+    ],
+    example: `<ScrollArea maxHeight={260} fade scrollbarVisibility="auto">
+  <div className="space-y-2 pr-2">
+    {items.map((item) => (
+      <div key={item.id} className="rounded-[10px] border border-line bg-surface p-3">
+        {item.label}
+      </div>
+    ))}
+  </div>
+</ScrollArea>`,
+    aiSnippet: "需要精致悬浮滚动条、拖拽跳转与动态边缘渐隐时使用 <ScrollArea maxHeight={...} fade scrollbarVisibility=\"auto|always|hover\" />。",
+  },
 
   // ——— 5. Overlays & Toast ———
   {

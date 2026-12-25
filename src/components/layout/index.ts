@@ -30,3 +30,11 @@ export type { SidebarNavItem, SidebarNavGroup } from "./Layout";
 
 export { Tabs, TabPanel } from "./Tabs";
 export type { TabOption } from "./Tabs";
+
+export { ScrollArea } from "./ScrollArea";
+export type {
+  ScrollAreaProps,
+  ScrollAreaOrientation,
+  ScrollAreaVisibility,
+  ScrollAreaSize,
+} from "./ScrollArea";

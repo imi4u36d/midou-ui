@@ -2,6 +2,7 @@
 // Copyright (c) 2026 wangzhuo
 
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 
 import {
   Button,
@@ -19,9 +20,11 @@ import {
   TrayTrendCard,
   copyText,
   cx,
+  easings,
   toast,
   useClickOutside,
   useOverlayEscape,
+  useReducedMotionPreference,
 } from "../../src";
 import type { RoutePage } from "../router";
 import { ChatView } from "../studio/ChatView";
@@ -64,8 +67,13 @@ export function AppStudioPage({
   const [statusHover, setStatusHover] = useState(false);
   const [trayOpen, setTrayOpen] = useState(false);
   const [trayCopied, setTrayCopied] = useState(false);
+  const reduced = useReducedMotionPreference();
   const [xray, setXray] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const [livePulse, setLivePulse] = useState(true);
+  const [liveTps, setLiveTps] = useState<number>(INITIAL_MODELS[0].tps);
+  const [liveDecodeSpark, setLiveDecodeSpark] = useState<number[]>(DECODE_SPARK);
+  const [livePrefillSpark, setLivePrefillSpark] = useState<number[]>(PREFILL_SPARK);
   const [clock, setClock] = useState("10:06");
 
   const trayRef = useClickOutside<HTMLDivElement>(() => setTrayOpen(false));
@@ -90,6 +98,26 @@ export function AppStudioPage({
   }, [initialView]);
 
   const currentModelObj = models.find((m) => m.id === activeModel) ?? models[0];
+
+  useEffect(() => {
+    setLiveTps(currentModelObj.tps);
+  }, [currentModelObj.tps]);
+
+  useEffect(() => {
+    if (!livePulse || !engineRunning || reduced) return;
+    const id = window.setInterval(() => {
+      const jitter = (Math.random() - 0.48) * 5.2;
+      const nextTps = Math.max(12, Number((currentModelObj.tps + jitter).toFixed(1)));
+      setLiveTps(nextTps);
+      setLiveDecodeSpark((prev) => [...prev.slice(1), Math.round(nextTps)]);
+      setLivePrefillSpark((prev) => {
+        const last = prev[prev.length - 1] ?? 2800;
+        const nextPre = Math.max(1800, Math.min(3800, Math.round(last + (Math.random() - 0.5) * 320)));
+        return [...prev.slice(1), nextPre];
+      });
+    }, 2400);
+    return () => window.clearInterval(id);
+  }, [livePulse, engineRunning, reduced, currentModelObj.tps]);
 
   const handleSelectModel = (model: LocalModelItem) => {
     setActiveModel(model.id);
@@ -150,29 +178,36 @@ export function AppStudioPage({
 
   return (
     <div className={cx("space-y-4", fullscreen && "fixed inset-0 z-50 flex flex-col bg-canvas p-3 sm:p-4")}>
-      {/* 顶部体验控制条 */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-line bg-surface/80 px-4 py-3 backdrop-blur-md">
+      {/* 顶部体验控制坞 */}
+      <div className="craft-frame flex flex-wrap items-center justify-between gap-3 rounded-[16px] px-4 py-2.5 backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-accent-soft text-accent">
-            <Icon name="sparkles" size={16} weight="fill" />
+          <span className="site-brand-mark flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px]">
+            <Icon name="sparkles" size={15} weight="fill" />
           </span>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-[15px] font-bold tracking-tight text-ink">
-                MIMI Studio — 1:1 复刻真实 MIMI App
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-[14.5px] font-bold tracking-tight text-ink">
+                MIMI Studio
               </h1>
-              <Pill tone="accent" dot>100% midou-ui 构建</Pill>
+              <Pill tone={engineRunning ? "good" : "neutral"} dot pulse={engineRunning && livePulse && !reduced}>
+                {engineRunning ? "100% midou-ui · 运行中" : "引擎待机"}
+              </Pill>
             </div>
-            <p className="text-[12px] text-ink3">
-              还原真实 52px 极简顶栏、概览遥测大卡、推开式对话历史、5 档推理强度与 2×2 菜单栏托盘。
+            <p className="text-[11.5px] text-ink3">
+              52px 极简顶栏 · 概览遥测大卡 · 推开式历史 · 5 档推理强度 · 2×2 菜单栏托盘
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <label className="flex h-[30px] cursor-pointer items-center gap-2 rounded-[8px] border border-line bg-well/70 px-3 text-[12px] font-medium text-ink">
-            <Icon name="eye" size={13.5} className={xray ? "text-accent" : "text-ink3"} />
-            X-Ray 组件透视
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="craft-recess flex h-[30px] cursor-pointer items-center gap-2 rounded-[9px] px-2.5 text-[11.5px] font-medium text-ink">
+            <Icon name="pulse" size={13} className={livePulse ? "text-good" : "text-ink3"} />
+            实时脉动
+            <Switch checked={livePulse} onChange={setLivePulse} />
+          </label>
+          <label className="craft-recess flex h-[30px] cursor-pointer items-center gap-2 rounded-[9px] px-2.5 text-[11.5px] font-medium text-ink">
+            <Icon name="eye" size={13} className={xray ? "text-accent" : "text-ink3"} />
+            X-Ray 透视
             <Switch checked={xray} onChange={setXray} />
           </label>
           <Button
@@ -184,10 +219,39 @@ export function AppStudioPage({
             {fullscreen ? "退出全屏" : "沉浸全屏"}
           </Button>
           <Button size="sm" variant="soft" icon="code" onClick={() => onNavigate("ai")}>
-            复制同款配方
+            复制配方
           </Button>
         </div>
       </div>
+
+      {/* X-Ray 透视浮动 HUD（平滑展开/收起，无跳变） */}
+      <AnimatePresence initial={false}>
+        {xray ? (
+          <motion.div
+            key="xray-hud"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: easings.smooth }}
+            className="overflow-hidden"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-accent-line/60 bg-accent-soft px-3.5 py-2 text-[12px] text-ink">
+              <span className="inline-flex items-center gap-2">
+                <Icon name="eye" size={14} className="text-accent" />
+                <strong className="font-semibold text-accent">X-Ray 组件透视已激活</strong>
+                <span className="text-ink2">点击窗口内任意橙色高亮徽章，直达组件文档或复制 AI 提示词。</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setXray(false)}
+                className="cursor-pointer rounded-full border border-accent-line/50 bg-surface px-2.5 py-0.5 text-[11px] font-medium text-accent transition-colors hover:bg-accent-fill hover:text-on-accent-fill"
+              >
+                关闭透视
+              </button>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       {/* macOS 桌面模拟舞台 */}
       <div
@@ -211,8 +275,8 @@ export function AppStudioPage({
           </div>
 
           <div ref={trayRef} className="relative flex items-center gap-3">
-            <span className="hidden font-mono text-[11px] text-ink2 sm:inline">
-              {engineRunning ? `${currentModelObj.tps.toFixed(1)} tok/s` : "IDLE"}
+            <span className="hidden font-mono text-[11px] text-ink2 tabular-nums sm:inline">
+              {engineRunning ? `${liveTps.toFixed(1)} tok/s` : "IDLE"}
             </span>
             <button
               type="button"
@@ -276,10 +340,10 @@ export function AppStudioPage({
                     title="解码速率"
                     badge={engineRunning ? "实时" : undefined}
                     live={engineRunning}
-                    value={engineRunning ? currentModelObj.tps.toFixed(1) : "—"}
+                    value={engineRunning ? liveTps.toFixed(1) : "—"}
                     valueMuted={!engineRunning}
                     unit={engineRunning ? "tok/s" : undefined}
-                    data={engineRunning ? DECODE_SPARK : [0, 0, 0, 0]}
+                    data={engineRunning ? liveDecodeSpark : [0, 0, 0, 0]}
                   />
 
                   <div className="grid grid-cols-2 gap-1.5">
@@ -294,7 +358,7 @@ export function AppStudioPage({
                       unit={engineRunning ? "tok/s" : undefined}
                       detail={engineRunning ? "待处理 26.8K" : undefined}
                       sparkline={{
-                        data: engineRunning ? PREFILL_SPARK : [0, 0, 0, 0],
+                        data: engineRunning ? livePrefillSpark : [0, 0, 0, 0],
                         live: engineRunning,
                         height: 22,
                       }}
@@ -376,7 +440,7 @@ export function AppStudioPage({
                     {engineRunning ? (
                       <>
                         <div className="flex h-[30px] w-[74px] items-center justify-end gap-1.5 font-mono text-[12.5px] font-semibold tabular-nums text-ink">
-                          <span>{currentModelObj.tps.toFixed(1)}</span>
+                          <span>{liveTps.toFixed(1)}</span>
                           <span className="font-sans text-[10.5px] font-normal text-ink3">tok/s</span>
                         </div>
                         <span aria-hidden="true" className="mx-2 h-3.5 w-px bg-line-strong/60" />
@@ -430,6 +494,9 @@ export function AppStudioPage({
                     activeModel={activeModel}
                     onSelectModel={handleSelectModel}
                     engineRunning={engineRunning}
+                    liveTps={liveTps}
+                    liveDecodeSpark={liveDecodeSpark}
+                    livePrefillSpark={livePrefillSpark}
                     onGoChat={() => setView("chat")}
                     xray={xray}
                     onNavigate={onNavigate}

@@ -32,6 +32,7 @@ import {
   Progress,
   PulseDot,
   Row,
+  ScrollArea,
   SearchInput,
   Segmented,
   Select,
@@ -53,6 +54,8 @@ import {
   type ButtonSize,
   type ButtonVariant,
   type IconWeight,
+  type ScrollAreaSize,
+  type ScrollAreaVisibility,
 } from "../../src";
 
 export function ProviderThemeDemo() {
@@ -316,6 +319,125 @@ export function TabsDemo() {
       <TabPanel activeKey={tab} className="rounded-[12px] border border-line bg-well/55 p-4 text-[13px] text-ink2">
         当前激活标签：<strong className="text-ink">{tab}</strong>（切换时共享 layoutId 弹性滑块平滑移动）。
       </TabPanel>
+    </div>
+  );
+}
+
+const SCROLL_DEMO_LOGS = [
+  { id: 1, tag: "INFO", msg: "Metal 3 推理后端初始化完成 · 64 GB 统一内存" },
+  { id: 2, tag: "INFO", msg: "已挂载模型 Qwen3-32B-MLX (Q4_K_M)" },
+  { id: 3, tag: "INFO", msg: "KV Cache 预分配 131K tokens · Flash Attention 已启用" },
+  { id: 4, tag: "GOOD", msg: "本机网关监听 127.0.0.1:9000 (OpenAI / Claude 兼容)" },
+  { id: 5, tag: "INFO", msg: "预填充吞吐 3,040 tok/s · 首字延迟 0.18s" },
+  { id: 6, tag: "INFO", msg: "解码速率稳定 92.4 tok/s · 草稿接受率 72%" },
+  { id: 7, tag: "WARN", msg: "长上下文会话 #18 触发 KV 滑窗压缩" },
+  { id: 8, tag: "INFO", msg: "已完成权重分片校验 · SHA256 一致" },
+  { id: 9, tag: "GOOD", msg: "菜单栏托盘连接就绪 · 实时遥测推流中" },
+  { id: 10, tag: "INFO", msg: "主题令牌切换为当前强调色作用域" },
+  { id: 11, tag: "INFO", msg: "物理弹簧预设已同步至组件树" },
+  { id: 12, tag: "GOOD", msg: "滚动至日志末尾 — 边缘渐隐自动收起" },
+];
+
+export function ScrollAreaDemo() {
+  const [visibility, setVisibility] = useState<ScrollAreaVisibility>("auto");
+  const [barSize, setBarSize] = useState<ScrollAreaSize>("md");
+  const [fade, setFade] = useState(true);
+  const [progress, setProgress] = useState(0);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented<ScrollAreaVisibility>
+            size="sm"
+            value={visibility}
+            onChange={setVisibility}
+            options={[
+              { value: "auto", label: "auto" },
+              { value: "always", label: "always" },
+              { value: "hover", label: "hover" },
+            ]}
+          />
+          <Segmented<ScrollAreaSize>
+            size="sm"
+            value={barSize}
+            onChange={setBarSize}
+            options={[
+              { value: "sm", label: "sm" },
+              { value: "md", label: "md" },
+            ]}
+          />
+        </div>
+        <div className="flex items-center gap-3">
+          <Switch checked={fade} onChange={setFade} label="边缘渐隐" />
+          <Pill tone="accent" className="min-w-[66px] justify-center font-mono">
+            {progress}%
+          </Pill>
+        </div>
+      </div>
+
+      <div className="rounded-[14px] border border-line bg-surface p-2">
+        <ScrollArea
+          maxHeight={220}
+          scrollbarVisibility={visibility}
+          size={barSize}
+          fade={fade}
+          onScrollPositionChange={({ scrollTop, maxScrollTop }) => {
+            setProgress(maxScrollTop > 0 ? Math.round((scrollTop / maxScrollTop) * 100) : 0);
+          }}
+        >
+          <div className="space-y-2 p-1 pr-3">
+            {SCROLL_DEMO_LOGS.map((entry) => (
+              <div
+                key={entry.id}
+                className="flex items-center gap-2.5 rounded-[10px] border border-line/70 bg-well/55 px-3 py-2 text-[12px]"
+              >
+                <span className="w-5 shrink-0 font-mono text-[10.5px] text-ink3">
+                  #{String(entry.id).padStart(2, "0")}
+                </span>
+                <Pill
+                  tone={entry.tag === "GOOD" ? "good" : entry.tag === "WARN" ? "warn" : "info"}
+                  className="!py-0.5 !text-[10px]"
+                >
+                  {entry.tag}
+                </Pill>
+                <span className="min-w-0 flex-1 truncate text-ink2">{entry.msg}</span>
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="text-[11.5px] font-medium text-ink3">横向滚动带（orientation=&quot;horizontal&quot;）</div>
+        <ScrollArea
+          orientation="horizontal"
+          scrollbarVisibility={visibility}
+          size={barSize}
+          fade={fade}
+          className="rounded-[12px] border border-line bg-well/40 p-2"
+        >
+          <div className="flex gap-2 pb-2">
+            {[
+              "Qwen3-32B · MLX",
+              "Llama-3.3-70B · Q4",
+              "DeepSeek-R1-Distill",
+              "Gemma-3-27B · BF16",
+              "Mistral-Small-24B",
+              "Phi-4-Reasoning",
+              "Command-R-Plus",
+              "Yi-Coder-9B",
+            ].map((model) => (
+              <div
+                key={model}
+                className="shrink-0 rounded-[9px] border border-line bg-surface px-3 py-2 font-mono text-[11.5px] font-medium text-ink"
+              >
+                {model}
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
+      </div>
     </div>
   );
 }
