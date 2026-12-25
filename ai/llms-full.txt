@@ -1,4 +1,4 @@
-# midou-ui v0.4.0 — Complete AI Reference (llms-full.txt)
+# midou-ui v0.4.1 — Complete AI Reference (llms-full.txt)
 
 > Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库（AI-First）
 > 生成日期：2026-12-25
