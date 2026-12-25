@@ -106,7 +106,11 @@ export function ThinkingIndicator({
           {label}
         </span>
         {meta ? (
-          <span className="num border-l border-line pl-2 font-mono text-[11px] text-ink3">
+          // meta 槽必须参与收缩：flex item 默认 min-width:auto，min-content 会把
+          // 超长 meta 撑出约束容器（下游表现为整行溢出、出现横向滚动条）。
+          // min-w-0 放开收缩下限；truncate 让纯文本 meta 以 ellipsis 收口，
+          // 节点型 meta（自带 truncate 的 flex 行）在收窄的 wrapper 内正常截断。
+          <span className="num min-w-0 truncate border-l border-line pl-2 font-mono text-[11px] text-ink3">
             {meta}
           </span>
         ) : null}
