@@ -23,10 +23,17 @@ description: Use midou-ui (v0.4.2) correctly to build multi-theme, physics-anima
   - 强调：`bg-accent-fill` / `bg-accent-soft` / `text-accent` / `border-accent-line` / `ring-accent-ring` / `text-on-accent`
   - 状态：`text-good` / `text-warn` / `text-bad` / `text-info`
 
+## 视觉一致性与防风格割裂
+
+- **同一操作栏/工具栏严禁混用多种按钮材质**：不要将重灰底带投影按钮、无底裸 `<button>` 图标、白底描边空壳胶囊、高饱和彩色描边药丸混排在同一行。
+- **Ghost-first + 克制着墨**：辅助控件默认透明无边框、Hover 显轻底；多激活项共存时采用无硬描边的极淡语义底 + 图标着色 + 清晰正文，仅主操作锚点（如 `SendButton`）保留强实色对比。
+- **尺寸、圆角与图标字重统一**：同组控件严格对齐高度与同心圆角（如 `Composer` 工具栏统一 `sm=28px rounded-[8px]`、`md=30px rounded-[9px]`），小图标常态统一 `weight="regular"`。
+- **优先组合同族原子组件**：在 `Composer` 内使用 `AttachButton` / `PermissionPicker` / `ComposerAction` / `ComposerToggle` / `VoiceButton` / `ModelTrigger` / `ReasoningPicker` / `SendButton`，不要散拼跨体系按钮或裸 `<button>`。
+
 ## 选型决策树
 
 - **需要桌面级应用三段式框架（侧栏 + 工具栏 + 主内容）** → 使用 `AppShell + SidebarNav + Toolbar`（避免：手写 div flex h-screen + 固定宽度 aside）
-- **AI 对话输入框（多模态附件 + 模型切换 + 思考深度 + 流式停止）** → 使用 `Composer + ModelTrigger + ReasoningPicker + AttachButton + VoiceButton + SendButton`（避免：原生 textarea + 自己拼按钮与 loading 状态）
+- **AI 对话输入框（多模态附件 + 模型切换 + 思考深度 + 流式停止）** → 使用 `Composer + AttachButton + PermissionPicker + ComposerAction + ComposerToggle + VoiceButton + ModelTrigger + ReasoningPicker + SendButton`（避免：原生 textarea + 自己拼按钮与 loading 状态）
 - **设置页分组选项（开关、下拉、滑块、快捷键）** → 使用 `SettingsGroup + Row + Switch / Select / Slider / AccentPicker`（避免：零散多个 Card 堆叠或裸 ul/li）
 - **确认操作或短表单弹窗** → 使用 `Modal（居中） / Drawer（侧滑详情或参数面板）`（避免：window.confirm 或手写 fixed inset-0 遮罩）
 - **macOS / Tauri 菜单栏托盘状态面板** → 使用 `MenuBarPanel + TrayHeader + TrayActionGrid + TrayTrendCard + TrayMetricTile + TraySessionList`（避免：普通 Card 强行凑紧凑托盘布局）
@@ -46,6 +53,7 @@ description: Use midou-ui (v0.4.2) correctly to build multi-theme, physics-anima
 - **编造不存在的图标名称**：用 `<Icon name="sparkles" /> // 仅使用 77 个合法 IconName`，不要用 `<Icon name="rocket" /> // 类型报错且运行时无图标`
 - **沿用旧包名 midou**：用 `import { Button } from "midou-ui";`，不要用 `import { Button } from "midou";`
 - **手写全局 Escape 监听掀翻多层浮层**：用 `useOverlayEscape(open, onClose); // 或直接使用 Modal / Drawer / Select`，不要用 `window.addEventListener("keydown", e => e.key === "Escape" && closeAll())`
+- **同一工具栏混拼多套按钮样式导致风格割裂**：用 `<Composer left={<><AttachButton /><PermissionPicker value={perm} options={opts} onChange={setPerm} /><ComposerAction icon="folder" label="目录" chevron active /></>} />`，不要用 `<Composer left={<><button className="p-1"><Icon name="shield" /></button><Button variant="secondary" size="sm">目录</Button></>} />`
 
 ## 深入查阅
 

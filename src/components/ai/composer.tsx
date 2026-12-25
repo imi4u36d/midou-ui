@@ -13,27 +13,41 @@ import { MarqueeText } from "../data-display/display";
 import { GlowFrame } from "../motion/Motion";
 import { Popover, Tooltip } from "../overlays/overlays";
 
+/* ——— 内部共享工具栏样式（Ghost-first + 克制着墨 + 同心圆角） ——— */
+
+const TOOLBAR_GHOST =
+  "border border-transparent bg-transparent text-ink2 hover:bg-[color-mix(in_oklab,var(--ink)_5.5%,transparent)] hover:text-ink dark:hover:bg-white/[0.07]";
+
+const TOOLBAR_ACTIVE =
+  "border border-transparent bg-[color-mix(in_oklab,var(--accent-fill)_11%,transparent)] text-ink hover:bg-[color-mix(in_oklab,var(--accent-fill)_17%,transparent)] dark:bg-[color-mix(in_oklab,var(--accent-fill)_16%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--accent-fill)_23%,transparent)]";
+
+const TOOLBAR_ACTIVE_ICON =
+  "border border-transparent bg-[color-mix(in_oklab,var(--accent-fill)_12%,transparent)] text-accent";
+
+const TOOLBAR_FOCUS =
+  "outline-none focus-visible:ring-2 focus-visible:ring-accent-ring/65";
+
 /* ——— 1. SendButton：MIMI / MINA 多态发送与停止按钮 ——— */
 
 export type SendButtonState = "idle" | "ready" | "streaming" | "loading";
 export type SendButtonSize = "sm" | "md" | "lg";
 
 const sendHeights: Record<SendButtonSize, string> = {
-  sm: "h-[30px]",
-  md: "h-[34px]",
-  lg: "h-[38px]",
+  sm: "h-[28px]",
+  md: "h-[30px]",
+  lg: "h-[34px]",
 };
 
 const sendWidths: Record<SendButtonSize, string> = {
-  sm: "w-[30px]",
-  md: "w-[34px]",
-  lg: "w-[38px]",
+  sm: "w-[28px]",
+  md: "w-[30px]",
+  lg: "w-[34px]",
 };
 
 const sendIconPx: Record<SendButtonSize, number> = {
-  sm: 14,
-  md: 15.5,
-  lg: 17,
+  sm: 13.5,
+  md: 15,
+  lg: 16.5,
 };
 
 export interface SendButtonProps {
@@ -81,23 +95,24 @@ export function SendButton({
       whileTap={isDisabled ? undefined : { scale: 0.92 }}
       transition={springs.tactile}
       className={cx(
-        "group/send relative inline-flex shrink-0 items-center justify-center rounded-full font-medium transition-[background-color,border-color,color,box-shadow,opacity] duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring",
+        "group/send relative inline-flex shrink-0 items-center justify-center rounded-full font-medium transition-[background-color,border-color,color,box-shadow,opacity] duration-150",
+        TOOLBAR_FOCUS,
         sendHeights[size],
-        isPill ? "gap-1.5 px-3.5 text-[12px]" : sendWidths[size],
+        isPill ? "gap-1.5 px-3 text-[12px]" : sendWidths[size],
         isIdle &&
-          "cursor-not-allowed border border-line bg-well text-ink3/65 shadow-[var(--shadow-inset)]",
+          "cursor-not-allowed border border-transparent bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)] text-ink3/55 dark:bg-white/[0.07] dark:text-ink3/50",
         isReady && "btn-primary cursor-pointer border border-transparent text-on-accent",
         isStreaming &&
           "cursor-pointer border border-transparent bg-ink text-canvas shadow-[0_2px_8px_rgba(0,0,0,0.2)] hover:opacity-90 dark:bg-ink dark:text-canvas",
         isLoading &&
-          "cursor-wait border border-accent-line/60 bg-accent-soft text-accent",
+          cx("cursor-wait", TOOLBAR_ACTIVE_ICON),
         className,
       )}
     >
       {isStreaming && !isPill ? (
         <span
           aria-hidden="true"
-          className="working-orbit pointer-events-none absolute -inset-[3px] rounded-full border-[1.5px] border-accent-fill/25 border-t-accent-fill"
+          className="working-orbit pointer-events-none absolute -inset-[2.5px] rounded-full border-[1.5px] border-accent-fill/25 border-t-accent-fill"
         />
       ) : null}
 
@@ -123,10 +138,10 @@ export function SendButton({
             className="inline-flex items-center justify-center"
           >
             <span
-              className="block rounded-[2.5px] bg-current"
+              className="block rounded-[2px] bg-current"
               style={{
-                width: Math.max(9, iconSize - 5),
-                height: Math.max(9, iconSize - 5),
+                width: Math.max(8, iconSize - 5.5),
+                height: Math.max(8, iconSize - 5.5),
               }}
             />
           </motion.span>
@@ -188,8 +203,11 @@ export function AttachButton({
   onClick,
   className,
 }: AttachButtonProps) {
-  const dim = size === "sm" ? "h-[30px] w-[30px]" : "h-[34px] w-[34px]";
-  const iconPx = size === "sm" ? 15 : 16.5;
+  const dim =
+    size === "sm"
+      ? "h-[28px] w-[28px] rounded-[8px]"
+      : "h-[30px] w-[30px] rounded-[9px]";
+  const iconPx = size === "sm" ? 15 : 16;
 
   const button = (
     <motion.button
@@ -202,11 +220,10 @@ export function AttachButton({
       whileTap={disabled ? undefined : { scale: 0.92 }}
       transition={springs.tactile}
       className={cx(
-        "relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border transition-[background-color,border-color,color,box-shadow] duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-45",
+        "relative inline-flex shrink-0 cursor-pointer items-center justify-center transition-[background-color,border-color,color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-45",
+        TOOLBAR_FOCUS,
         dim,
-        open
-          ? "border-accent-line bg-accent-soft text-accent shadow-[0_0_0_2px_var(--accent-soft)]"
-          : "border-line-strong/75 bg-well/75 text-ink2 shadow-[var(--shadow-control)] hover:border-line-strong hover:bg-surface hover:text-ink dark:bg-white/[0.06] dark:border-white/[0.12] dark:hover:bg-white/[0.11]",
+        open ? TOOLBAR_ACTIVE_ICON : TOOLBAR_GHOST,
         className,
       )}
     >
@@ -215,7 +232,7 @@ export function AttachButton({
         transition={springs.bouncy}
         className="inline-flex items-center justify-center"
       >
-        <Icon name={icon} size={iconPx} weight={icon === "plus" ? "bold" : "regular"} />
+        <Icon name={icon} size={iconPx} weight="regular" />
       </motion.span>
       <AnimatePresence>
         {count > 0 ? (
@@ -225,7 +242,7 @@ export function AttachButton({
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             transition={springs.bouncy}
-            className="num pointer-events-none absolute -right-1 -top-1 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-on-accent ring-[1.5px] ring-surface shadow-[0_1px_3px_rgba(0,0,0,0.22)]"
+            className="num pointer-events-none absolute -right-0.5 -top-0.5 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-accent px-1 text-[9.5px] font-bold leading-none text-on-accent ring-[1.5px] ring-surface shadow-[0_1px_3px_rgba(0,0,0,0.18)]"
           >
             {count > 9 ? "9+" : count}
           </motion.span>
@@ -269,8 +286,9 @@ export function VoiceButton({
 }) {
   const isListening = state === "listening";
   const isProcessing = state === "processing";
-  const heightCls = size === "sm" ? "h-[30px]" : "h-[34px]";
-  const idleWidthCls = size === "sm" ? "w-[30px]" : "w-[34px]";
+  const heightCls =
+    size === "sm" ? "h-[28px] rounded-[8px]" : "h-[30px] rounded-[9px]";
+  const idleWidthCls = size === "sm" ? "w-[28px]" : "w-[30px]";
 
   return (
     <motion.button
@@ -282,16 +300,17 @@ export function VoiceButton({
       whileTap={disabled || isProcessing ? undefined : { scale: 0.94 }}
       transition={springs.smooth}
       className={cx(
-        "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 overflow-hidden rounded-full border transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-45",
+        "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 overflow-hidden transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45",
+        TOOLBAR_FOCUS,
         heightCls,
         isListening
-          ? "border-accent-line bg-accent-soft px-3 text-accent shadow-[0_0_0_2px_var(--accent-soft)]"
+          ? cx(TOOLBAR_ACTIVE_ICON, "px-2.5")
           : isProcessing
-            ? cx(idleWidthCls, "border-line bg-well text-ink2")
-            : cx(
+            ? cx(
                 idleWidthCls,
-                "border-transparent bg-transparent text-ink2 hover:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] hover:text-ink",
-              ),
+                "border border-transparent bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] text-ink2",
+              )
+            : cx(idleWidthCls, TOOLBAR_GHOST),
         className,
       )}
     >
@@ -299,11 +318,11 @@ export function VoiceButton({
         <Spinner size={14} />
       ) : isListening ? (
         <>
-          <span className="flex h-3.5 items-center gap-[2.5px]" aria-hidden="true">
+          <span className="flex h-3.5 items-center gap-[2px]" aria-hidden="true">
             {[0, 0.14, 0.28, 0.4].map((delay, idx) => (
               <span
                 key={idx}
-                className="block h-3 w-[2.5px] rounded-full bg-accent-fill"
+                className="block h-3 w-[2px] rounded-full bg-accent-fill"
                 style={{
                   animation: "wave-bar 0.88s ease-in-out infinite",
                   animationDelay: `${delay}s`,
@@ -316,7 +335,7 @@ export function VoiceButton({
           ) : null}
         </>
       ) : (
-        <Icon name="microphone" size={size === "sm" ? 15 : 16.5} />
+        <Icon name="microphone" size={size === "sm" ? 15 : 16} weight="regular" />
       )}
     </motion.button>
   );
@@ -339,7 +358,7 @@ export function ComposerToggle({
   active: boolean;
   onChange: (next: boolean) => void;
   badge?: ReactNode;
-  /** sm=30px / md=34px（默认），与同档位 AttachButton / VoiceButton / SendButton 严格等高。 */
+  /** sm=28px / md=30px（默认），与同档位 AttachButton / VoiceButton / ComposerAction / SendButton 严格等高。 */
   size?: "sm" | "md";
   disabled?: boolean;
   className?: string;
@@ -353,21 +372,34 @@ export function ComposerToggle({
       whileTap={disabled ? undefined : { scale: 0.95 }}
       transition={springs.tactile}
       className={cx(
-        "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring disabled:cursor-not-allowed disabled:opacity-45",
-        size === "sm" ? "h-[30px] px-2.5 text-[11.5px]" : "h-[34px] px-3 text-[12px]",
-        active
-          ? "border-accent-line/75 bg-accent-soft text-accent"
-          : "border-line bg-transparent text-ink2 hover:border-line-strong hover:bg-well/70 hover:text-ink",
+        "group/toggle inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-45",
+        TOOLBAR_FOCUS,
+        size === "sm"
+          ? "h-[28px] rounded-[8px] px-2 text-[11.5px]"
+          : "h-[30px] rounded-[9px] px-2.5 text-[12px]",
+        active ? TOOLBAR_ACTIVE : TOOLBAR_GHOST,
         className,
       )}
     >
-      {icon ? <Icon name={icon} size={13.5} weight={active ? "fill" : "duotone"} /> : null}
+      {icon ? (
+        <Icon
+          name={icon}
+          size={14.5}
+          weight={active ? "duotone" : "regular"}
+          className={cx(
+            "shrink-0 transition-colors",
+            active ? "text-accent" : "text-ink2 group-hover/toggle:text-ink",
+          )}
+        />
+      ) : null}
       <span>{label}</span>
       {badge !== undefined ? (
         <span
           className={cx(
             "num rounded-full px-1.5 py-px text-[10px] leading-none font-medium",
-            active ? "bg-surface/80 text-accent" : "bg-well text-ink3",
+            active
+              ? "bg-[color-mix(in_oklab,var(--accent-fill)_16%,transparent)] text-accent"
+              : "bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] text-ink3",
           )}
         >
           {badge}
@@ -377,33 +409,438 @@ export function ComposerToggle({
   );
 }
 
+/* ——— 4.5. ComposerAction：统一工具栏图标按钮 / 上下文下拉触发器（权限、目录、角色等） ——— */
+
+export interface ComposerActionProps {
+  icon?: IconName;
+  /** 自定义前置节点（如角色头像、色点），优先于 icon 渲染。 */
+  leading?: ReactNode;
+  label?: ReactNode;
+  /** 显示右侧微下拉箭头，常用于目录/角色/权限等选择器触发器。 */
+  chevron?: boolean;
+  open?: boolean;
+  active?: boolean;
+  badge?: ReactNode;
+  size?: "sm" | "md";
+  tooltip?: string;
+  disabled?: boolean;
+  ariaLabel?: string;
+  onClick?: () => void;
+  className?: string;
+}
+
+export function ComposerAction({
+  icon,
+  leading,
+  label,
+  chevron = false,
+  open = false,
+  active = false,
+  badge,
+  size = "md",
+  tooltip,
+  disabled,
+  ariaLabel,
+  onClick,
+  className,
+}: ComposerActionProps) {
+  const highlighted = active || open;
+  const isIconOnly = !label && !chevron;
+
+  const button = (
+    <motion.button
+      type="button"
+      disabled={disabled}
+      aria-label={ariaLabel}
+      aria-haspopup={chevron ? "listbox" : undefined}
+      aria-expanded={chevron || open ? open : undefined}
+      aria-pressed={!chevron && active ? true : undefined}
+      onClick={onClick}
+      whileHover={disabled ? undefined : isIconOnly ? { scale: 1.04 } : undefined}
+      whileTap={disabled ? undefined : { scale: 0.94 }}
+      transition={springs.tactile}
+      className={cx(
+        "group/action inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-45",
+        TOOLBAR_FOCUS,
+        isIconOnly
+          ? size === "sm"
+            ? "h-[28px] w-[28px] rounded-[8px]"
+            : "h-[30px] w-[30px] rounded-[9px]"
+          : size === "sm"
+            ? "h-[28px] gap-1.5 rounded-[8px] px-2 text-[11.5px]"
+            : "h-[30px] gap-1.5 rounded-[9px] px-2.5 text-[12px]",
+        highlighted ? TOOLBAR_ACTIVE : TOOLBAR_GHOST,
+        className,
+      )}
+    >
+      {leading ? (
+        <span className="inline-flex shrink-0 items-center justify-center">
+          {leading}
+        </span>
+      ) : icon ? (
+        <Icon
+          name={icon}
+          size={isIconOnly ? (size === "sm" ? 15 : 16) : 14.5}
+          weight={highlighted ? "duotone" : "regular"}
+          className={cx(
+            "shrink-0 transition-colors",
+            highlighted
+              ? "text-accent"
+              : "text-ink2 group-hover/action:text-ink",
+          )}
+        />
+      ) : null}
+      {label ? <span>{label}</span> : null}
+      {badge !== undefined ? (
+        <span
+          className={cx(
+            "num rounded-full px-1.5 py-px text-[10px] leading-none font-medium",
+            highlighted
+              ? "bg-[color-mix(in_oklab,var(--accent-fill)_16%,transparent)] text-accent"
+              : "bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] text-ink3",
+          )}
+        >
+          {badge}
+        </span>
+      ) : null}
+      {chevron ? (
+        <motion.span
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={springs.snappy}
+          className="inline-flex shrink-0 text-ink3"
+        >
+          <Icon name="chevronDown" size={11} weight="regular" />
+        </motion.span>
+      ) : null}
+    </motion.button>
+  );
+
+  if (tooltip && !disabled && !open) {
+    return (
+      <Tooltip content={tooltip} side="top">
+        {button}
+      </Tooltip>
+    );
+  }
+  return button;
+}
+
+/* ——— 4.6. PermissionPicker：会话权限级别选择器（只读规划 / 默认确认 / 自动编辑 / 完全放行） ——— */
+
+export type PermissionTone =
+  | "neutral"
+  | "info"
+  | "good"
+  | "accent"
+  | "warn"
+  | "bad";
+
+export interface PermissionOption<T extends string> {
+  value: T;
+  label: ReactNode;
+  description?: ReactNode;
+  /** 选项图标（默认 "shield"；如只读可用 "eye"/"lock"，高权限可用 "bolt"/"warning"）。 */
+  icon?: IconName;
+  /** 语义风险色：neutral / info / good / accent / warn / bad。 */
+  tone?: PermissionTone;
+  /** 可选短徽标（如 "只读" / "默认" / "高危"）。 */
+  badge?: ReactNode;
+}
+
+export interface PermissionPickerProps<T extends string> {
+  value: T;
+  options: Array<PermissionOption<T>>;
+  onChange: (value: T) => void;
+  /** 默认 false（紧凑图标按钮，对齐工具栏盾牌形态）；设为 true 时并排显示当前权限文案。 */
+  showLabel?: boolean;
+  /** showLabel 为 true 时是否展示右侧小下拉箭头，默认 false。 */
+  chevron?: boolean;
+  /** 弹层顶部可选标题（不传则不渲染，保持组件不绑定 i18n）。 */
+  title?: ReactNode;
+  /** 悬浮提示；默认在图标模式自动展示当前权限 label，传 false 关闭。 */
+  tooltip?: ReactNode | false;
+  ariaLabel?: string;
+  direction?: "up" | "down";
+  /** 弹层水平对齐方向：默认 "left"（适配放在 Composer.left 的高频布局）。 */
+  align?: "left" | "right";
+  /** sm=28px / md=30px（默认），与同档位工具栏按钮严格等高。 */
+  size?: "sm" | "md";
+  disabled?: boolean;
+  className?: string;
+}
+
+const permissionButtonTone: Record<PermissionTone, string> = {
+  neutral: TOOLBAR_GHOST,
+  accent: TOOLBAR_ACTIVE,
+  info: "border border-transparent bg-[color-mix(in_oklab,var(--info)_11%,transparent)] text-ink hover:bg-[color-mix(in_oklab,var(--info)_17%,transparent)] dark:bg-[color-mix(in_oklab,var(--info)_16%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--info)_23%,transparent)]",
+  good: "border border-transparent bg-[color-mix(in_oklab,var(--good)_11%,transparent)] text-ink hover:bg-[color-mix(in_oklab,var(--good)_17%,transparent)] dark:bg-[color-mix(in_oklab,var(--good)_16%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--good)_23%,transparent)]",
+  warn: "border border-transparent bg-[color-mix(in_oklab,var(--warn)_13%,transparent)] text-ink hover:bg-[color-mix(in_oklab,var(--warn)_20%,transparent)] dark:bg-[color-mix(in_oklab,var(--warn)_16%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--warn)_23%,transparent)]",
+  bad: "border border-transparent bg-[color-mix(in_oklab,var(--bad)_11%,transparent)] text-ink hover:bg-[color-mix(in_oklab,var(--bad)_17%,transparent)] dark:bg-[color-mix(in_oklab,var(--bad)_16%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--bad)_23%,transparent)]",
+};
+
+const permissionIconTone: Record<PermissionTone, string> = {
+  neutral: "text-ink2",
+  accent: "text-accent",
+  info: "text-info",
+  good: "text-good",
+  warn: "text-warn",
+  bad: "text-bad",
+};
+
+const permissionOptionActiveBg: Record<PermissionTone, string> = {
+  neutral: "bg-[color-mix(in_oklab,var(--accent-fill)_11%,transparent)] text-ink",
+  accent: "bg-[color-mix(in_oklab,var(--accent-fill)_11%,transparent)] text-ink",
+  info: "bg-[color-mix(in_oklab,var(--info)_11%,transparent)] text-ink",
+  good: "bg-[color-mix(in_oklab,var(--good)_11%,transparent)] text-ink",
+  warn: "bg-[color-mix(in_oklab,var(--warn)_13%,transparent)] text-ink",
+  bad: "bg-[color-mix(in_oklab,var(--bad)_11%,transparent)] text-ink",
+};
+
+const permissionBadgeTone: Record<PermissionTone, string> = {
+  neutral: "bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] text-ink3",
+  accent: "bg-[color-mix(in_oklab,var(--accent-fill)_15%,transparent)] text-accent",
+  info: "bg-[color-mix(in_oklab,var(--info)_14%,transparent)] text-info",
+  good: "bg-[color-mix(in_oklab,var(--good)_14%,transparent)] text-good",
+  warn: "bg-[color-mix(in_oklab,var(--warn)_16%,transparent)] text-warn",
+  bad: "bg-[color-mix(in_oklab,var(--bad)_14%,transparent)] text-bad",
+};
+
+export function PermissionPicker<T extends string>({
+  value,
+  options,
+  onChange,
+  showLabel = false,
+  chevron = false,
+  title,
+  tooltip,
+  ariaLabel,
+  direction = "up",
+  align = "left",
+  size = "md",
+  disabled,
+  className,
+}: PermissionPickerProps<T>) {
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useClickOutside<HTMLDivElement>(close);
+  useOverlayEscape(open, close);
+
+  const selected = options.find((opt) => opt.value === value) ?? options[0];
+  const tone: PermissionTone = selected?.tone ?? "neutral";
+  const isNeutral = tone === "neutral";
+  const iconName: IconName = selected?.icon ?? "shield";
+  const iconSize = showLabel ? 14.5 : size === "sm" ? 15 : 16;
+
+  const computedAriaLabel =
+    ariaLabel ??
+    (typeof selected?.label === "string" ? selected.label : undefined);
+  const tooltipContent =
+    tooltip === false
+      ? undefined
+      : (tooltip ?? (!showLabel ? selected?.label : undefined));
+
+  const triggerBtn = (
+    <motion.button
+      type="button"
+      disabled={disabled}
+      aria-label={computedAriaLabel}
+      aria-haspopup="listbox"
+      aria-expanded={open}
+      whileHover={disabled ? undefined : !showLabel ? { scale: 1.04 } : undefined}
+      whileTap={disabled ? undefined : { scale: 0.94 }}
+      transition={springs.tactile}
+      onClick={() => setOpen((prev) => !prev)}
+      className={cx(
+        "group/perm inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-45",
+        TOOLBAR_FOCUS,
+        !showLabel
+          ? size === "sm"
+            ? "h-[28px] w-[28px] rounded-[8px]"
+            : "h-[30px] w-[30px] rounded-[9px]"
+          : size === "sm"
+            ? "h-[28px] gap-1.5 rounded-[8px] px-2 text-[11.5px]"
+            : "h-[30px] gap-1.5 rounded-[9px] px-2.5 text-[12px]",
+        isNeutral && open ? TOOLBAR_ACTIVE : permissionButtonTone[tone],
+      )}
+    >
+      <Icon
+        name={iconName}
+        size={iconSize}
+        weight={isNeutral && !open ? "regular" : "duotone"}
+        className={cx(
+          "shrink-0 transition-colors",
+          isNeutral
+            ? open
+              ? "text-accent"
+              : "text-ink2 group-hover/perm:text-ink"
+            : permissionIconTone[tone],
+        )}
+      />
+      {showLabel ? <span>{selected?.label}</span> : null}
+      {showLabel && chevron ? (
+        <motion.span
+          animate={{ rotate: open ? 180 : 0 }}
+          transition={springs.snappy}
+          className="inline-flex shrink-0 text-ink3"
+        >
+          <Icon name="chevronDown" size={11} weight="regular" />
+        </motion.span>
+      ) : null}
+    </motion.button>
+  );
+
+  return (
+    <div ref={ref} className={cx("relative inline-flex", className)}>
+      {tooltipContent && !open && !disabled ? (
+        <Tooltip content={tooltipContent} side="top">
+          {triggerBtn}
+        </Tooltip>
+      ) : (
+        triggerBtn
+      )}
+
+      <Popover
+        open={open}
+        direction={direction}
+        className={cx(
+          "absolute z-50 w-[244px]",
+          align === "left" ? "left-0" : "right-0",
+          direction === "up" ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]",
+        )}
+      >
+        {title ? (
+          <div className="px-2.5 pb-1 pt-1.5 text-[10.5px] font-medium text-ink3">
+            {title}
+          </div>
+        ) : null}
+        <div role="listbox" className="flex flex-col gap-0.5 p-0.5">
+          {options.map((opt) => {
+            const active = opt.value === value;
+            const optTone: PermissionTone = opt.tone ?? "neutral";
+            const optAccentCls =
+              optTone === "neutral" ? "text-accent" : permissionIconTone[optTone];
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => {
+                  onChange(opt.value);
+                  close();
+                }}
+                className={cx(
+                  "flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors duration-100",
+                  active
+                    ? permissionOptionActiveBg[optTone]
+                    : "text-ink2 hover:bg-[color-mix(in_oklab,var(--ink)_5.5%,transparent)] hover:text-ink",
+                )}
+              >
+                <span
+                  className={cx(
+                    "shrink-0",
+                    active ? optAccentCls : "text-ink3",
+                  )}
+                >
+                  <Icon
+                    name={opt.icon ?? "shield"}
+                    size={15}
+                    weight={active ? "duotone" : "regular"}
+                  />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5">
+                    <span className="text-[12px] font-medium leading-tight text-ink">
+                      {opt.label}
+                    </span>
+                    {opt.badge !== undefined ? (
+                      <span
+                        className={cx(
+                          "rounded-full px-1.5 py-px text-[9.5px] leading-none font-medium",
+                          permissionBadgeTone[optTone],
+                        )}
+                      >
+                        {opt.badge}
+                      </span>
+                    ) : null}
+                  </span>
+                  {opt.description ? (
+                    <span className="mt-0.5 block text-[10.5px] leading-tight text-ink3">
+                      {opt.description}
+                    </span>
+                  ) : null}
+                </span>
+                {active ? (
+                  <Icon
+                    name="check"
+                    size={12}
+                    weight="bold"
+                    className={cx("shrink-0", optAccentCls)}
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </Popover>
+    </div>
+  );
+}
+
 /* ——— 5. ReasoningPicker：推理强度选择器（极高 / 高 / 中 / 低 / 关闭） ——— */
 
 export interface ReasoningOption<T extends string> {
   value: T;
   label: ReactNode;
   description?: ReactNode;
-  /** 0-4，控制信号强度柱点亮数量与强调色浓度。 */
+  /** 0-4，控制思考图标点亮状态与极高档位微星装饰。 */
   level?: 0 | 1 | 2 | 3 | 4;
 }
 
-function EffortBars({ level = 2 }: { level?: 0 | 1 | 2 | 3 | 4 }) {
-  const heights = [4, 7, 10, 12];
+function ReasoningGlyph({
+  icon = "spark",
+  level = 2,
+  size = 15,
+}: {
+  icon?: IconName;
+  level?: 0 | 1 | 2 | 3 | 4;
+  size?: number;
+}) {
+  const isSparkMode = icon === "spark";
+  const resolvedIcon: IconName =
+    isSparkMode && level === 4 ? "sparkles" : icon;
+  const weight = isSparkMode
+    ? level >= 3
+      ? "fill"
+      : level === 2
+        ? "duotone"
+        : "regular"
+    : level >= 2
+      ? "duotone"
+      : "regular";
+  const showMiniSpark =
+    !isSparkMode && icon !== "sparkles" && level === 4;
+
   return (
-    <span className="inline-flex h-3 items-end gap-[1.8px]" aria-hidden="true">
-      {heights.map((h, idx) => {
-        const lit = level > idx;
-        return (
-          <span
-            key={idx}
-            className={cx(
-              "block w-[2px] rounded-full transition-colors duration-150",
-              lit ? "bg-current" : "bg-current opacity-22",
-            )}
-            style={{ height: h }}
-          />
-        );
-      })}
+    <span className="relative inline-flex shrink-0 items-center justify-center">
+      <Icon
+        name={resolvedIcon}
+        size={size}
+        weight={weight}
+        className={level === 0 ? "opacity-60" : undefined}
+      />
+      {showMiniSpark ? (
+        <svg
+          width="5.5"
+          height="5.5"
+          viewBox="0 0 12 12"
+          fill="currentColor"
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-[2.5px] -top-[2px]"
+        >
+          <path d="M6 0L7.6 4.4L12 6L7.6 7.6L6 12L4.4 7.6L0 6L4.4 4.4Z" />
+        </svg>
+      ) : null}
     </span>
   );
 }
@@ -412,6 +849,7 @@ export function ReasoningPicker<T extends string>({
   value,
   options,
   onChange,
+  icon = "spark",
   direction = "up",
   align = "right",
   size = "md",
@@ -420,10 +858,12 @@ export function ReasoningPicker<T extends string>({
   value: T;
   options: Array<ReasoningOption<T>>;
   onChange: (value: T) => void;
+  /** 思考图标名称，默认 "spark"（极高档位自动切为 "sparkles"）。 */
+  icon?: IconName;
   direction?: "up" | "down";
   /** 弹层水平对齐方向：放在 Composer.left 时用 "left"，放在 right 时用 "right"。 */
   align?: "left" | "right";
-  /** sm=30px / md=34px（默认），与同档位 AttachButton / SendButton 严格等高。 */
+  /** sm=28px / md=30px（默认），与同档位 AttachButton / ComposerAction / SendButton 严格等高。 */
   size?: "sm" | "md";
   className?: string;
 }) {
@@ -445,16 +885,34 @@ export function ReasoningPicker<T extends string>({
         transition={springs.tactile}
         onClick={() => setOpen((prev) => !prev)}
         className={cx(
-          "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border font-medium whitespace-nowrap transition-[background-color,border-color,color] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-          size === "sm" ? "h-[30px] px-2.5 text-[11.5px]" : "h-[34px] px-3 text-[12px]",
-          level >= 3
-            ? "border-accent-line/65 bg-accent-soft text-accent hover:bg-accent-soft-hover"
-            : level >= 1
-              ? "border-line-strong/70 bg-well/65 text-ink hover:bg-well"
-              : "border-transparent bg-transparent text-ink3 hover:bg-well/70 hover:text-ink2",
+          "inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-medium whitespace-nowrap transition-[background-color,border-color,color] duration-150",
+          TOOLBAR_FOCUS,
+          size === "sm"
+            ? "h-[28px] rounded-[8px] px-2 text-[11.5px]"
+            : "h-[30px] rounded-[9px] px-2.5 text-[12px]",
+          level >= 3 || open
+            ? TOOLBAR_ACTIVE
+            : level === 2
+              ? cx(TOOLBAR_GHOST, "text-ink")
+              : level === 1
+                ? cx(TOOLBAR_GHOST, "text-ink2")
+                : cx(TOOLBAR_GHOST, "text-ink3 hover:text-ink2"),
         )}
       >
-        <EffortBars level={level} />
+        <span
+          className={cx(
+            "inline-flex shrink-0 items-center",
+            level >= 3 || open
+              ? "text-accent"
+              : level === 2
+                ? "text-accent/85"
+                : level === 1
+                  ? "text-ink2"
+                  : "text-ink3",
+          )}
+        >
+          <ReasoningGlyph icon={icon} level={level} size={size === "sm" ? 14.5 : 15} />
+        </span>
         <span>{selected?.label}</span>
       </motion.button>
 
@@ -483,12 +941,12 @@ export function ReasoningPicker<T extends string>({
                 className={cx(
                   "flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors duration-100",
                   active
-                    ? "bg-accent-soft text-ink"
-                    : "text-ink2 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink",
+                    ? "bg-[color-mix(in_oklab,var(--accent-fill)_11%,transparent)] text-ink"
+                    : "text-ink2 hover:bg-[color-mix(in_oklab,var(--ink)_5.5%,transparent)] hover:text-ink",
                 )}
               >
                 <span className={cx("shrink-0", active ? "text-accent" : "text-ink3")}>
-                  <EffortBars level={opt.level ?? 0} />
+                  <ReasoningGlyph icon={icon} level={opt.level ?? 0} size={15} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[12px] font-medium leading-tight">
@@ -530,7 +988,7 @@ export function ModelTrigger({
   open?: boolean;
   onClick?: () => void;
   maxWidth?: number;
-  /** sm=30px / md=34px（默认），与同档位 AttachButton / SendButton 严格等高。 */
+  /** sm=28px / md=30px（默认），与同档位 AttachButton / ComposerAction / SendButton 严格等高。 */
   size?: "sm" | "md";
   className?: string;
 }) {
@@ -543,11 +1001,12 @@ export function ModelTrigger({
       transition={springs.tactile}
       onClick={onClick}
       className={cx(
-        "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border font-medium transition-[background-color,border-color,color] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-        size === "sm" ? "h-[30px] px-2.5 text-[11.5px]" : "h-[34px] px-3 text-[12px]",
-        open
-          ? "border-accent-line bg-accent-soft text-ink"
-          : "border-transparent bg-transparent text-ink2 hover:border-line hover:bg-well/75 hover:text-ink",
+        "inline-flex shrink-0 cursor-pointer items-center gap-1.5 font-medium transition-[background-color,border-color,color] duration-150",
+        TOOLBAR_FOCUS,
+        size === "sm"
+          ? "h-[28px] rounded-[8px] px-2 text-[11.5px]"
+          : "h-[30px] rounded-[9px] px-2 text-[12px]",
+        open ? TOOLBAR_ACTIVE : TOOLBAR_GHOST,
         className,
       )}
     >
@@ -556,8 +1015,10 @@ export function ModelTrigger({
       ) : (
         <span
           className={cx(
-            "h-1.5 w-1.5 shrink-0 rounded-full",
-            status === "ready" ? "bg-good" : "bg-ink3/50",
+            "h-[6px] w-[6px] shrink-0 rounded-full",
+            status === "ready"
+              ? "bg-good shadow-[0_0_0_2px_color-mix(in_oklab,var(--good)_18%,transparent)]"
+              : "bg-ink3/50",
           )}
         />
       )}
@@ -568,7 +1029,7 @@ export function ModelTrigger({
         />
       </span>
       {badge ? (
-        <span className="shrink-0 rounded-[4px] bg-well px-1 py-px font-mono text-[9.5px] text-ink3">
+        <span className="shrink-0 rounded-[5px] bg-[color-mix(in_oklab,var(--ink)_5.5%,transparent)] px-1.5 py-px font-mono text-[10px] leading-tight text-ink3 dark:bg-white/[0.07]">
           {badge}
         </span>
       ) : null}
@@ -577,7 +1038,7 @@ export function ModelTrigger({
         transition={springs.snappy}
         className="inline-flex shrink-0 text-ink3"
       >
-        <Icon name="chevronDown" size={11} />
+        <Icon name="chevronDown" size={11} weight="regular" />
       </motion.span>
     </motion.button>
   );
@@ -722,17 +1183,17 @@ export function Composer({
               transition={{ duration: 0.2, ease: easings.smooth }}
               className="overflow-hidden"
             >
-              <div className="flex flex-wrap items-center gap-2 border-b border-line/70 px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center gap-2 border-b border-line/70 px-3 py-2">
                 {attachments}
               </div>
             </motion.div>
           ) : null}
         </AnimatePresence>
 
-        <div className="px-4 pb-2 pt-3">{children}</div>
+        <div className="px-3.5 pb-1.5 pt-3">{children}</div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-3 pt-1.5">
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5">{left}</div>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-2.5 pb-2.5 pt-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-1">{left}</div>
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">{right}</div>
         </div>
 

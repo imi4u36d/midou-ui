@@ -12,7 +12,7 @@ export const DECISION_MATRIX: readonly DecisionRow[] = [
   },
   {
     scenario: "AI 对话输入框（多模态附件 + 模型切换 + 思考深度 + 流式停止）",
-    recommended: "Composer + ModelTrigger + ReasoningPicker + AttachButton + VoiceButton + SendButton",
+    recommended: "Composer + AttachButton + PermissionPicker + ComposerAction + ComposerToggle + VoiceButton + ModelTrigger + ReasoningPicker + SendButton",
     avoid: "原生 textarea + 自己拼按钮与 loading 状态",
     reason: "完整覆盖 idle/ready/streaming/loading 状态机、拖拽上传蒙层与流光边框。",
   },
@@ -437,5 +437,12 @@ export const ANTI_PATTERNS: readonly AntiPatternDoc[] = [
     bad: `window.addEventListener("keydown", e => e.key === "Escape" && closeAll())`,
     good: `useOverlayEscape(open, onClose); // 或直接使用 Modal / Drawer / Select`,
     why: "useOverlayEscape 维护浮层栈并自动忽略输入法组词态（IME composition），保证一次 Esc 只关闭最顶层。",
+  },
+  {
+    id: "toolbar-style-fragmentation",
+    title: "同一工具栏混拼多套按钮样式导致风格割裂",
+    bad: `<Composer left={<><button className="p-1"><Icon name="shield" /></button><Button variant="secondary" size="sm">目录</Button></>} />`,
+    good: `<Composer left={<><AttachButton /><PermissionPicker value={perm} options={opts} onChange={setPerm} /><ComposerAction icon="folder" label="目录" chevron active /></>} />`,
+    why: "同一操作栏严禁混用裸按钮、描边胶囊与重阴影按钮；Composer 内部必须统一组合同族 Ghost-first 原子组件，保证高度、同心圆角、图标字重与克制着墨激活态完全一致。",
   },
 ] as const;

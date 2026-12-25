@@ -11,11 +11,12 @@ alwaysApply: false
 - Use ONLY semantic color tokens (`bg-canvas`, `bg-surface`, `bg-raised`, `bg-well`, `text-ink`, `text-ink2`, `text-ink3`, `border-line`, `border-line-strong`, `bg-accent-fill`, `bg-accent-soft`, `text-accent`, `text-good`, `text-warn`, `text-bad`, `text-info`). Never hardcode `bg-white`, `text-black`, or `gray-*`.
 - Prefer built-in components:
   - Desktop shell: `AppShell`, `SidebarNav`, `Toolbar`, `SplitPane`
-  - AI chat input: `Composer`, `ModelTrigger`, `ReasoningPicker`, `AttachButton`, `VoiceButton`, `SendButton`, `AttachmentChip`
+  - AI chat input: `Composer`, `ModelTrigger`, `ReasoningPicker`, `AttachButton`, `PermissionPicker`, `ComposerAction`, `ComposerToggle`, `VoiceButton`, `SendButton`, `AttachmentChip`
   - Settings: `SettingsGroup`, `Row`, `Switch`, `Select`, `Slider`, `AccentPicker`
   - MenuBar tray: `MenuBarPanel`, `TrayHeader`, `TrayActionGrid`, `TrayTrendCard`, `TrayMetricTile`, `TraySessionList`
   - Charts (zero extra chart libs): `AreaChart`, `BarChart`, `DonutChart`, `RadialGauge`, `MiniRing`, `HeatmapChart`
   - Motion: `Reveal`, `StaggerList`, `SpotlightCard`, `GlowFrame`, `AnimatedNumber`, `Magnetic`, `StreamingText`, `springs.*`
   - Overlays: `Modal`, `Drawer`, `Popover`, `Tooltip`, `Collapsible`, `toast.*`
+- Never mix raw `<button>`, heavy bordered pills, and ghost icons in the same toolbar/Composer row; use matching family primitives for consistent height, concentric radius, icon weight, and restrained active tint.
 - Valid `IconName` values (77): overview, chat, models, engines, logs, settings, search, plus, close, chevronDown, chevronRight, chevronLeft, arrowUp, arrowDown, arrowLeft, play, speaker, stop, power, refresh, copy, check, warning, info, trash, pin, download, pause, folder, external, more, send, image, clock, bolt, shield, tool, eye, link, spark, compose, film, chip, globe, terminal, book, sliders, restore, thermometer, transfer, pulse, circleDashed, dots, filter, slash, heart, sun, moon, palette, cpu, layers, command, sidebar, checkCircle, alertCircle, sparkles, brain, database, gauge, microphone, waveform, code, key, lock, paperclip, fileText, camera. Never invent icon names.
 - Full API reference: `node_modules/midou-ui/ai/llms-full.txt` and `node_modules/midou-ui/ai/registry.json`.

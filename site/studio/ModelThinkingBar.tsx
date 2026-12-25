@@ -116,7 +116,7 @@ export function ModelThinkingBar({
   );
 
   return (
-    <div className={cx("inline-flex min-w-0 items-center gap-1.5", className)}>
+    <div className={cx("inline-flex min-w-0 items-center gap-1", className)}>
       <div ref={ref} className="relative inline-flex min-w-0">
         <ModelTrigger
           name={currentModel?.name ?? "选择模型"}

@@ -14,6 +14,7 @@ import {
   Drawer,
   Icon,
   IconButton,
+  PermissionPicker,
   ResourceMeter,
   SearchInput,
   SendButton,
@@ -24,11 +25,48 @@ import {
   cx,
   springs,
   toast,
+  type PermissionOption,
 } from "../../src";
 import type { RoutePage } from "../router";
 import { ModelThinkingBar } from "./ModelThinkingBar";
 import type { ChatMessage, ChatSession, LocalModelItem, ThinkingLevel } from "./studioData";
 import { XRayTag } from "./XRayTag";
+
+type SessionPermission = "plan" | "ask" | "auto" | "full";
+
+const SESSION_PERMISSION_OPTIONS: Array<PermissionOption<SessionPermission>> = [
+  {
+    value: "plan",
+    label: "只读规划",
+    description: "仅读取与分析，不修改文件或执行命令",
+    icon: "eye",
+    tone: "info",
+    badge: "只读",
+  },
+  {
+    value: "ask",
+    label: "默认确认",
+    description: "写入文件或运行命令前弹窗确认",
+    icon: "shield",
+    tone: "neutral",
+    badge: "默认",
+  },
+  {
+    value: "auto",
+    label: "自动编辑",
+    description: "自动写入工作区文件，危险命令仍需确认",
+    icon: "bolt",
+    tone: "accent",
+  },
+  {
+    value: "full",
+    label: "完全放行",
+    description: "跳过确认直接执行所有操作",
+    icon: "warning",
+    tone: "warn",
+    badge: "高危",
+  },
+];
 
 function generateReply(
   prompt: string,
@@ -46,7 +84,7 @@ function generateReply(
     thinking === "low" ? "低" : thinking === "high" ? "高" : thinking === "xhigh" ? "极高" : "中";
   return {
     thought: `思考强度：${levelLabel}。\n1. 解析用户指令「${prompt.slice(0, 32)}」；\n2. 对齐真实 MIMI App 的界面与交互契约（Composer.left 放附件/语音，Composer.right 放 ModelTrigger + ReasoningPicker + SendButton）；\n3. 组织精炼可执行的回应。`,
-    reply: `已完成「${levelLabel}」档位思考${voiceNote}。\n\n• 你可以点击输入框右下角的模型触发器，搜索并跨 Splash / oMLX / MTPLX 切换模型；\n• 点击右侧 5 档推理强度（关闭 / 低 / 中 / 高 / 极高），体验真实 MIMI 的信号柱与右对齐 Popover；\n• 点击左上角悬浮工具条的历史按钮，体验平滑「推开」对话区域的 ChatHistoryPanel！`,
+    reply: `已完成「${levelLabel}」档位思考${voiceNote}。\n\n• 你可以点击输入框右下角的模型触发器，搜索并跨 Splash / oMLX / MTPLX 切换模型；\n• 点击右侧 5 档推理强度（关闭 / 低 / 中 / 高 / 极高），体验星芒思考图标与右对齐 Popover；\n• 点击左上角悬浮工具条的历史按钮，体验平滑「推开」对话区域的 ChatHistoryPanel！`,
   };
 }
 
@@ -86,6 +124,7 @@ export function ChatView({
   const [historyQuery, setHistoryQuery] = useState("");
   const [input, setInput] = useState("");
   const [voiceMode, setVoiceMode] = useState(false);
+  const [permission, setPermission] = useState<SessionPermission>("ask");
   const [attachments, setAttachments] = useState<Array<{ id: string; name: string; kind: "file" | "code" }>>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [busyThinking, setBusyThinking] = useState(false);
@@ -451,6 +490,18 @@ export function ChatView({
                       ];
                       const pick = samples[attachments.length % samples.length];
                       setAttachments((prev) => [...prev, { id: `${Date.now()}`, ...pick }]);
+                    }}
+                  />
+                  <PermissionPicker
+                    value={permission}
+                    options={SESSION_PERMISSION_OPTIONS}
+                    title="会话权限级别"
+                    onChange={(next) => {
+                      setPermission(next);
+                      const label = SESSION_PERMISSION_OPTIONS.find((o) => o.value === next)?.label;
+                      if (typeof label === "string") {
+                        toast.info(`已切换会话权限：${label}`);
+                      }
                     }}
                   />
                   <ComposerToggle

@@ -529,11 +529,13 @@ useOverlayEscape(open, () => setOpen(false));
     name: "Composer 对话输入组件族",
     title: "多态流光 AI 对话输入框",
     category: "ai",
-    exports: ["Composer", "SendButton", "AttachButton", "VoiceButton", "ComposerToggle", "ReasoningPicker", "ModelTrigger", "AttachmentChip"],
-    summary: "专为现代本地 AI 产品打造的旗舰输入系统：内置 4 种流光模式、拖拽上传蒙层、附件缩略/预览芯片、多态发送停止按钮、语音波纹态、思考深度选择器与模型触发器。",
+    exports: ["Composer", "SendButton", "AttachButton", "VoiceButton", "ComposerToggle", "ComposerAction", "PermissionPicker", "ReasoningPicker", "ModelTrigger", "AttachmentChip"],
+    summary: "专为现代本地 AI 产品打造的旗舰输入系统：采用 Ghost-first 无框幽灵工具栏与克制着墨激活态，内置 4 种流光模式、拖拽上传蒙层、附件缩略/预览芯片、多态发送停止按钮、统一工具栏动作触发器、会话权限级别选择器、语音波纹态、思考深度选择器与模型触发器。",
     whenToUse: [
       "任何 AI 对话、Agent 指令或 Prompt 输入界面",
       "AttachmentChip 支持 thumbnail 图片URL 或自定义 preview 节点",
+      "工具栏图标按钮（工具/操作）与上下文下拉触发器（工作区/角色）使用 ComposerAction",
+      "会话权限级别切换（只读规划 / 默认确认 / 自动编辑 / 完全放行）使用 PermissionPicker",
     ],
     whenNotToUse: [
       "普通搜索框请用 SearchInput，不要用 Composer",
@@ -542,17 +544,27 @@ useOverlayEscape(open, () => setOpen(false));
       { name: "glow", type: "\"always\" | \"active\" | \"streaming\" | \"off\"", defaultValue: "\"always\"", description: "边框流光模式" },
       { name: "streaming", type: "boolean", defaultValue: "false", description: "流式生成中加强边框流光提示" },
       { name: "attachments / left / right", type: "ReactNode", description: "附件条与工具栏左右插槽" },
-      { name: "size (Composer 子控件)", type: "\"sm\" | \"md\"", defaultValue: "\"md\"", description: "统一高度口径：sm=30px、md=34px，AttachButton / VoiceButton / ComposerToggle / ModelTrigger / ReasoningPicker / SendButton 同档严格等高" },
+      { name: "size (Composer 子控件)", type: "\"sm\" | \"md\"", defaultValue: "\"md\"", description: "统一高度口径：sm=28px、md=30px（SendButton 另支持 lg=34px），AttachButton / VoiceButton / ComposerToggle / ComposerAction / PermissionPicker / ModelTrigger / ReasoningPicker / SendButton 同档严格等高" },
+      { name: "ComposerAction", type: "{ icon?, leading?, label?, chevron?, open?, active?, badge?, tooltip? }", description: "统一幽灵工具栏图标按钮或上下文下拉触发器（如工作目录选择、角色切换）" },
+      { name: "PermissionPicker", type: "{ value, options, onChange, showLabel?, chevron?, title?, direction?, align?, size? }", description: "会话权限级别选择器（默认图标态 + 上弹 Popover），选项支持 icon / tone (\"neutral\" | \"info\" | \"good\" | \"accent\" | \"warn\" | \"bad\") / badge / description" },
       { name: "state (SendButton)", type: "\"idle\" | \"ready\" | \"streaming\" | \"loading\"", defaultValue: "\"ready\"", description: "发送/停止按钮四态状态机" },
       { name: "state (VoiceButton)", type: "\"idle\" | \"listening\" | \"processing\"", defaultValue: "\"idle\"", description: "语音输入三态" },
+      { name: "icon (ReasoningPicker)", type: "IconName", defaultValue: "\"spark\"", description: "思考强度图标名称，默认使用 spark 星芒图标，随档位 0–4 从轮廓星芒渐进点亮至极高多星芒（sparkles）" },
       { name: "align (ReasoningPicker)", type: "\"left\" | \"right\"", defaultValue: "\"right\"", description: "弹层水平对齐方向；放入 Composer.left 时推荐传 \"left\" 避免溢出容器左边缘" },
-      { name: "options (ReasoningPicker)", type: "ReasoningOption<T>[]", description: "支持 value / label / description / level (0–4 信号柱等级)" },
+      { name: "options (ReasoningPicker)", type: "ReasoningOption<T>[]", description: "支持 value / label / description / level (0–4 思考图标点亮等级，level=4 叠加微星)" },
     ],
     example: `<Composer
   glow="streaming"
   streaming={busy}
   attachments={<AttachmentChip name="spec.pdf" kind="file" onRemove={() => {}} />}
-  left={<><AttachButton /><ComposerToggle icon="speaker" label="语音" active={voice} onChange={setVoice} /></>}
+  left={
+    <>
+      <AttachButton />
+      <PermissionPicker value={perm} onChange={setPerm} options={permOpts} title="会话权限级别" />
+      <ComposerAction icon="folder" label="workspace" chevron open={wsOpen} active onClick={() => setWsOpen((v) => !v)} />
+      <ComposerToggle icon="speaker" label="语音" active={voice} onChange={setVoice} />
+    </>
+  }
   right={
     <>
       <ModelTrigger name="Qwen3.6-35B-A3B" badge="4bit" onClick={() => setPickerOpen(true)} />
@@ -563,7 +575,7 @@ useOverlayEscape(open, () => setOpen(false));
 >
   <textarea rows={2} placeholder="输入指令…" className="w-full resize-none bg-transparent outline-none" />
 </Composer>`,
-    aiSnippet: "AI 输入区必用 <Composer attachments left right>：left 放 AttachButton / ComposerToggle；right 放 ModelTrigger + ReasoningPicker（5 档关闭/低/中/高/极高，align 默认 right）+ SendButton。",
+    aiSnippet: "AI 输入区必用 <Composer attachments left right>：工具栏遵循 Ghost-first 极简幽灵风（sm=28px / md=30px，仅 SendButton 保持圆形主锚点）；left 放 AttachButton / PermissionPicker（会话权限级别选择器）/ ComposerAction（目录·角色下拉触发器）/ ComposerToggle / VoiceButton；right 放 ModelTrigger + ReasoningPicker（spark 星芒图标 5 档，align 默认 right）+ SendButton。",
     featured: true,
   },
   {

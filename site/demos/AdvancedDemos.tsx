@@ -11,6 +11,7 @@ import {
   BarChart,
   Button,
   Composer,
+  ComposerAction,
   ComposerToggle,
   DonutChart,
   GlowFrame,
@@ -19,6 +20,7 @@ import {
   MenuBarPanel,
   MiniRing,
   MorphPill,
+  PermissionPicker,
   RadialGauge,
   ResourceMeter,
   Reveal,
@@ -35,6 +37,7 @@ import {
   TraySessionRow,
   TrayTrendCard,
   VoiceButton,
+  type PermissionOption,
   type VoiceButtonState,
 } from "../../src";
 import { ModelThinkingBar } from "../studio/ModelThinkingBar";
@@ -80,9 +83,47 @@ export function MotionPrimitivesDemo() {
   );
 }
 
+type DemoPermission = "plan" | "ask" | "auto" | "full";
+
+const DEMO_PERMISSION_OPTIONS: Array<PermissionOption<DemoPermission>> = [
+  {
+    value: "plan",
+    label: "只读规划",
+    description: "仅读取与分析，不修改文件或执行命令",
+    icon: "eye",
+    tone: "info",
+    badge: "只读",
+  },
+  {
+    value: "ask",
+    label: "默认确认",
+    description: "写入文件或运行命令前弹窗确认",
+    icon: "shield",
+    tone: "neutral",
+    badge: "默认",
+  },
+  {
+    value: "auto",
+    label: "自动编辑",
+    description: "自动写入工作区文件，危险命令仍需确认",
+    icon: "bolt",
+    tone: "accent",
+  },
+  {
+    value: "full",
+    label: "完全放行",
+    description: "跳过确认直接执行所有操作",
+    icon: "warning",
+    tone: "warn",
+    badge: "高危",
+  },
+];
+
 export function ComposerDemo() {
   const [model, setModel] = useState(INITIAL_MODELS[0].id);
-  const [reason, setReason] = useState<ThinkingLevel>("medium");
+  const [reason, setReason] = useState<ThinkingLevel>("high");
+  const [permission, setPermission] = useState<DemoPermission>("ask");
+  const [wsOpen, setWsOpen] = useState(false);
   const [web, setWeb] = useState(true);
   const [voice, setVoice] = useState<VoiceButtonState>("idle");
   const [glow, setGlow] = useState<"always" | "active" | "streaming" | "off">("streaming");
@@ -103,6 +144,20 @@ export function ComposerDemo() {
         left={
           <>
             <AttachButton onClick={() => {}} />
+            <PermissionPicker
+              value={permission}
+              options={DEMO_PERMISSION_OPTIONS}
+              onChange={setPermission}
+              title="会话权限级别"
+            />
+            <ComposerAction
+              icon="folder"
+              label="test"
+              chevron
+              open={wsOpen}
+              active
+              onClick={() => setWsOpen((v) => !v)}
+            />
             <ComposerToggle icon="globe" label="检索" active={web} onChange={setWeb} />
             <VoiceButton state={voice} onClick={() => setVoice((s) => (s === "idle" ? "listening" : "idle"))} />
           </>
