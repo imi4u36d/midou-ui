@@ -1,7 +1,18 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 wangzhuo
 
-import { useCallback, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type FocusEvent as ReactFocusEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  type RefObject,
+  type SetStateAction,
+} from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 import { Icon, type IconName } from "../../core/icon";
@@ -251,9 +262,9 @@ export function AttachButton({
     </motion.button>
   );
 
-  if (tooltip && !disabled && !open) {
+  if (tooltip) {
     return (
-      <Tooltip content={tooltip} side="top">
+      <Tooltip content={tooltip} side="top" disabled={disabled || open}>
         {button}
       </Tooltip>
     );
@@ -418,6 +429,8 @@ export interface ComposerActionProps {
   label?: ReactNode;
   /** 显示右侧微下拉箭头，常用于目录/角色/权限等选择器触发器。 */
   chevron?: boolean;
+  /** chevron=true 时受控弹层的角色，默认 "listbox"；按实际弹层类型传 "menu" / "dialog" 等。 */
+  hasPopup?: "listbox" | "menu" | "dialog" | boolean;
   open?: boolean;
   active?: boolean;
   badge?: ReactNode;
@@ -434,6 +447,7 @@ export function ComposerAction({
   leading,
   label,
   chevron = false,
+  hasPopup = "listbox",
   open = false,
   active = false,
   badge,
@@ -451,8 +465,8 @@ export function ComposerAction({
     <motion.button
       type="button"
       disabled={disabled}
-      aria-label={ariaLabel}
-      aria-haspopup={chevron ? "listbox" : undefined}
+      aria-label={ariaLabel ?? (isIconOnly ? tooltip : undefined)}
+      aria-haspopup={chevron ? hasPopup : undefined}
       aria-expanded={chevron || open ? open : undefined}
       aria-pressed={!chevron && active ? true : undefined}
       onClick={onClick}
@@ -515,9 +529,9 @@ export function ComposerAction({
     </motion.button>
   );
 
-  if (tooltip && !disabled && !open) {
+  if (tooltip) {
     return (
-      <Tooltip content={tooltip} side="top">
+      <Tooltip content={tooltip} side="top" disabled={disabled || open}>
         {button}
       </Tooltip>
     );
@@ -605,6 +619,85 @@ const permissionBadgeTone: Record<PermissionTone, string> = {
   bad: "bg-[color-mix(in_oklab,var(--bad)_14%,transparent)] text-bad",
 };
 
+/* ——— 内部共享：listbox 弹层键盘与焦点模型（PermissionPicker / ReasoningPicker 共用） ———
+ * 打开时聚焦选中项；↑/↓/Home/End 循环漫游焦点；Enter/Space 由原生 button 点击选中；
+ * Escape 或选中关闭后焦点还焦触发器；焦点移出整个弹层区域（如 Tab）时直接关闭；
+ * 点击外部直接关闭（焦点归属被点击目标）。 */
+function useListboxPopup(
+  open: boolean,
+  setOpen: Dispatch<SetStateAction<boolean>>,
+  triggerRef: RefObject<HTMLButtonElement | null>,
+) {
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const restoreFocusRef = useRef(false);
+
+  const close = useCallback(() => setOpen(false), [setOpen]);
+  const closeAndRestoreFocus = useCallback(() => {
+    restoreFocusRef.current = true;
+    setOpen(false);
+  }, [setOpen]);
+
+  const scopeRef = useClickOutside<HTMLDivElement>(close);
+  useOverlayEscape(open, closeAndRestoreFocus);
+
+  useEffect(() => {
+    if (open) {
+      const activeEl = scopeRef.current?.querySelector<HTMLButtonElement>(
+        '[aria-selected="true"]',
+      );
+      (activeEl ?? optionRefs.current[0])?.focus();
+    } else if (restoreFocusRef.current) {
+      restoreFocusRef.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [open, scopeRef, triggerRef]);
+
+  const onListboxKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      const items = optionRefs.current.filter(
+        (el): el is HTMLButtonElement => el !== null,
+      );
+      if (items.length === 0) return;
+      const current = items.indexOf(
+        document.activeElement as HTMLButtonElement,
+      );
+      let next = -1;
+      if (event.key === "ArrowDown") {
+        next = current < 0 ? 0 : (current + 1) % items.length;
+      } else if (event.key === "ArrowUp") {
+        next =
+          current < 0
+            ? items.length - 1
+            : (current - 1 + items.length) % items.length;
+      } else if (event.key === "Home") {
+        next = 0;
+      } else if (event.key === "End") {
+        next = items.length - 1;
+      } else {
+        return;
+      }
+      event.preventDefault();
+      items[next]?.focus();
+    },
+    [],
+  );
+
+  const onScopeBlur = useCallback(
+    (event: ReactFocusEvent<HTMLDivElement>) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node)) close();
+    },
+    [close],
+  );
+
+  return {
+    scopeRef,
+    optionRefs,
+    closeAndRestoreFocus,
+    onListboxKeyDown,
+    onScopeBlur,
+  };
+}
+
 export function PermissionPicker<T extends string>({
   value,
   options,
@@ -621,9 +714,9 @@ export function PermissionPicker<T extends string>({
   className,
 }: PermissionPickerProps<T>) {
   const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
-  const ref = useClickOutside<HTMLDivElement>(close);
-  useOverlayEscape(open, close);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { scopeRef, optionRefs, closeAndRestoreFocus, onListboxKeyDown, onScopeBlur } =
+    useListboxPopup(open, setOpen, triggerRef);
 
   const selected = options.find((opt) => opt.value === value) ?? options[0];
   const tone: PermissionTone = selected?.tone ?? "neutral";
@@ -631,16 +724,23 @@ export function PermissionPicker<T extends string>({
   const iconName: IconName = selected?.icon ?? "shield";
   const iconSize = showLabel ? 14.5 : size === "sm" ? 15 : 16;
 
+  const selectedLabel = selected?.label;
   const computedAriaLabel =
     ariaLabel ??
-    (typeof selected?.label === "string" ? selected.label : undefined);
+    (typeof selectedLabel === "string" && selectedLabel
+      ? selectedLabel
+      : undefined);
+  // 无可见文本且无 aria-label 时，以屏幕阅读器专用文本提供可访问名
+  const showSrOnlyLabel =
+    !showLabel && computedAriaLabel === undefined && selectedLabel !== undefined;
   const tooltipContent =
     tooltip === false
       ? undefined
-      : (tooltip ?? (!showLabel ? selected?.label : undefined));
+      : (tooltip ?? (!showLabel ? selectedLabel : undefined));
 
   const triggerBtn = (
     <motion.button
+      ref={triggerRef}
       type="button"
       disabled={disabled}
       aria-label={computedAriaLabel}
@@ -676,6 +776,7 @@ export function PermissionPicker<T extends string>({
             : permissionIconTone[tone],
         )}
       />
+      {showSrOnlyLabel ? <span className="sr-only">{selectedLabel}</span> : null}
       {showLabel ? <span>{selected?.label}</span> : null}
       {showLabel && chevron ? (
         <motion.span
@@ -690,9 +791,13 @@ export function PermissionPicker<T extends string>({
   );
 
   return (
-    <div ref={ref} className={cx("relative inline-flex", className)}>
-      {tooltipContent && !open && !disabled ? (
-        <Tooltip content={tooltipContent} side="top">
+    <div
+      ref={scopeRef}
+      onBlur={onScopeBlur}
+      className={cx("relative inline-flex", className)}
+    >
+      {tooltipContent ? (
+        <Tooltip content={tooltipContent} side="top" disabled={disabled || open}>
           {triggerBtn}
         </Tooltip>
       ) : (
@@ -713,8 +818,12 @@ export function PermissionPicker<T extends string>({
             {title}
           </div>
         ) : null}
-        <div role="listbox" className="flex flex-col gap-0.5 p-0.5">
-          {options.map((opt) => {
+        <div
+          role="listbox"
+          onKeyDown={onListboxKeyDown}
+          className="flex flex-col gap-0.5 p-0.5"
+        >
+          {options.map((opt, optIndex) => {
             const active = opt.value === value;
             const optTone: PermissionTone = opt.tone ?? "neutral";
             const optAccentCls =
@@ -722,12 +831,15 @@ export function PermissionPicker<T extends string>({
             return (
               <button
                 key={opt.value}
+                ref={(el) => {
+                  optionRefs.current[optIndex] = el;
+                }}
                 type="button"
                 role="option"
                 aria-selected={active}
                 onClick={() => {
                   onChange(opt.value);
-                  close();
+                  closeAndRestoreFocus();
                 }}
                 className={cx(
                   "flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors duration-100",
@@ -868,16 +980,21 @@ export function ReasoningPicker<T extends string>({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
-  const ref = useClickOutside<HTMLDivElement>(close);
-  useOverlayEscape(open, close);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { scopeRef, optionRefs, closeAndRestoreFocus, onListboxKeyDown, onScopeBlur } =
+    useListboxPopup(open, setOpen, triggerRef);
 
   const selected = options.find((opt) => opt.value === value) ?? options[0];
   const level = selected?.level ?? 0;
 
   return (
-    <div ref={ref} className={cx("relative inline-flex", className)}>
+    <div
+      ref={scopeRef}
+      onBlur={onScopeBlur}
+      className={cx("relative inline-flex", className)}
+    >
       <motion.button
+        ref={triggerRef}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -925,18 +1042,25 @@ export function ReasoningPicker<T extends string>({
           direction === "up" ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]",
         )}
       >
-        <div role="listbox" className="flex flex-col gap-0.5 p-0.5">
-          {options.map((opt) => {
+        <div
+          role="listbox"
+          onKeyDown={onListboxKeyDown}
+          className="flex flex-col gap-0.5 p-0.5"
+        >
+          {options.map((opt, optIndex) => {
             const active = opt.value === value;
             return (
               <button
                 key={opt.value}
+                ref={(el) => {
+                  optionRefs.current[optIndex] = el;
+                }}
                 type="button"
                 role="option"
                 aria-selected={active}
                 onClick={() => {
                   onChange(opt.value);
-                  close();
+                  closeAndRestoreFocus();
                 }}
                 className={cx(
                   "flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors duration-100",

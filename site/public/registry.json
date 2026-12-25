@@ -1627,13 +1627,13 @@
         },
         {
           "name": "ComposerAction",
-          "type": "{ icon?, leading?, label?, chevron?, open?, active?, badge?, tooltip? }",
-          "description": "统一幽灵工具栏图标按钮或上下文下拉触发器（如工作目录选择、角色切换）"
+          "type": "{ icon?, leading?, label?, chevron?, open?, active?, badge?, tooltip?, hasPopup? }",
+          "description": "统一幽灵工具栏图标按钮或上下文下拉触发器（如工作目录选择、角色切换）；icon-only 可访问名回落 tooltip，chevron 弹层角色可用 hasPopup 定制（默认 \"listbox\"）"
         },
         {
           "name": "PermissionPicker",
           "type": "{ value, options, onChange, showLabel?, chevron?, title?, direction?, align?, size? }",
-          "description": "会话权限级别选择器（默认图标态 + 上弹 Popover），选项支持 icon / tone (\"neutral\" | \"info\" | \"good\" | \"accent\" | \"warn\" | \"bad\") / badge / description"
+          "description": "会话权限级别选择器（默认图标态 + 上弹 Popover），选项支持 icon / tone (\"neutral\" | \"info\" | \"good\" | \"accent\" | \"warn\" | \"bad\") / badge / description；弹层支持 ↑/↓/Home/End 键盘导航，选择或 Esc 关闭后焦点还焦触发器"
         },
         {
           "name": "state (SendButton)",

@@ -495,8 +495,8 @@ toast({
   - `streaming` (`boolean`, default: `false`): 流式生成中加强边框流光提示
   - `attachments / left / right` (`ReactNode`): 附件条与工具栏左右插槽
   - `size (Composer 子控件)` (`"sm" | "md"`, default: `"md"`): 统一高度口径：sm=28px、md=30px（SendButton 另支持 lg=34px），AttachButton / VoiceButton / ComposerToggle / ComposerAction / PermissionPicker / ModelTrigger / ReasoningPicker / SendButton 同档严格等高
-  - `ComposerAction` (`{ icon?, leading?, label?, chevron?, open?, active?, badge?, tooltip? }`): 统一幽灵工具栏图标按钮或上下文下拉触发器（如工作目录选择、角色切换）
-  - `PermissionPicker` (`{ value, options, onChange, showLabel?, chevron?, title?, direction?, align?, size? }`): 会话权限级别选择器（默认图标态 + 上弹 Popover），选项支持 icon / tone ("neutral" | "info" | "good" | "accent" | "warn" | "bad") / badge / description
+  - `ComposerAction` (`{ icon?, leading?, label?, chevron?, open?, active?, badge?, tooltip?, hasPopup? }`): 统一幽灵工具栏图标按钮或上下文下拉触发器（如工作目录选择、角色切换）；icon-only 可访问名回落 tooltip，chevron 弹层角色可用 hasPopup 定制（默认 "listbox"）
+  - `PermissionPicker` (`{ value, options, onChange, showLabel?, chevron?, title?, direction?, align?, size? }`): 会话权限级别选择器（默认图标态 + 上弹 Popover），选项支持 icon / tone ("neutral" | "info" | "good" | "accent" | "warn" | "bad") / badge / description；弹层支持 ↑/↓/Home/End 键盘导航，选择或 Esc 关闭后焦点还焦触发器
   - `state (SendButton)` (`"idle" | "ready" | "streaming" | "loading"`, default: `"ready"`): 发送/停止按钮四态状态机
   - `state (VoiceButton)` (`"idle" | "listening" | "processing"`, default: `"idle"`): 语音输入三态
   - `icon (ReasoningPicker)` (`IconName`, default: `"spark"`): 思考强度图标名称，默认使用 spark 星芒图标，随档位 0–4 从轮廓星芒渐进点亮至极高多星芒（sparkles）
