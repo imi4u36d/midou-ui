@@ -1,13 +1,14 @@
 # midou-ui
 
-Midou UI v0.2 —— 面向本地 AI 引擎的高质量、多主题、物理动效 React + Tailwind v4 组件库。
+**面向本地 AI 引擎与桌面工具的多主题、物理动效、AI-First React 19 + Tailwind v4 组件库。**
 
-- **多主题强调色**：内置 7 套经 WCAG 校准的主题色（`ember` / `cobalt` / `emerald` / `violet` / `rose` / `cyan` / `graphite`），支持日间 / 夜间 / 跟随系统，并支持局部 `data-accent` 容器嵌套作用域与自定义品牌色覆盖。
-- **真实物理动效**：基于 `motion/react` 统一弹簧曲线（`snappy` / `smooth` / `gentle` / `popover` / `tactile` / `bouncy`），涵盖共享元素滑动指示器、弹簧开关、SVG 路径绘制勾选、平滑高度折叠与浮层进出场，完整尊重 `.reduce-motion` 与系统 `prefers-reduced-motion`。
-- **向下兼容**：完整保留 v0.1 所有组件 API，升级基于 Phosphor Icons 的 77 枚精美图标（默认 `duotone` 双色风格，支持全局切换 `regular` / `light` / `bold` / `fill` / `thin`）。
-- **自带编译样式**：`midou-ui/style.css` 包含全部令牌与组件类，使用方无需额外配置 Tailwind。
+- **AI-First 零幻觉交付**：随 npm 包与官网同步分发 `llms.txt`、`llms-full.txt`、`registry.json`、`SKILL.md` 与 Cursor Rules，让 Claude Code / Cursor / Antigravity / Codex 一次读取即可准确组合组件。
+- **7 套 WCAG 校准主题色**：内置 `ember` / `cobalt` / `emerald` / `violet` / `rose` / `cyan` / `graphite`，支持日间 / 夜间 / 跟随系统、`data-accent` 局部嵌套作用域与自定义品牌色覆盖。
+- **统一物理弹簧动效**：基于 `motion/react` 封装 6 条弹簧曲线（`tactile` / `snappy` / `smooth` / `popover` / `gentle` / `bouncy`），涵盖共享元素滑动指示器、聚光卡片、流光边框、流式打字与浮层进出场，完整尊重 `prefers-reduced-motion`。
+- **零额外图表依赖**：自带纯 SVG 物理动效 `AreaChart`、`BarChart`、`DonutChart`、`RadialGauge`、`MiniRing`、`HeatmapChart`。
+- **开箱即用样式**：`midou-ui/style.css` 包含全部设计令牌与组件类，使用方无需额外配置 Tailwind。
 
-## 安装与使用
+## 安装与快速开始
 
 ```bash
 npm install midou-ui motion
@@ -17,7 +18,7 @@ npm install midou-ui motion
 import "midou-ui/style.css";
 import { MidouProvider, AccentPicker, Toaster, toast, Button, Pill } from "midou-ui";
 
-function App() {
+export function App() {
   return (
     <MidouProvider defaultAccent="cobalt" defaultMode="dark">
       <AccentPicker showLabels />
@@ -35,49 +36,45 @@ function App() {
 }
 ```
 
-## 组件清单
+## 给 AI 编码助手的接入方式
 
-| 分组 | 组件 |
+`midou-ui` 在 npm 包内直接导出全套 AI 指导资产：
+
+| 资源 | 包内路径 | 适用场景 |
+| --- | --- | --- |
+| 精炼索引 | `midou-ui/llms.txt` | AI 快速建立组件库心智模型 |
+| 完整知识库 | `midou-ui/llms-full.txt` | 单文件包含全量 Props、77 枚图标、选型决策树与配方 |
+| 结构化元数据 | `midou-ui/registry.json` | RAG、MCP 工具与自动化校验 |
+| Agent Skill | `midou-ui/skill` | 直接挂载到 Antigravity / Claude Code / Codex |
+| Cursor Rules | `node_modules/midou-ui/ai/cursor-rules.mdc` | 复制到下游项目 `.cursor/rules/` |
+
+在本仓库内协作开发组件请先阅读 [AGENTS.md](./AGENTS.md)。
+
+## 组件家族总览
+
+| 领域 | 导出组件 |
 | --- | --- |
-| 主题与动效 | `MidouProvider` `ThemeProvider` `useTheme` `AccentPicker` `ACCENT_PRESETS` `springs` |
-| 按钮 | `Button` `IconButton` `Spinner` `CopyButton` |
-| 表单 | `Input` `SearchInput` `Textarea` `Select` `Slider` `Switch` `Checkbox` `Segmented` `Field` |
-| 卡片与布局 | `Card` `CardHeader` `CardContent` `CardFooter` `StatCard` `SettingsGroup` `Callout` `AppShell` `SidebarNav` `Toolbar` `SplitPane` `Grid` `GridItem` `Divider` `Tabs` `TabPanel` |
-| 浮层与反馈 | `Modal` `Drawer` `Popover` `Tooltip` `MenuItem` `MenuDivider` `MenuLabel` `Collapsible` `Toaster` `toast` `useToast` `Empty` |
-| 菜单栏弹窗（MIMI / Splash） | `MenuBarPanel` `TrayHeader` `TrayActionGrid` `TrayActionButton` `TrayTrendCard` `TrayMetricTile` `TraySessionList` `TraySessionRow` |
+| 主题与核心 | `MidouProvider` `ThemeProvider` `useTheme` `AccentPicker` `ACCENT_PRESETS` `Icon` `ICON_NAMES` `springs` `easings` `durations` |
+| 基础原子 | `Button` `IconButton` `CopyButton` `Spinner` `Kbd` `Skeleton` |
+| 表单与控制 | `Input` `SearchInput` `Textarea` `Select` `Slider` `Switch` `Checkbox` `Segmented` `Field` |
+| 布局与卡片 | `Card` `CardHeader` `CardContent` `CardFooter` `StatCard` `SettingsGroup` `Callout` `AppShell` `SidebarNav` `Toolbar` `SplitPane` `Grid` `GridItem` `Divider` `Tabs` `TabPanel` |
+| 浮层与反馈 | `Modal` `Drawer` `Popover` `Tooltip` `MenuItem` `MenuDivider` `MenuLabel` `Collapsible` `Empty` `Toaster` `toast` `useToast` |
+| 数据展示 | `Pill` `Tag` `Metric` `Progress` `PulseDot` `SectionHeader` `Row` `MarqueeText` `SwitcherList` |
+| 物理动效 | `Reveal` `StaggerList` `StaggerItem` `AnimatedNumber` `SpotlightCard` `Magnetic` `MorphPill` `GlowFrame` `StreamingText` |
+| AI 与对话输入 | `Composer` `SendButton` `AttachButton` `VoiceButton` `ComposerToggle` `ReasoningPicker` `ModelTrigger` `AttachmentChip` `ThinkingIndicator` `ResourceMeter` `Sparkline` |
 | 数据图表 | `AreaChart` `BarChart` `DonutChart` `RadialGauge` `MiniRing` `HeatmapChart` |
-| 对话输入（MIMI / MINA） | `Composer` `SendButton` `AttachButton` `VoiceButton` `ComposerToggle` `ReasoningPicker` `ModelTrigger` `AttachmentChip` |
-| 动画交互 | `Reveal` `StaggerList` `StaggerItem` `AnimatedNumber` `SpotlightCard` `Magnetic` `MorphPill` `GlowFrame` `StreamingText` |
-| 数据与 AI | `Pill` `Tag` `Metric` `Sparkline` `ResourceMeter` `ThinkingIndicator` `Progress` `PulseDot` `Skeleton` `Kbd` `SectionHeader` `Row` `MarqueeText` `SwitcherList` |
-| 图标 | `Icon`（77 枚 Phosphor 图标，默认 `duotone` 双色，支持 `IconWeight` 全局切换） |
-| Hooks | `usePresence` `useClickOutside` `useOverlayEscape` `useReducedMotionPreference` |
-| 工具 | `cx` `copyText` |
+| 菜单栏浮窗 | `MenuBarPanel` `TrayHeader` `TrayActionGrid` `TrayActionButton` `TrayTrendCard` `TrayMetricTile` `TraySessionList` `TraySessionRow` |
 
-## 多主题定制
-
-- 通过 `<MidouProvider defaultAccent="emerald" defaultMode="system">` 管理全局主题；传 `applyToDocument={false}` 可对局部区域应用独立主题。
-- 也可直接在任意 DOM 节点上设置 `data-accent="violet"` 或覆盖 `--accent` / `--accent-fill` CSS 变量，所有派生色（`--accent-soft` / `--accent-line` / `--accent-ring` / `--shadow-accent`）自动重算。
-
-## 开发
+## 开发与构建
 
 ```bash
 npm install
-npm run dev        # demo 预览页（http://127.0.0.1:5174）
-npm run typecheck  # tsc --noEmit（src + demo）
-npm run build      # vite 库构建 + d.ts → dist/
+npm run dev          # 启动官网与 MIMI Studio 模拟 App（http://127.0.0.1:5174）
+npm run gen:ai       # 从 metadata/ 重新生成 ai/* 与 site/public/*
+npm run typecheck    # 全量 TypeScript 严格检查
+npm run build        # 生成 AI 文档 + 构建库（dist/）
+npm run build:site   # 生成 AI 文档 + 构建官网静态产物（dist-site/）
 ```
-
-## 发布
-
-包名为 `midou-ui`，通过 GitHub Actions 自动发布：
-
-```bash
-npm version patch   # 或 minor / major，同步更新 package.json 版本
-git push && git push --tags
-```
-
-推送 `v*` tag 会触发 `.github/workflows/publish.yml` 自动构建并发布到 npm。
-前置条件：在 GitHub 仓库 Settings → Secrets 配置 `NPM_TOKEN`（npm → Access Tokens → 创建 **Automation** token）。
 
 ## 许可
 

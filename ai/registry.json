@@ -1,0 +1,1728 @@
+{
+  "$schema": "https://midou-ui.dev/schemas/registry-v1.json",
+  "name": "midou-ui",
+  "version": "0.3.0",
+  "description": "Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库（AI-First）",
+  "generatedAt": "2026-12-25",
+  "install": {
+    "command": "npm install midou-ui motion",
+    "stylesheetImport": "import \"midou-ui/style.css\";",
+    "provider": "<MidouProvider defaultAccent=\"ember\" defaultMode=\"dark\">",
+    "toaster": "<Toaster />"
+  },
+  "counts": {
+    "categories": 10,
+    "componentDocs": 20,
+    "exportedSymbols": 102,
+    "icons": 77,
+    "accentPresets": 7,
+    "springs": 6,
+    "recipes": 5
+  },
+  "categories": [
+    {
+      "id": "core",
+      "label": "主题与核心",
+      "enLabel": "Core & Theme",
+      "icon": "palette",
+      "description": "Provider、7 套强调色、物理弹簧常量与 77 枚双色语义图标。"
+    },
+    {
+      "id": "primitives",
+      "label": "基础原子",
+      "enLabel": "Primitives",
+      "icon": "spark",
+      "description": "按钮、图标按钮、复制按钮、加载环、快捷键键帽与骨架屏。"
+    },
+    {
+      "id": "forms",
+      "label": "表单与控制",
+      "enLabel": "Forms",
+      "icon": "sliders",
+      "description": "输入框、搜索框、下拉选择、滑块、弹簧开关、复选框与分段控制。"
+    },
+    {
+      "id": "layout",
+      "label": "布局与卡片",
+      "enLabel": "Layout & Card",
+      "icon": "layers",
+      "description": "AppShell 桌面壳层、侧栏导航、卡片体系、网格、分栏与标签页。"
+    },
+    {
+      "id": "overlays",
+      "label": "浮层与反馈",
+      "enLabel": "Overlays & Toast",
+      "icon": "command",
+      "description": "Modal、Drawer、Popover、Tooltip、折叠面板、空状态与 Toast。"
+    },
+    {
+      "id": "data-display",
+      "label": "数据展示",
+      "enLabel": "Data Display",
+      "icon": "gauge",
+      "description": "状态胶囊、指标数字、进度条、脉动点、设置行与可切换列表。"
+    },
+    {
+      "id": "motion",
+      "label": "物理动效",
+      "enLabel": "Motion",
+      "icon": "waveform",
+      "description": "Reveal、Stagger、SpotlightCard、Magnetic、GlowFrame 与流式打字。"
+    },
+    {
+      "id": "ai",
+      "label": "AI 与对话输入",
+      "enLabel": "AI & Composer",
+      "icon": "brain",
+      "description": "Composer 多态输入框、模型触发器、思考深度选择器与资源占用条。"
+    },
+    {
+      "id": "charts",
+      "label": "数据图表",
+      "enLabel": "Charts",
+      "icon": "pulse",
+      "description": "纯 SVG 物理动效面积图、柱状图、环形图、仪表盘、微环与热力图。"
+    },
+    {
+      "id": "menubar",
+      "label": "菜单栏浮窗",
+      "enLabel": "MenuBar Tray",
+      "icon": "chip",
+      "description": "专为 macOS / Tauri 菜单栏托盘打造的浮窗容器、趋势卡与活跃会话列表。"
+    }
+  ],
+  "accentPresets": [
+    {
+      "id": "ember",
+      "label": "琥珀",
+      "enLabel": "Ember",
+      "swatchLight": "#ea580c",
+      "swatchDark": "#fb923c",
+      "mood": "默认暖琥珀，精密硬件与本地推理引擎气质"
+    },
+    {
+      "id": "cobalt",
+      "label": "钴蓝",
+      "enLabel": "Cobalt",
+      "swatchLight": "#2563eb",
+      "swatchDark": "#60a5fa",
+      "mood": "克制理性，适合开发者控制台与文档站"
+    },
+    {
+      "id": "emerald",
+      "label": "翡翠",
+      "enLabel": "Emerald",
+      "swatchLight": "#059669",
+      "swatchDark": "#34d399",
+      "mood": "稳定可靠，适合监控大盘与系统状态面板"
+    },
+    {
+      "id": "violet",
+      "label": "靛紫",
+      "enLabel": "Violet",
+      "swatchLight": "#7c3aed",
+      "swatchDark": "#a78bfa",
+      "mood": "创造力与灵感，适合生成式 AI 创作工具"
+    },
+    {
+      "id": "rose",
+      "label": "玫瑰",
+      "enLabel": "Rose",
+      "swatchLight": "#e11d48",
+      "swatchDark": "#fb7185",
+      "mood": "鲜明活力，适合高辨识度品牌或警示主题"
+    },
+    {
+      "id": "cyan",
+      "label": "冰青",
+      "enLabel": "Cyan",
+      "swatchLight": "#0891b2",
+      "swatchDark": "#22d3ee",
+      "mood": "冷峻通透，适合算力遥测与科研分析界面"
+    },
+    {
+      "id": "graphite",
+      "label": "石墨",
+      "enLabel": "Graphite",
+      "swatchLight": "#27272a",
+      "swatchDark": "#e4e4e7",
+      "mood": "极简黑白灰，突出内容与排版比例"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "--canvas",
+      "tailwindClass": "bg-canvas",
+      "group": "surface",
+      "lightValue": "#f7f7f8",
+      "darkValue": "#101012",
+      "usage": "页面最底层画布背景"
+    },
+    {
+      "name": "--surface",
+      "tailwindClass": "bg-surface",
+      "group": "surface",
+      "lightValue": "#ffffff",
+      "darkValue": "#17171a",
+      "usage": "主卡片、侧栏、面板标准表面"
+    },
+    {
+      "name": "--raised",
+      "tailwindClass": "bg-raised",
+      "group": "surface",
+      "lightValue": "#ffffff",
+      "darkValue": "#202024",
+      "usage": "抬升浮层、Popover、悬停卡片表面"
+    },
+    {
+      "name": "--well",
+      "tailwindClass": "bg-well",
+      "group": "surface",
+      "lightValue": "#f0f0f2",
+      "darkValue": "#131316",
+      "usage": "内凹凹槽、输入框底色、分段槽底色"
+    },
+    {
+      "name": "--ink",
+      "tailwindClass": "text-ink",
+      "group": "ink",
+      "lightValue": "#141416",
+      "darkValue": "#f4f4f6",
+      "usage": "一级主文字、标题、高对比数值"
+    },
+    {
+      "name": "--ink2",
+      "tailwindClass": "text-ink2",
+      "group": "ink",
+      "lightValue": "#52525b",
+      "darkValue": "#a8a8b3",
+      "usage": "二级正文、标签说明、默认图标色"
+    },
+    {
+      "name": "--ink3",
+      "tailwindClass": "text-ink3",
+      "group": "ink",
+      "lightValue": "#8a8a94",
+      "darkValue": "#72727e",
+      "usage": "三级辅助信息、占位符、时间戳"
+    },
+    {
+      "name": "--line",
+      "tailwindClass": "border-line",
+      "group": "border",
+      "lightValue": "rgba(0,0,0,0.075)",
+      "darkValue": "rgba(255,255,255,0.08)",
+      "usage": "常规微边框与分割线"
+    },
+    {
+      "name": "--line-strong",
+      "tailwindClass": "border-line-strong",
+      "group": "border",
+      "lightValue": "rgba(0,0,0,0.14)",
+      "darkValue": "rgba(255,255,255,0.15)",
+      "usage": "强边框、次按钮与输入框默认描边"
+    },
+    {
+      "name": "--accent",
+      "tailwindClass": "text-accent",
+      "group": "accent",
+      "lightValue": "#c2410c",
+      "darkValue": "#fb923c",
+      "usage": "强调文字与图标色（随 data-accent 变化）"
+    },
+    {
+      "name": "--accent-fill",
+      "tailwindClass": "bg-accent-fill",
+      "group": "accent",
+      "lightValue": "#f97316",
+      "darkValue": "#f97316",
+      "usage": "强调色填充主面（开关、进度条、主按钮）"
+    },
+    {
+      "name": "--accent-soft",
+      "tailwindClass": "bg-accent-soft",
+      "group": "accent",
+      "lightValue": "color-mix(14%)",
+      "darkValue": "color-mix(18%)",
+      "usage": "柔和强调底色（选中项、soft 按钮）"
+    },
+    {
+      "name": "--accent-line",
+      "tailwindClass": "border-accent-line",
+      "group": "accent",
+      "lightValue": "color-mix(34%)",
+      "darkValue": "color-mix(42%)",
+      "usage": "柔和强调描边"
+    },
+    {
+      "name": "--accent-ring",
+      "tailwindClass": "ring-accent-ring",
+      "group": "accent",
+      "lightValue": "color-mix(28%)",
+      "darkValue": "color-mix(34%)",
+      "usage": "键盘聚焦与输入框激活光环"
+    },
+    {
+      "name": "--on-accent",
+      "tailwindClass": "text-on-accent",
+      "group": "accent",
+      "lightValue": "#ffffff",
+      "darkValue": "#1a0f08",
+      "usage": "主强调色按钮上的前景色（自动 WCAG 校准）"
+    },
+    {
+      "name": "--good",
+      "tailwindClass": "text-good",
+      "group": "semantic",
+      "lightValue": "#16a34a",
+      "darkValue": "#4ade80",
+      "usage": "成功、在线、健康状态"
+    },
+    {
+      "name": "--warn",
+      "tailwindClass": "text-warn",
+      "group": "semantic",
+      "lightValue": "#d97706",
+      "darkValue": "#fbbf24",
+      "usage": "警告、高负载、降级状态"
+    },
+    {
+      "name": "--bad",
+      "tailwindClass": "text-bad",
+      "group": "semantic",
+      "lightValue": "#dc2626",
+      "darkValue": "#f87171",
+      "usage": "错误、离线、危险操作"
+    },
+    {
+      "name": "--info",
+      "tailwindClass": "text-info",
+      "group": "semantic",
+      "lightValue": "#2563eb",
+      "darkValue": "#60a5fa",
+      "usage": "提示信息、流式生成中状态"
+    },
+    {
+      "name": "--shadow-card",
+      "group": "shadow",
+      "lightValue": "多层微光阴影",
+      "darkValue": "内高光 + 深层投影",
+      "usage": "标准卡片立体层次"
+    },
+    {
+      "name": "--shadow-control",
+      "group": "shadow",
+      "lightValue": "轻量化控件阴影",
+      "darkValue": "顶部内高光 + 投影",
+      "usage": "次按钮与滑块手柄"
+    },
+    {
+      "name": "--shadow-float",
+      "group": "shadow",
+      "lightValue": "弥散浮层阴影",
+      "darkValue": "深层玻璃浮层阴影",
+      "usage": "Modal、Popover、MenuBarPanel"
+    },
+    {
+      "name": "--radius-card",
+      "tailwindClass": "rounded-card",
+      "group": "radius",
+      "lightValue": "14px",
+      "darkValue": "14px",
+      "usage": "卡片级统一圆角口径"
+    }
+  ],
+  "springs": [
+    {
+      "name": "tactile",
+      "stiffness": 560,
+      "damping": 34,
+      "mass": 0.7,
+      "usage": "按钮与微交互按压回弹，干脆利落不拖沓",
+      "components": [
+        "Button",
+        "IconButton",
+        "SendButton",
+        "TrayActionButton"
+      ]
+    },
+    {
+      "name": "snappy",
+      "stiffness": 520,
+      "damping": 32,
+      "mass": 0.8,
+      "usage": "开关、勾选、徽章与图标状态瞬时切换",
+      "components": [
+        "Switch",
+        "Checkbox",
+        "Spinner",
+        "AttachmentChip"
+      ]
+    },
+    {
+      "name": "smooth",
+      "stiffness": 420,
+      "damping": 34,
+      "mass": 0.9,
+      "usage": "共享 layoutId 滑动指示器与胶囊切换",
+      "components": [
+        "Tabs",
+        "Segmented",
+        "SidebarNav",
+        "AccentPicker",
+        "SwitcherList"
+      ]
+    },
+    {
+      "name": "popover",
+      "stiffness": 480,
+      "damping": 32,
+      "mass": 0.75,
+      "usage": "下拉菜单、Tooltip、上下文浮层进出场",
+      "components": [
+        "Popover",
+        "Tooltip",
+        "Select",
+        "ReasoningPicker",
+        "MenuBarPanel"
+      ]
+    },
+    {
+      "name": "gentle",
+      "stiffness": 320,
+      "damping": 30,
+      "mass": 0.95,
+      "usage": "模态框、抽屉、高度折叠与卡片展开过渡",
+      "components": [
+        "Modal",
+        "Drawer",
+        "Collapsible",
+        "Reveal",
+        "Toast"
+      ]
+    },
+    {
+      "name": "bouncy",
+      "stiffness": 460,
+      "damping": 22,
+      "mass": 0.7,
+      "usage": "复制成功、完成确认等少量点缀性回弹",
+      "components": [
+        "CopyButton",
+        "MorphPill"
+      ]
+    }
+  ],
+  "icons": [
+    "overview",
+    "chat",
+    "models",
+    "engines",
+    "logs",
+    "settings",
+    "search",
+    "plus",
+    "close",
+    "chevronDown",
+    "chevronRight",
+    "chevronLeft",
+    "arrowUp",
+    "arrowDown",
+    "arrowLeft",
+    "play",
+    "speaker",
+    "stop",
+    "power",
+    "refresh",
+    "copy",
+    "check",
+    "warning",
+    "info",
+    "trash",
+    "pin",
+    "download",
+    "pause",
+    "folder",
+    "external",
+    "more",
+    "send",
+    "image",
+    "clock",
+    "bolt",
+    "shield",
+    "tool",
+    "eye",
+    "link",
+    "spark",
+    "compose",
+    "film",
+    "chip",
+    "globe",
+    "terminal",
+    "book",
+    "sliders",
+    "restore",
+    "thermometer",
+    "transfer",
+    "pulse",
+    "circleDashed",
+    "dots",
+    "filter",
+    "slash",
+    "heart",
+    "sun",
+    "moon",
+    "palette",
+    "cpu",
+    "layers",
+    "command",
+    "sidebar",
+    "checkCircle",
+    "alertCircle",
+    "sparkles",
+    "brain",
+    "database",
+    "gauge",
+    "microphone",
+    "waveform",
+    "code",
+    "key",
+    "lock",
+    "paperclip",
+    "fileText",
+    "camera"
+  ],
+  "decisionMatrix": [
+    {
+      "scenario": "需要桌面级应用三段式框架（侧栏 + 工具栏 + 主内容）",
+      "recommended": "AppShell + SidebarNav + Toolbar",
+      "avoid": "手写 div flex h-screen + 固定宽度 aside",
+      "reason": "内置响应式侧栏折叠、共享 layoutId 活跃指示器与一致的边框语义。"
+    },
+    {
+      "scenario": "AI 对话输入框（多模态附件 + 模型切换 + 思考深度 + 流式停止）",
+      "recommended": "Composer + ModelTrigger + ReasoningPicker + AttachButton + VoiceButton + SendButton",
+      "avoid": "原生 textarea + 自己拼按钮与 loading 状态",
+      "reason": "完整覆盖 idle/ready/streaming/loading 状态机、拖拽上传蒙层与流光边框。"
+    },
+    {
+      "scenario": "设置页分组选项（开关、下拉、滑块、快捷键）",
+      "recommended": "SettingsGroup + Row + Switch / Select / Slider / AccentPicker",
+      "avoid": "零散多个 Card 堆叠或裸 ul/li",
+      "reason": "自动处理行间分割线、左右对齐、hover 态与 macOS 系统偏好设置质感。"
+    },
+    {
+      "scenario": "确认操作或短表单弹窗",
+      "recommended": "Modal（居中） / Drawer（侧滑详情或参数面板）",
+      "avoid": "window.confirm 或手写 fixed inset-0 遮罩",
+      "reason": "内置焦点陷阱、IME 安全的 Escape 栈（useOverlayEscape）与物理进出场动效。"
+    },
+    {
+      "scenario": "macOS / Tauri 菜单栏托盘状态面板",
+      "recommended": "MenuBarPanel + TrayHeader + TrayActionGrid + TrayTrendCard + TrayMetricTile + TraySessionList",
+      "avoid": "普通 Card 强行凑紧凑托盘布局",
+      "reason": "针对 320–400px 窄宽浮窗调优，自带尖角、玻璃材质、可选流光与滚动条收敛。"
+    },
+    {
+      "scenario": "算力与吞吐趋势数据可视化",
+      "recommended": "AreaChart / BarChart / DonutChart / RadialGauge / MiniRing / HeatmapChart",
+      "avoid": "额外引入重型 ECharts / Chart.js 或静态手写死 SVG",
+      "reason": "零额外图表依赖、纯 SVG + 统一弹簧曲线、自动适配 7 套主题色与日/夜模式。"
+    },
+    {
+      "scenario": "按钮旁即时反馈 / 异步任务结果通知",
+      "recommended": "toast.success / toast.error / toast.info + <Toaster />",
+      "avoid": "window.alert 或页面顶部常驻大段错误 Banner",
+      "reason": "支持撤销/重试 action、队列堆叠、悬停暂停自动消失。"
+    },
+    {
+      "scenario": "带指针跟随光晕的高级展示卡片",
+      "recommended": "SpotlightCard（内容区） / GlowFrame（激活态边框流光）",
+      "avoid": "自行写 mousemove CSS 变量和重型 blur 滤镜",
+      "reason": "内置 GPU 合成友好的径向光晕与自动尊重 reduce-motion 偏好。"
+    }
+  ],
+  "antiPatterns": [
+    {
+      "id": "hardcoded-colors",
+      "title": "硬编码色值破坏多主题与夜间模式",
+      "bad": "<div className=\"bg-white text-gray-900 border-gray-200\" />",
+      "good": "<div className=\"bg-surface text-ink border-line\" />",
+      "why": "midou-ui 内置 7 套强调色和亮/暗双模，硬编码 Tailwind 默认色阶会导致夜间刺眼或主题切换失效。"
+    },
+    {
+      "id": "missing-stylesheet",
+      "title": "忘记引入 midou-ui/style.css",
+      "bad": "import { Button, MidouProvider } from \"midou-ui\";",
+      "good": "import \"midou-ui/style.css\";\nimport { Button, MidouProvider } from \"midou-ui\";",
+      "why": "主题 CSS 变量、glass-panel、surface-card、btn-primary 与全部 Tailwind 组件类都编译在 midou-ui/style.css 中。"
+    },
+    {
+      "id": "missing-provider",
+      "title": "未在应用根部包裹 MidouProvider",
+      "bad": "export default function App() { return <Button>OK</Button>; }",
+      "good": "export default function App() {\n  return <MidouProvider defaultAccent=\"ember\"><Button>OK</Button><Toaster /></MidouProvider>;\n}",
+      "why": "MidouProvider 管理 data-accent、.dark、.reduce-motion、全局 IconWeight 以及 motion/react MotionConfig。"
+    },
+    {
+      "id": "invented-icon-names",
+      "title": "编造不存在的图标名称",
+      "bad": "<Icon name=\"rocket\" /> // 类型报错且运行时无图标",
+      "good": "<Icon name=\"sparkles\" /> // 仅使用 77 个合法 IconName",
+      "why": "请务必从 registry.json 或 llms-full.txt 中的 77 枚合法 IconName 列表中选择，切勿臆造 Phosphor/Lucide 原名。"
+    },
+    {
+      "id": "wrong-package-name",
+      "title": "沿用旧包名 midou",
+      "bad": "import { Button } from \"midou\";",
+      "good": "import { Button } from \"midou-ui\";",
+      "why": "正式 npm 包名已统一为 midou-ui，所有导入与样式路径均为 midou-ui / midou-ui/style.css。"
+    },
+    {
+      "id": "raw-overlay-escape",
+      "title": "手写全局 Escape 监听掀翻多层浮层",
+      "bad": "window.addEventListener(\"keydown\", e => e.key === \"Escape\" && closeAll())",
+      "good": "useOverlayEscape(open, onClose); // 或直接使用 Modal / Drawer / Select",
+      "why": "useOverlayEscape 维护浮层栈并自动忽略输入法组词态（IME composition），保证一次 Esc 只关闭最顶层。"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "ai-workspace",
+      "title": "本地 AI 对话工作台",
+      "subtitle": "类似 MIMI / LM Studio / Chatbox 的三栏桌面对话应用",
+      "icon": "chat",
+      "tags": [
+        "AI",
+        "Desktop",
+        "Streaming"
+      ],
+      "components": [
+        "AppShell",
+        "SidebarNav",
+        "Toolbar",
+        "ModelTrigger",
+        "Composer",
+        "ReasoningPicker",
+        "ThinkingIndicator",
+        "StreamingText",
+        "Drawer"
+      ],
+      "summary": "左侧会话与导航、顶部模型与操作栏、中间流式思考与回答、底部多态流光 Composer，右侧按需抽屉调整推理参数。",
+      "code": "import {\n  AppShell, SidebarNav, Toolbar, ModelTrigger,\n  ThinkingIndicator, StreamingText, Composer,\n  ReasoningPicker, AttachButton, VoiceButton, SendButton,\n  AttachmentChip, Pill, IconButton,\n} from \"midou-ui\";\n\nexport function ChatWorkspace() {\n  return (\n    <AppShell\n      sidebar={\n        <SidebarNav\n          header={<strong>MIMI Studio</strong>}\n          value=\"chat\"\n          onChange={() => {}}\n          groups={[\n            {\n              key: \"workspace\",\n              title: \"工作区\",\n              items: [\n                { key: \"chat\", label: \"智能对话\", icon: \"chat\", badge: 3 },\n                { key: \"models\", label: \"模型库\", icon: \"models\" },\n                { key: \"telemetry\", label: \"算力遥测\", icon: \"gauge\" },\n              ],\n            },\n          ]}\n        />\n      }\n      header={\n        <Toolbar\n          left={<ModelTrigger name=\"Qwen3-32B\" badge=\"Q4_K_M · 48.6 t/s\" />}\n          right={\n            <>\n              <Pill tone=\"good\" dot pulse>运行中</Pill>\n              <IconButton icon=\"sliders\" label=\"推理参数\" />\n            </>\n          }\n        />\n      }\n    >\n      <div className=\"flex h-full flex-col justify-between p-6\">\n        <div className=\"space-y-4\">\n          <ThinkingIndicator variant=\"orbital\" label=\"正在深度推理…\" />\n          <StreamingText\n            text=\"已完成代码分析，建议将状态更新拆分为受控与非受控两条路径。\"\n            active\n          />\n        </div>\n        <Composer\n          glow=\"active\"\n          attachments={<AttachmentChip name=\"architecture.md\" kind=\"file\" />}\n          left={\n            <>\n              <AttachButton onClick={() => {}} />\n              <ReasoningPicker\n                value=\"medium\"\n                onChange={() => {}}\n                options={[\n                  { value: \"low\", label: \"快速\" },\n                  { value: \"medium\", label: \"均衡\" },\n                  { value: \"high\", label: \"深度\" },\n                ]}\n              />\n            </>\n          }\n          right={\n            <>\n              <VoiceButton state=\"idle\" onClick={() => {}} />\n              <SendButton state=\"ready\" onClick={() => {}} />\n            </>\n          }\n        >\n          <textarea\n            rows={2}\n            placeholder=\"向本地模型提问…\"\n            className=\"w-full resize-none bg-transparent text-[13.5px] text-ink placeholder:text-ink3 focus:outline-none\"\n          />\n        </Composer>\n      </div>\n    </AppShell>\n  );\n}",
+      "aiPrompt": "请使用 midou-ui 构建一个本地 AI 对话工作台：外层用 AppShell + SidebarNav + Toolbar，顶部用 ModelTrigger 展示当前模型，消息区使用 ThinkingIndicator 与 StreamingText 呈现推理和流式输出，底部使用 Composer 组合 AttachButton、ReasoningPicker、VoiceButton、SendButton 与 AttachmentChip。严禁硬编码颜色，只使用 bg-canvas / bg-surface / text-ink / accent-fill 等语义 token。"
+    },
+    {
+      "id": "telemetry-dashboard",
+      "title": "算力与模型监控仪表盘",
+      "subtitle": "零额外图表依赖的实时推理吞吐与显存观测面板",
+      "icon": "gauge",
+      "tags": [
+        "Charts",
+        "Telemetry",
+        "KPI"
+      ],
+      "components": [
+        "Grid",
+        "StatCard",
+        "AreaChart",
+        "BarChart",
+        "DonutChart",
+        "RadialGauge",
+        "ResourceMeter",
+        "HeatmapChart",
+        "Segmented"
+      ],
+      "summary": "顶部 4 张 StatCard 搭配 AnimatedNumber 与 Sparkline，中部面积图 + 显存环形图，底部模型对比柱状图与热力图。",
+      "code": "import {\n  Grid, Card, CardHeader, StatCard, AreaChart, DonutChart,\n  RadialGauge, ResourceMeter, AnimatedNumber,\n} from \"midou-ui\";\n\nexport function TelemetryDashboard() {\n  return (\n    <div className=\"space-y-4\">\n      <Grid cols={4} gap=\"md\">\n        <StatCard\n          label=\"平均解码速率\"\n          value={<AnimatedNumber value={48.6} decimals={1} />}\n          unit=\"tok/s\"\n          delta=\"+12.4%\"\n          deltaTone=\"good\"\n          icon=\"bolt\"\n        />\n        <StatCard\n          label=\"首字延迟 TTFT\"\n          value={<AnimatedNumber value={118} />}\n          unit=\"ms\"\n          delta=\"-18 ms\"\n          deltaTone=\"good\"\n          icon=\"clock\"\n        />\n        <StatCard label=\"活跃会话\" value={6} icon=\"chat\" />\n        <StatCard label=\"显存占用\" value=\"22.4\" unit=\"GB\" icon=\"chip\" />\n      </Grid>\n\n      <Grid cols={3} gap=\"md\">\n        <Card className=\"col-span-2\">\n          <CardHeader title=\"吞吐趋势\" description=\"最近 24 小时解码速率\" />\n          <AreaChart\n            labels={[\"00:00\", \"06:00\", \"12:00\", \"18:00\", \"22:00\"]}\n            series={[{ key: \"tps\", label: \"tok/s\", data: [32, 45, 118, 186, 142] }]}\n            height={210}\n          />\n        </Card>\n        <Card>\n          <CardHeader title=\"统一内存分布\" />\n          <DonutChart\n            centerValue=\"64\"\n            centerLabel=\"GB 总量\"\n            data={[\n              { key: \"weights\", label: \"模型权重\", value: 22 },\n              { key: \"kv\", label: \"KV Cache\", value: 9 },\n              { key: \"free\", label: \"可用\", value: 33 },\n            ]}\n          />\n          <div className=\"mt-4 flex justify-around\">\n            <RadialGauge value={72} label=\"GPU\" size={108} />\n            <RadialGauge value={58} label=\"温度\" unit=\"°C\" size={108} />\n          </div>\n        </Card>\n      </Grid>\n\n      <Card>\n        <ResourceMeter\n          label=\"KV Cache 分段占用\"\n          total={32}\n          unit=\"GB\"\n          segments={[\n            { key: \"sys\", label: \"系统提示\", value: 3.2, color: \"var(--accent-fill)\" },\n            { key: \"ctx\", label: \"对话上下文\", value: 14.8, color: \"var(--info)\" },\n            { key: \"tool\", label: \"工具返回\", value: 4.4, color: \"var(--warn)\" },\n          ]}\n        />\n      </Card>\n    </div>\n  );\n}",
+      "aiPrompt": "请使用 midou-ui 构建算力监控仪表盘：使用 Grid + StatCard + AnimatedNumber 展示核心指标，AreaChart 展示趋势，DonutChart 与 RadialGauge 展示显存与温度，ResourceMeter 展示分段占用。不要安装 ECharts 或 Chart.js。"
+    },
+    {
+      "id": "macos-settings",
+      "title": "macOS 风格偏好设置页",
+      "subtitle": "高完成度分组表单与实时主题切换体验",
+      "icon": "settings",
+      "tags": [
+        "Settings",
+        "Forms",
+        "Theme"
+      ],
+      "components": [
+        "SettingsGroup",
+        "Row",
+        "Switch",
+        "Select",
+        "Slider",
+        "AccentPicker",
+        "Callout",
+        "Kbd"
+      ],
+      "summary": "用 SettingsGroup 组织语义分组，Row 承载标题与说明，右侧接入 Switch / Select / Slider / AccentPicker 与快捷键徽章。",
+      "code": "import {\n  SettingsGroup, Row, Switch, Select, Slider,\n  AccentPicker, Callout, Kbd, useTheme,\n} from \"midou-ui\";\n\nexport function PreferencesPage() {\n  const { mode, setMode } = useTheme();\n\n  return (\n    <div className=\"mx-auto max-w-2xl space-y-5\">\n      <Callout\n        tone=\"info\"\n        title=\"实时生效\"\n        description=\"所有主题与物理动效偏好均会即时同步到当前应用根节点。\"\n      />\n\n      <SettingsGroup title=\"外观与主题\">\n        <Row title=\"强调色\" detail=\"内置 7 套 WCAG 校准主题色\">\n          <AccentPicker showLabels={false} />\n        </Row>\n        <Row title=\"显示模式\" detail=\"跟随系统或手动锁定亮/暗色\">\n          <Select\n            value={mode}\n            onChange={setMode}\n            options={[\n              { value: \"light\", label: \"浅色\" },\n              { value: \"dark\", label: \"深色\" },\n              { value: \"system\", label: \"跟随系统\" },\n            ]}\n          />\n        </Row>\n      </SettingsGroup>\n\n      <SettingsGroup title=\"推理引擎\">\n        <Row title=\"硬件加速\" detail=\"启用 Metal / GPU 推理后端\">\n          <Switch checked onChange={() => {}} />\n        </Row>\n        <Row title=\"上下文上限\" detail=\"影响 KV Cache 显存占用\">\n          <Slider value={32} min={4} max={128} step={4} onChange={() => {}} showValue formatValue={(v) => `${v}K`} />\n        </Row>\n        <Row title=\"全局唤醒\" detail=\"随时呼出菜单栏浮窗\">\n          <Kbd keys={[\"⌘\", \"⇧\", \"Space\"]} />\n        </Row>\n      </SettingsGroup>\n    </div>\n  );\n}",
+      "aiPrompt": "请使用 midou-ui 搭建 macOS 风格偏好设置页：分组用 SettingsGroup，行项目用 Row，控件分别用 AccentPicker、Select、Switch、Slider、Kbd，顶部用 Callout 做简要提示。"
+    },
+    {
+      "id": "menubar-tray",
+      "title": "macOS 菜单栏托盘浮窗",
+      "subtitle": "专为菜单栏常驻 AI 助手设计的紧凑玻璃控制面板",
+      "icon": "chip",
+      "tags": [
+        "macOS",
+        "Tauri",
+        "Compact"
+      ],
+      "components": [
+        "MenuBarPanel",
+        "TrayHeader",
+        "TrayActionGrid",
+        "TrayActionButton",
+        "TrayTrendCard",
+        "TrayMetricTile",
+        "TraySessionList",
+        "TraySessionRow"
+      ],
+      "summary": "372px 黄金宽度内高度集成引擎启停、快捷操作宫格、实时趋势图、三环系统遥测与可展开活跃会话列表。",
+      "code": "import {\n  MenuBarPanel, TrayHeader, TrayActionGrid, TrayActionButton,\n  TrayTrendCard, TrayMetricTile, TraySessionList, TraySessionRow,\n} from \"midou-ui\";\n\nexport function TrayPopover() {\n  return (\n    <MenuBarPanel width={372} glow>\n      <TrayHeader\n        title=\"MIMI Engine\"\n        status=\"运行中\"\n        statusTone=\"good\"\n        subtitle=\"Apple M4 Max · 64 GB\"\n      />\n      <TrayActionGrid cols={3}>\n        <TrayActionButton icon=\"chat\" label=\"新对话\" variant=\"accent\" />\n        <TrayActionButton icon=\"refresh\" label=\"重启引擎\" />\n        <TrayActionButton icon=\"settings\" label=\"偏好设置\" />\n      </TrayActionGrid>\n      <TrayTrendCard\n        icon=\"bolt\"\n        title=\"实时吞吐\"\n        value={48.6}\n        unit=\"tok/s\"\n        data={[22, 34, 28, 46, 52, 49, 48.6]}\n      />\n      <div className=\"grid grid-cols-2 gap-2\">\n        <TrayMetricTile\n          icon=\"chip\"\n          title=\"显存\"\n          value=\"22.4\"\n          unit=\"GB\"\n          ring={{ value: 62 }}\n        />\n        <TrayMetricTile\n          icon=\"thermometer\"\n          title=\"温度\"\n          value=\"58\"\n          unit=\"°C\"\n          ring={{ value: 58, tone: \"auto\" }}\n        />\n      </div>\n      <TraySessionList countLabel=\"2 个活跃\">\n        <TraySessionRow phase=\"解码中\" phaseTone=\"info\" model=\"Qwen3-32B\" metaLeft=\"48 t/s\" metaRight=\"2.1K tok\" />\n        <TraySessionRow phase=\"待机\" phaseTone=\"neutral\" model=\"DeepSeek-R1\" metaLeft=\"已驻留\" metaRight=\"64K\" />\n      </TraySessionList>\n    </MenuBarPanel>\n  );\n}",
+      "aiPrompt": "请使用 midou-ui 的 MenuBar 托盘组件族构建一个 macOS 菜单栏状态面板，包含 MenuBarPanel、TrayHeader、TrayActionGrid/TrayActionButton、TrayTrendCard、TrayMetricTile + MiniRing、TraySessionList/TraySessionRow。"
+    },
+    {
+      "id": "motion-showcase",
+      "title": "物理动效产品展示区",
+      "subtitle": "克制优雅、自动尊重系统 reduce-motion 的微交互陈列",
+      "icon": "sparkles",
+      "tags": [
+        "Motion",
+        "Landing",
+        "Polish"
+      ],
+      "components": [
+        "Reveal",
+        "StaggerList",
+        "StaggerItem",
+        "SpotlightCard",
+        "GlowFrame",
+        "AnimatedNumber",
+        "Magnetic",
+        "MorphPill"
+      ],
+      "summary": "通过统一弹簧曲线让页面具有真实物理重量感：入场渐显、错峰排列、光标聚光卡片、磁性主按钮与实时数字滚动。",
+      "code": "import {\n  Reveal, StaggerList, StaggerItem, SpotlightCard,\n  GlowFrame, AnimatedNumber, Magnetic, Button, MorphPill,\n} from \"midou-ui\";\n\nexport function MotionShowcase() {\n  return (\n    <div className=\"space-y-6\">\n      <Reveal direction=\"up\">\n        <GlowFrame active radius={18} innerClassName=\"rounded-[17px] bg-surface p-6\">\n          <MorphPill stateKey=\"v2\" tone=\"accent\" icon=\"sparkles\" label=\"物理弹簧引擎 v0.2\" />\n          <h2 className=\"mt-3 text-2xl font-bold text-ink\">真实重量感，而非塑料过渡</h2>\n          <div className=\"mt-4\">\n            <Magnetic>\n              <Button variant=\"primary\" icon=\"sparkles\">立即体验</Button>\n            </Magnetic>\n          </div>\n        </GlowFrame>\n      </Reveal>\n\n      <StaggerList className=\"grid grid-cols-3 gap-4\">\n        {[\n          { label: \"内置语义图标\", val: 77 },\n          { label: \"校准主题色\", val: 7 },\n          { label: \"统一弹簧曲线\", val: 6 },\n        ].map((item) => (\n          <StaggerItem key={item.label}>\n            <SpotlightCard className=\"p-5\">\n              <div className=\"text-3xl font-bold text-ink\">\n                <AnimatedNumber value={item.val} />\n              </div>\n              <div className=\"mt-1 text-[13px] text-ink2\">{item.label}</div>\n            </SpotlightCard>\n          </StaggerItem>\n        ))}\n      </StaggerList>\n    </div>\n  );\n}",
+      "aiPrompt": "请使用 midou-ui 的 Motion 组件族（Reveal / StaggerList / StaggerItem / SpotlightCard / GlowFrame / AnimatedNumber / Magnetic / MorphPill）制作精致的展示区块，不要自行引入 GSAP 或手写复杂 keyframes。"
+    }
+  ],
+  "components": [
+    {
+      "id": "provider-theme",
+      "name": "MidouProvider & Theme",
+      "title": "主题上下文与强调色选择器",
+      "category": "core",
+      "exports": [
+        "MidouProvider",
+        "ThemeProvider",
+        "useTheme",
+        "AccentPicker",
+        "ACCENT_PRESETS"
+      ],
+      "summary": "管理全局或局部容器的 7 套强调色、日/夜/跟随系统模式、减少动效偏好以及 Phosphor 全局图标字重。",
+      "whenToUse": [
+        "应用根组件必须包裹 MidouProvider（ThemeProvider 为其别名）",
+        "需要在局部预览卡片内独立展示另一套主题色时，传 applyToDocument={false}",
+        "偏好设置页或顶栏快速切换 7 套强调色时直接使用 AccentPicker"
+      ],
+      "whenNotToUse": [
+        "不要在没有 Provider 的情况下强行手写 document.documentElement.classList 逻辑",
+        "不要自行硬编码 7 套色值，直接读取 ACCENT_PRESETS"
+      ],
+      "pitfalls": [
+        "使用前必须在入口文件引入 import \"midou-ui/style.css\"",
+        "自定义品牌色只需在任意容器上覆写 --accent 与 --accent-fill，所有派生色自动重算"
+      ],
+      "props": [
+        {
+          "name": "defaultAccent",
+          "type": "AccentTheme",
+          "defaultValue": "\"ember\"",
+          "description": "非受控默认强调色（ember / cobalt / emerald / violet / rose / cyan / graphite）"
+        },
+        {
+          "name": "accent / onAccentChange",
+          "type": "AccentTheme / fn",
+          "description": "受控强调色"
+        },
+        {
+          "name": "defaultMode",
+          "type": "\"light\" | \"dark\" | \"system\"",
+          "defaultValue": "\"light\"",
+          "description": "非受控明暗模式"
+        },
+        {
+          "name": "defaultIconWeight",
+          "type": "IconWeight",
+          "defaultValue": "\"duotone\"",
+          "description": "全局 Phosphor 图标字重"
+        },
+        {
+          "name": "defaultReducedMotion",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "强制开启减少动效模式"
+        },
+        {
+          "name": "applyToDocument",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "false 时仅作用于局部容器 DOM"
+        }
+      ],
+      "example": "import \"midou-ui/style.css\";\nimport { MidouProvider, AccentPicker, Toaster } from \"midou-ui\";\n\nexport function App() {\n  return (\n    <MidouProvider defaultAccent=\"cobalt\" defaultMode=\"dark\">\n      <AccentPicker showLabels />\n      <Toaster />\n    </MidouProvider>\n  );\n}",
+      "aiSnippet": "根部包裹 <MidouProvider defaultAccent=\"ember\" defaultMode=\"dark\">，导入 \"midou-ui/style.css\"；使用 useTheme() 读写 accent/mode/reducedMotion/iconWeight。",
+      "featured": true
+    },
+    {
+      "id": "icon",
+      "name": "Icon",
+      "title": "语义化双色图标",
+      "category": "core",
+      "exports": [
+        "Icon",
+        "ICON_NAMES"
+      ],
+      "summary": "封装 77 枚 Phosphor Icons 语义图标，默认 duotone 双色质感，并对加减乘除/箭头等极简线条自动回落 regular 以避免脏色块。",
+      "whenToUse": [
+        "界面中一切图标均优先使用 <Icon name=\"...\" />",
+        "构建图标选择器或文档时直接遍历导出的 ICON_NAMES 数组"
+      ],
+      "whenNotToUse": [
+        "严禁编造不在 77 枚 IconName 列表内的字符串",
+        "不要重复安装 lucide-react / heroicons 造成视觉割裂"
+      ],
+      "props": [
+        {
+          "name": "name",
+          "type": "IconName",
+          "required": true,
+          "description": "77 枚内置语义图标名之一"
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "defaultValue": "16",
+          "description": "图标像素尺寸"
+        },
+        {
+          "name": "weight",
+          "type": "IconWeight",
+          "description": "覆盖全局字重（thin / light / regular / bold / fill / duotone）"
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "颜色与布局类，默认继承 currentColor"
+        }
+      ],
+      "example": "<div className=\"flex items-center gap-3 text-ink2\">\n  <Icon name=\"sparkles\" size={18} className=\"text-accent\" />\n  <Icon name=\"cpu\" size={18} />\n  <Icon name=\"shield\" size={18} weight=\"fill\" />\n</div>",
+      "aiSnippet": "<Icon name=\"sparkles\" size={16} /> — 仅使用 ICON_NAMES 中的 77 个合法名称。"
+    },
+    {
+      "id": "motion-core",
+      "name": "springs & Hooks",
+      "title": "物理弹簧与交互 Hooks",
+      "category": "core",
+      "exports": [
+        "springs",
+        "easings",
+        "durations",
+        "useReducedMotionPreference",
+        "usePresence",
+        "useClickOutside",
+        "useOverlayEscape",
+        "cx",
+        "copyText"
+      ],
+      "summary": "统一物理弹簧参数（tactile / snappy / smooth / popover / gentle / bouncy）以及 IME 安全的浮层 Escape 栈、外部点击检测等工具。",
+      "whenToUse": [
+        "自定义 motion/react 动画时复用 springs.* 保证全局手感一致",
+        "自建浮层组件时用 useOverlayEscape(active, onClose) 防止一次 Esc 掀翻整叠浮层"
+      ],
+      "whenNotToUse": [
+        "不要手写 duration: 0.3, ease: \"linear\" 的塑料动画",
+        "不要直接 window.addEventListener(\"keydown\", ...) 处理 Escape"
+      ],
+      "props": [
+        {
+          "name": "springs.tactile",
+          "type": "Transition",
+          "defaultValue": "560 / 34 / 0.7",
+          "description": "按压微交互"
+        },
+        {
+          "name": "springs.snappy",
+          "type": "Transition",
+          "defaultValue": "520 / 32 / 0.8",
+          "description": "开关、勾选与状态切换"
+        },
+        {
+          "name": "springs.smooth",
+          "type": "Transition",
+          "defaultValue": "420 / 34 / 0.9",
+          "description": "layoutId 滑动指示器"
+        },
+        {
+          "name": "springs.popover",
+          "type": "Transition",
+          "defaultValue": "480 / 32 / 0.75",
+          "description": "弹层进出场"
+        },
+        {
+          "name": "springs.gentle",
+          "type": "Transition",
+          "defaultValue": "320 / 30 / 0.95",
+          "description": "Modal / Drawer / 展开"
+        },
+        {
+          "name": "springs.bouncy",
+          "type": "Transition",
+          "defaultValue": "460 / 22 / 0.7",
+          "description": "成功确认点缀回弹"
+        }
+      ],
+      "example": "import { motion } from \"motion/react\";\nimport { springs, useOverlayEscape } from \"midou-ui\";\n\nuseOverlayEscape(open, () => setOpen(false));\n<motion.div transition={springs.gentle} />",
+      "aiSnippet": "复用 springs.tactile / snappy / smooth / popover / gentle / bouncy；浮层关闭必用 useOverlayEscape。"
+    },
+    {
+      "id": "button",
+      "name": "Button",
+      "title": "按钮与动作原语",
+      "category": "primitives",
+      "exports": [
+        "Button",
+        "IconButton",
+        "CopyButton",
+        "Spinner"
+      ],
+      "summary": "内置触感按压回弹、加载态无缝旋转过渡与 5 种语义变体的按钮家族，含方形图标按钮与一键复制按钮。",
+      "whenToUse": [
+        "主操作使用 variant=\"primary\"（单屏建议不超过 1–2 个）",
+        "纯图标动作必须使用 IconButton 并提供无障碍 label",
+        "代码/命令/Prompt 复制使用 CopyButton，自带成功对勾回弹"
+      ],
+      "whenNotToUse": [
+        "不要在表单/工具栏里手写裸 <button>",
+        "AI 对话发送/停止按钮请使用 Composer 专属的 SendButton"
+      ],
+      "props": [
+        {
+          "name": "variant",
+          "type": "\"primary\" | \"secondary\" | \"ghost\" | \"soft\" | \"danger\"",
+          "defaultValue": "\"secondary\"",
+          "description": "视觉语义层级"
+        },
+        {
+          "name": "size",
+          "type": "\"xs\" | \"sm\" | \"md\" | \"icon\" | \"iconMd\" | \"iconSm\" | \"iconXs\"",
+          "defaultValue": "\"md\"",
+          "description": "尺寸档位（iconMd 为 30px 与 sm 等高）"
+        },
+        {
+          "name": "icon",
+          "type": "IconName",
+          "description": "前置语义图标"
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "切换为 Spinner 并自动禁用"
+        },
+        {
+          "name": "pill",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "胶囊圆角外观"
+        }
+      ],
+      "example": "<div className=\"flex items-center gap-2\">\n  <Button variant=\"primary\" icon=\"sparkles\">运行推理</Button>\n  <Button variant=\"soft\" icon=\"download\">拉取权重</Button>\n  <Button variant=\"secondary\" loading>加载中</Button>\n  <IconButton icon=\"settings\" label=\"设置\" />\n  <CopyButton text=\"npm i midou-ui\" />\n</div>",
+      "aiSnippet": "<Button variant=\"primary|secondary|ghost|soft|danger\" size=\"xs|sm|md\" icon=\"...\" loading pill />；纯图标用 <IconButton icon=\"...\" label=\"...\" />。",
+      "featured": true
+    },
+    {
+      "id": "kbd-skeleton",
+      "name": "Kbd & Skeleton",
+      "title": "快捷键键帽与骨架屏",
+      "category": "primitives",
+      "exports": [
+        "Kbd",
+        "Skeleton"
+      ],
+      "summary": "Kbd 用于呈现清晰的 macOS 风格组合快捷键；Skeleton 为异步加载提供柔和呼吸占位。",
+      "whenToUse": [
+        "菜单项、命令面板、设置行尾部标注快捷键",
+        "首屏列表/卡片数据尚未返回时用 Skeleton 保持布局稳定"
+      ],
+      "whenNotToUse": [
+        "不要用文字 \"[Cmd+K]\" 代替 Kbd",
+        "短时按钮提交状态用 Button loading 而非 Skeleton"
+      ],
+      "props": [
+        {
+          "name": "keys",
+          "type": "string[]",
+          "description": "Kbd 组合键数组，如 [\"⌘\", \"K\"]"
+        },
+        {
+          "name": "size",
+          "type": "\"xs\" | \"sm\"",
+          "defaultValue": "\"sm\"",
+          "description": "Kbd 尺寸"
+        },
+        {
+          "name": "variant",
+          "type": "\"text\" | \"rect\" | \"circle\"",
+          "defaultValue": "\"rect\"",
+          "description": "Skeleton 形状"
+        },
+        {
+          "name": "lines",
+          "type": "number",
+          "defaultValue": "1",
+          "description": "text 模式下渲染行数"
+        }
+      ],
+      "example": "<div className=\"flex items-center gap-4\">\n  <Kbd keys={[\"⌘\", \"K\"]} />\n  <Skeleton variant=\"text\" lines={2} width={200} />\n</div>",
+      "aiSnippet": "<Kbd keys={[\"⌘\", \"K\"]} />；<Skeleton variant=\"text|rect|circle\" lines={3} />。"
+    },
+    {
+      "id": "input-textarea",
+      "name": "Input / SearchInput / Textarea",
+      "title": "文本与搜索输入",
+      "category": "forms",
+      "exports": [
+        "Input",
+        "SearchInput",
+        "Textarea",
+        "Field"
+      ],
+      "summary": "带内凹阴影、主题色焦点光环与错误态描边的表单输入原语，SearchInput 内置放大镜与动画清空按钮。",
+      "whenToUse": [
+        "常规表单配合 Field 包装 label / hint / error",
+        "实时过滤列表使用受控 SearchInput"
+      ],
+      "whenNotToUse": [
+        "AI 聊天主输入框请使用 Composer，不要只堆一个 Textarea"
+      ],
+      "props": [
+        {
+          "name": "error",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "激活错误红框与 aria-invalid"
+        },
+        {
+          "name": "value / onChange",
+          "type": "string / (v: string) => void",
+          "description": "SearchInput 为受控字符串回调"
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "defaultValue": "\"md\"",
+          "description": "SearchInput 高度（sm=30px, md=34px）"
+        },
+        {
+          "name": "label / hint / error",
+          "type": "ReactNode",
+          "description": "Field 标签、提示与错误信息"
+        }
+      ],
+      "example": "<Field label=\"模型名称\" hint=\"支持 HuggingFace 仓库路径\">\n  <Input placeholder=\"Qwen/Qwen3-32B\" />\n</Field>\n<SearchInput value={q} onChange={setQ} size=\"sm\" placeholder=\"搜索组件…\" />",
+      "aiSnippet": "<Field label=\"...\" hint=\"...\" error=\"...\"><Input /></Field>；搜索用 <SearchInput value={q} onChange={setQ} />。"
+    },
+    {
+      "id": "selection-controls",
+      "name": "Select & Segmented",
+      "title": "下拉选择器与分段控制",
+      "category": "forms",
+      "exports": [
+        "Select",
+        "Segmented"
+      ],
+      "summary": "Select 使用 Popover 物理弹层与 keyboard 支持替代生硬的原生 select；Segmented 内置共享 layoutId 弹性滑块。",
+      "whenToUse": [
+        "2–5 个互斥选项且需要一眼可见时用 Segmented",
+        "超过 5 项或空间紧凑时用 Select"
+      ],
+      "whenNotToUse": [
+        "页面级多模块内容切换优先使用 Tabs",
+        "避免使用原生 <select>"
+      ],
+      "props": [
+        {
+          "name": "value / onChange",
+          "type": "T / (v: T) => void",
+          "required": true,
+          "description": "泛型受控值"
+        },
+        {
+          "name": "options",
+          "type": "Array<{ value: T; label: ReactNode; icon?: IconName; disabled?: boolean }>",
+          "required": true,
+          "description": "选项列表"
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "defaultValue": "\"md\"",
+          "description": "控件高度"
+        },
+        {
+          "name": "variant",
+          "type": "\"surface\" | \"well\"",
+          "defaultValue": "\"surface\"",
+          "description": "Segmented 槽位质感"
+        }
+      ],
+      "example": "<Segmented\n  value={range}\n  onChange={setRange}\n  options={[\n    { value: \"24h\", label: \"24 小时\" },\n    { value: \"7d\", label: \"7 天\" },\n    { value: \"30d\", label: \"30 天\" },\n  ]}\n/>",
+      "aiSnippet": "互斥小集合用 <Segmented value={v} onChange={setV} options={[...]} />；长列表用 <Select />。",
+      "featured": true
+    },
+    {
+      "id": "toggles-slider",
+      "name": "Switch / Checkbox / Slider",
+      "title": "开关、复选框与精密滑块",
+      "category": "forms",
+      "exports": [
+        "Switch",
+        "Checkbox",
+        "Slider"
+      ],
+      "summary": "弹簧位移 Switch、SVG 路径绘制勾选动画 Checkbox，以及悬停/拖动浮现数值气泡的精密 Slider。",
+      "whenToUse": [
+        "立即生效的布尔设置使用 Switch",
+        "多选清单或表单提交前确认使用 Checkbox",
+        "Temperature、Top-P、上下文长度等连续数值使用 Slider"
+      ],
+      "whenNotToUse": [
+        "不要在表单未提交前需要确认的多选场景里滥用 Switch"
+      ],
+      "props": [
+        {
+          "name": "checked / onChange",
+          "type": "boolean / (next: boolean) => void",
+          "description": "Switch / Checkbox 受控状态"
+        },
+        {
+          "name": "value / min / max / step",
+          "type": "number",
+          "required": true,
+          "description": "Slider 范围与步长"
+        },
+        {
+          "name": "showValue",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Slider 拖动或悬停时显示当前读数气泡"
+        },
+        {
+          "name": "formatValue",
+          "type": "(v: number) => string",
+          "description": "格式化读数（如 32K / 0.70）"
+        }
+      ],
+      "example": "<Switch checked={gpu} onChange={setGpu} label=\"启用 GPU 加速\" />\n<Checkbox checked={agree} onChange={setAgree} label=\"记住当前模型偏好\" />\n<Slider value={0.7} min={0} max={2} step={0.05} onChange={setTemp} showValue />",
+      "aiSnippet": "即时开关用 <Switch />，多选用 <Checkbox />，参数调节用 <Slider min max step showValue />。"
+    },
+    {
+      "id": "card-system",
+      "name": "Card / StatCard / SettingsGroup / Callout",
+      "title": "卡片、指标卡与设置分组",
+      "category": "layout",
+      "exports": [
+        "Card",
+        "CardHeader",
+        "CardContent",
+        "CardFooter",
+        "StatCard",
+        "SettingsGroup",
+        "Callout"
+      ],
+      "summary": "构建清晰表面层次的核心容器族：支持 6 种变体（default/well/glass/interactive/accent/dashed）、KPI 指标卡、macOS 分组容器与语义提示条。",
+      "whenToUse": [
+        "常规内容区块用 Card（可搭配 CardHeader/Content/Footer）",
+        "核心指标 KPI 展示用 StatCard",
+        "偏好设置页用 SettingsGroup 包裹多个 Row",
+        "醒目提示、警告或升级说明用 Callout"
+      ],
+      "whenNotToUse": [
+        "不要用多层 Card 嵌套造成边框噪音；内层请用 variant=\"well\" 或留白"
+      ],
+      "props": [
+        {
+          "name": "variant",
+          "type": "\"default\" | \"well\" | \"glass\" | \"interactive\" | \"accent\" | \"dashed\"",
+          "defaultValue": "\"default\"",
+          "description": "Card 材质与交互变体"
+        },
+        {
+          "name": "padding",
+          "type": "\"none\" | \"sm\" | \"md\" | \"lg\"",
+          "defaultValue": "\"md\"",
+          "description": "内边距档位"
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "description": "Card 选中态强调描边"
+        },
+        {
+          "name": "label / value / unit / delta / deltaTone",
+          "type": "StatCardProps",
+          "description": "StatCard 指标与涨跌趋势"
+        }
+      ],
+      "example": "<Card variant=\"default\">\n  <CardHeader title=\"推理引擎\" description=\"Apple Metal 后端已就绪\" />\n  <CardContent>当前常驻模型 Qwen3-32B</CardContent>\n</Card>",
+      "aiSnippet": "容器用 <Card variant=\"default|well|glass|interactive|accent|dashed\">，指标用 <StatCard />，设置分组用 <SettingsGroup />，提示用 <Callout tone=\"info|good|warn|bad\" />。"
+    },
+    {
+      "id": "app-shell",
+      "name": "AppShell / SidebarNav / Toolbar / SplitPane / Grid",
+      "title": "桌面应用壳层与布局骨架",
+      "category": "layout",
+      "exports": [
+        "AppShell",
+        "SidebarNav",
+        "Toolbar",
+        "SplitPane",
+        "Grid",
+        "GridItem",
+        "Divider"
+      ],
+      "summary": "专为桌面级 AI 应用打磨的三段式壳层：弹性折叠侧栏导航、共享 layoutId 活跃指示器、工具栏、可拖拽分栏与响应式网格。",
+      "whenToUse": [
+        "构建类似 Linear / MIMI Studio 的完整工作台界面",
+        "左右双栏代码或对话对照视图使用 SplitPane"
+      ],
+      "whenNotToUse": [
+        "营销落地页主容器不要套用 AppShell"
+      ],
+      "props": [
+        {
+          "name": "sidebar / header / inspector / children",
+          "type": "ReactNode",
+          "description": "AppShell 桌面壳层核心插槽"
+        },
+        {
+          "name": "groups",
+          "type": "SidebarNavGroup[]",
+          "required": true,
+          "description": "SidebarNav 分组与菜单项（项用 key 字段）"
+        },
+        {
+          "name": "value / onChange",
+          "type": "string / (key: string) => void",
+          "description": "当前激活导航项"
+        },
+        {
+          "name": "cols / gap",
+          "type": "1 | 2 | 3 | 4 | \"auto\" / \"sm\" | \"md\" | \"lg\"",
+          "description": "Grid 响应式列数与间距档位"
+        }
+      ],
+      "example": "<AppShell\n  sidebar={<SidebarNav groups={groups} value={page} onChange={setPage} />}\n  header={<Toolbar left={<strong>工作台</strong>} right={<Button size=\"sm\">新建</Button>} />}\n>\n  <Grid cols={3} gap=\"md\">...</Grid>\n</AppShell>",
+      "aiSnippet": "完整桌面应用必用 <AppShell sidebar={<SidebarNav value onChange groups />} header={<Toolbar />} />。",
+      "featured": true
+    },
+    {
+      "id": "tabs",
+      "name": "Tabs & TabPanel",
+      "title": "弹性下划线/胶囊标签页",
+      "category": "layout",
+      "exports": [
+        "Tabs",
+        "TabPanel"
+      ],
+      "summary": "支持平滑 layoutId 指示器与图标徽标的页面级标签切换。",
+      "whenToUse": [
+        "在同一页面内切换不同视图模块（例如 概览 / API / 示例）"
+      ],
+      "whenNotToUse": [
+        "表单内小型 2–3 项枚举值切换请使用 Segmented"
+      ],
+      "props": [
+        {
+          "name": "value / onChange",
+          "type": "T / (v: T) => void",
+          "required": true,
+          "description": "当前激活标签 key"
+        },
+        {
+          "name": "options",
+          "type": "TabOption<T>[]",
+          "required": true,
+          "description": "标签项（支持 icon / badge）"
+        }
+      ],
+      "example": "<Tabs\n  value={tab}\n  onChange={setTab}\n  options={[\n    { value: \"overview\", label: \"概览\", icon: \"overview\" },\n    { value: \"api\", label: \"API\", icon: \"code\" },\n  ]}\n/>",
+      "aiSnippet": "<Tabs value={tab} onChange={setTab} options={[{ value, label, icon, badge }]} />。"
+    },
+    {
+      "id": "modal-drawer",
+      "name": "Modal & Drawer",
+      "title": "模态对话框与侧滑抽屉",
+      "category": "overlays",
+      "exports": [
+        "Modal",
+        "Drawer"
+      ],
+      "summary": "内置焦点陷阱、背景模糊遮罩、IME 安全 Escape 叠层管理与柔和弹簧进出场的对话框和抽屉。",
+      "whenToUse": [
+        "高优先级确认、新建表单用 Modal",
+        "不中断主视线的参数调整、详情查看用 Drawer"
+      ],
+      "whenNotToUse": [
+        "轻量化快捷菜单请使用 Popover",
+        "禁止使用 window.alert / window.confirm"
+      ],
+      "props": [
+        {
+          "name": "open / onClose",
+          "type": "boolean / () => void",
+          "required": true,
+          "description": "控制开合"
+        },
+        {
+          "name": "title / description",
+          "type": "ReactNode",
+          "description": "标题与副标题"
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "description": "底部操作按钮区"
+        },
+        {
+          "name": "side / size",
+          "type": "DrawerSide / DrawerSize",
+          "description": "Drawer 滑出方向与宽度"
+        }
+      ],
+      "example": "<Modal open={open} onClose={() => setOpen(false)} title=\"卸载模型\" footer={<Button variant=\"danger\">确认卸载</Button>}>\n  卸载将立即释放 18.4 GB 统一内存。\n</Modal>",
+      "aiSnippet": "居中弹窗用 <Modal open onClose title footer />；侧滑面板用 <Drawer side=\"right\" size=\"md\" />。"
+    },
+    {
+      "id": "popover-tooltip-collapsible",
+      "name": "Popover / Tooltip / Collapsible / Empty",
+      "title": "浮层菜单、提示气泡、折叠与空状态",
+      "category": "overlays",
+      "exports": [
+        "Popover",
+        "MenuItem",
+        "MenuDivider",
+        "MenuLabel",
+        "Tooltip",
+        "Collapsible",
+        "Empty"
+      ],
+      "summary": "完整的轻交互浮层原语、高度平滑动画折叠容器与优雅的空数据占位组件。",
+      "whenToUse": [
+        "下拉操作菜单组合 Popover + MenuItem + MenuDivider + MenuLabel",
+        "AI 思考过程展开/收起非常适合使用 Collapsible",
+        "列表无结果时使用 Empty 给出引导动作"
+      ],
+      "whenNotToUse": [
+        "长段重要说明不要藏在 Tooltip 里"
+      ],
+      "props": [
+        {
+          "name": "content / side",
+          "type": "ReactNode / TooltipSide",
+          "description": "Tooltip 提示内容与方位"
+        },
+        {
+          "name": "open / children",
+          "type": "boolean / ReactNode",
+          "description": "Collapsible 与 Popover 控制开关（Popover 必传 open）"
+        },
+        {
+          "name": "label (MenuItem)",
+          "type": "ReactNode",
+          "required": true,
+          "description": "菜单项显示文案（使用 label prop 而非 children）"
+        },
+        {
+          "name": "icon / title / detail / action",
+          "type": "Empty props",
+          "description": "空状态视觉、说明与主操作"
+        }
+      ],
+      "example": "<Tooltip content=\"导出诊断包\" side=\"bottom\">\n  <IconButton icon=\"download\" label=\"导出\" />\n</Tooltip>\n<Popover open={open}>\n  <MenuItem icon=\"copy\" label=\"复制\" onClick={handleCopy} />\n</Popover>\n<Collapsible open={showTrace}>...</Collapsible>",
+      "aiSnippet": "菜单用 <Popover open><MenuItem label=\"...\" onClick /></Popover>，提示用 <Tooltip content=\"...\" />，折叠用 <Collapsible open />，空列表用 <Empty detail />。"
+    },
+    {
+      "id": "toast",
+      "name": "Toaster & toast",
+      "title": "轻量级全局通知",
+      "category": "overlays",
+      "exports": [
+        "Toaster",
+        "toast",
+        "useToast"
+      ],
+      "summary": "支持 success / info / warning / error、附带操作按钮、悬停暂停与弹性堆叠的全局 Toast 通知系统。",
+      "whenToUse": [
+        "保存成功、模型下载完成、复制成功等瞬时异步反馈"
+      ],
+      "whenNotToUse": [
+        "需要用户阻塞确认的危险操作请用 Modal"
+      ],
+      "props": [
+        {
+          "name": "position",
+          "type": "ToasterPosition",
+          "defaultValue": "\"bottom-right\"",
+          "description": "Toaster 停靠方位"
+        },
+        {
+          "name": "toast.success / info / warning / error / accent",
+          "type": "(title, description?) => string",
+          "description": "快捷语义通知；需附带 action 时直接调用 toast({ title, description, tone, action })"
+        }
+      ],
+      "example": "toast({\n  title: \"模型已就绪\",\n  description: \"Qwen3-32B · 48.6 tok/s\",\n  tone: \"good\",\n  action: { label: \"立即对话\", onClick: () => {} },\n});",
+      "aiSnippet": "在根组件渲染一次 <Toaster />，业务代码中调用 toast.success(title, description)。"
+    },
+    {
+      "id": "status-badges",
+      "name": "Pill / Tag / PulseDot / Metric / Progress",
+      "title": "状态胶囊、标签、指标与进度条",
+      "category": "data-display",
+      "exports": [
+        "Pill",
+        "Tag",
+        "PulseDot",
+        "Metric",
+        "Progress",
+        "SectionHeader",
+        "Row",
+        "MarqueeText",
+        "SwitcherList"
+      ],
+      "summary": "精确传递系统运行状态的视觉语言：语义色 Pill、呼吸脉动 PulseDot、等宽数字 Metric、流畅 Progress 以及带分组搜索的模型切换列表 SwitcherList。",
+      "whenToUse": [
+        "引擎在线/推理中/异常状态使用 Pill tone + dot + pulse",
+        "设置项单行结构使用 Row",
+        "模型/工作区快速切换列表使用 SwitcherList"
+      ],
+      "whenNotToUse": [
+        "不要把 Pill 当成可点击主按钮使用"
+      ],
+      "props": [
+        {
+          "name": "tone",
+          "type": "\"neutral\" | \"accent\" | \"good\" | \"warn\" | \"bad\" | \"info\"",
+          "defaultValue": "\"neutral\"",
+          "description": "Pill 语义色调（PulseDot 用 color / active；Metric 用 deltaTone）"
+        },
+        {
+          "name": "dot / pulse",
+          "type": "boolean",
+          "description": "Pill 前置圆点与呼吸动画"
+        },
+        {
+          "name": "value / max",
+          "type": "number",
+          "description": "Progress 当前进度"
+        },
+        {
+          "name": "groups",
+          "type": "SwitcherGroup[]",
+          "description": "SwitcherList 分组数据"
+        }
+      ],
+      "example": "<div className=\"flex items-center gap-3\">\n  <Pill tone=\"good\" dot pulse>运行中</Pill>\n  <Tag>Q4_K_M</Tag>\n  <Progress value={68} />\n</div>",
+      "aiSnippet": "状态用 <Pill tone=\"good|warn|bad|info|accent|neutral\" dot pulse />；设置行用 <Row title detail />；切换列表用 <SwitcherList groups />。"
+    },
+    {
+      "id": "motion-primitives",
+      "name": "Motion 组件族",
+      "title": "物理动效与光感交互组件",
+      "category": "motion",
+      "exports": [
+        "Reveal",
+        "StaggerList",
+        "StaggerItem",
+        "AnimatedNumber",
+        "SpotlightCard",
+        "Magnetic",
+        "MorphPill",
+        "GlowFrame",
+        "StreamingText"
+      ],
+      "summary": "9 个即插即用的精致动效组件：入场渐显、错峰列表、滚动数字、鼠标聚光卡片、磁性吸附按钮、形态胶囊、旋转流光边框与打字机流式文本。",
+      "whenToUse": [
+        "Hero/展示区块使用 Reveal + StaggerList + Magnetic",
+        "KPI 数值变化使用 AnimatedNumber 营造真实读数质感",
+        "AI 回答逐字渲染使用 StreamingText",
+        "需要极高辨识度的激活容器使用 GlowFrame"
+      ],
+      "whenNotToUse": [
+        "高频数据表格每行不要包裹 SpotlightCard 或 GlowFrame，保持克制高级"
+      ],
+      "props": [
+        {
+          "name": "direction",
+          "type": "\"up\" | \"down\" | \"left\" | \"right\" | \"none\"",
+          "defaultValue": "\"up\"",
+          "description": "Reveal 入场方向"
+        },
+        {
+          "name": "value / decimals",
+          "type": "number",
+          "description": "AnimatedNumber 目标值与小数位"
+        },
+        {
+          "name": "active / radius",
+          "type": "boolean / number",
+          "description": "GlowFrame 是否启用旋转流光及圆角"
+        },
+        {
+          "name": "active / speedMs",
+          "type": "boolean / number",
+          "description": "StreamingText 是否启用流式打字机及速率"
+        }
+      ],
+      "example": "<GlowFrame active radius={18} innerClassName=\"rounded-[17px] bg-surface p-5\">\n  <SpotlightCard className=\"p-4\">\n    <AnimatedNumber value={48.6} decimals={1} /> tok/s\n  </SpotlightCard>\n</GlowFrame>",
+      "aiSnippet": "动效展示优先使用 <Reveal> / <StaggerList> / <SpotlightCard> / <GlowFrame> / <AnimatedNumber> / <Magnetic> / <StreamingText>。",
+      "featured": true
+    },
+    {
+      "id": "composer",
+      "name": "Composer 对话输入组件族",
+      "title": "多态流光 AI 对话输入框",
+      "category": "ai",
+      "exports": [
+        "Composer",
+        "SendButton",
+        "AttachButton",
+        "VoiceButton",
+        "ComposerToggle",
+        "ReasoningPicker",
+        "ModelTrigger",
+        "AttachmentChip"
+      ],
+      "summary": "专为现代本地 AI 产品打造的旗舰输入系统：内置 4 种流光模式、拖拽上传蒙层、附件缩略/预览芯片、多态发送停止按钮、语音波纹态、思考深度选择器与模型触发器。",
+      "whenToUse": [
+        "任何 AI 对话、Agent 指令或 Prompt 输入界面",
+        "AttachmentChip 支持 thumbnail 图片URL 或自定义 preview 节点"
+      ],
+      "whenNotToUse": [
+        "普通搜索框请用 SearchInput，不要用 Composer"
+      ],
+      "props": [
+        {
+          "name": "glow",
+          "type": "\"always\" | \"active\" | \"streaming\" | \"off\"",
+          "defaultValue": "\"always\"",
+          "description": "边框流光模式"
+        },
+        {
+          "name": "streaming",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "流式生成中加强边框流光提示"
+        },
+        {
+          "name": "attachments / left / right",
+          "type": "ReactNode",
+          "description": "附件条与工具栏左右插槽"
+        },
+        {
+          "name": "size (Composer 子控件)",
+          "type": "\"sm\" | \"md\"",
+          "defaultValue": "\"md\"",
+          "description": "统一高度口径：sm=30px、md=34px，AttachButton / VoiceButton / ComposerToggle / ModelTrigger / ReasoningPicker / SendButton 同档严格等高"
+        },
+        {
+          "name": "state (SendButton)",
+          "type": "\"idle\" | \"ready\" | \"streaming\" | \"loading\"",
+          "defaultValue": "\"ready\"",
+          "description": "发送/停止按钮四态状态机"
+        },
+        {
+          "name": "state (VoiceButton)",
+          "type": "\"idle\" | \"listening\" | \"processing\"",
+          "defaultValue": "\"idle\"",
+          "description": "语音输入三态"
+        },
+        {
+          "name": "align (ReasoningPicker)",
+          "type": "\"left\" | \"right\"",
+          "defaultValue": "\"right\"",
+          "description": "弹层水平对齐方向；放入 Composer.left 时推荐传 \"left\" 避免溢出容器左边缘"
+        },
+        {
+          "name": "options (ReasoningPicker)",
+          "type": "ReasoningOption<T>[]",
+          "description": "支持 value / label / description / level (0–4 信号柱等级)"
+        }
+      ],
+      "example": "<Composer\n  glow=\"streaming\"\n  streaming={busy}\n  attachments={<AttachmentChip name=\"spec.pdf\" kind=\"file\" onRemove={() => {}} />}\n  left={<><AttachButton /><ComposerToggle icon=\"speaker\" label=\"语音\" active={voice} onChange={setVoice} /></>}\n  right={\n    <>\n      <ModelTrigger name=\"Qwen3.6-35B-A3B\" badge=\"4bit\" onClick={() => setPickerOpen(true)} />\n      <ReasoningPicker value={r} onChange={setR} options={opts} />\n      <SendButton state={busy ? \"streaming\" : \"ready\"} />\n    </>\n  }\n>\n  <textarea rows={2} placeholder=\"输入指令…\" className=\"w-full resize-none bg-transparent outline-none\" />\n</Composer>",
+      "aiSnippet": "AI 输入区必用 <Composer attachments left right>：left 放 AttachButton / ComposerToggle；right 放 ModelTrigger + ReasoningPicker（5 档关闭/低/中/高/极高，align 默认 right）+ SendButton。",
+      "featured": true
+    },
+    {
+      "id": "ai-indicators",
+      "name": "ThinkingIndicator / ResourceMeter / Sparkline",
+      "title": "AI 推理指示与资源条",
+      "category": "ai",
+      "exports": [
+        "ThinkingIndicator",
+        "ResourceMeter",
+        "Sparkline"
+      ],
+      "summary": "orbital / wave / shimmer 三种精致思考动画、多段显存/上下文占用条 ResourceMeter 与迷你趋势折线 Sparkline。",
+      "whenToUse": [
+        "模型首字输出前（TTFT 期间）展示 ThinkingIndicator",
+        "显存/上下文窗口多段拆分占用使用 ResourceMeter",
+        "卡片内紧凑趋势用 Sparkline"
+      ],
+      "whenNotToUse": [
+        "带坐标轴与交互 tooltip 的完整图表请使用 AreaChart"
+      ],
+      "props": [
+        {
+          "name": "variant",
+          "type": "\"orbital\" | \"wave\" | \"shimmer\"",
+          "defaultValue": "\"orbital\"",
+          "description": "ThinkingIndicator 动效风格"
+        },
+        {
+          "name": "segments / total / unit",
+          "type": "ResourceSegment[] / number / string",
+          "description": "ResourceMeter 分段占用（每段需含 key / label / value / color?）"
+        },
+        {
+          "name": "data / color",
+          "type": "number[] / string",
+          "description": "Sparkline 数值序列与颜色"
+        }
+      ],
+      "example": "<ThinkingIndicator variant=\"orbital\" label=\"正在思考…\" />\n<ResourceMeter total={64} unit=\"GB\" segments={[{ key: \"weights\", label: \"权重\", value: 22 }, { key: \"kv\", label: \"KV\", value: 8 }]} />",
+      "aiSnippet": "思考态用 <ThinkingIndicator variant=\"orbital|wave|shimmer\" />；显存分段用 <ResourceMeter />；迷你曲线用 <Sparkline />。"
+    },
+    {
+      "id": "charts",
+      "name": "Charts 数据图表族",
+      "title": "零依赖 SVG 物理动效图表",
+      "category": "charts",
+      "exports": [
+        "AreaChart",
+        "BarChart",
+        "DonutChart",
+        "RadialGauge",
+        "MiniRing",
+        "HeatmapChart"
+      ],
+      "summary": "纯 SVG + 统一弹簧曲线渲染的 6 种核心图表，内置悬停交互游标、图例与主题色自动同步，支持 height=\"auto\" 弹性填充容器。",
+      "whenToUse": [
+        "时间序列趋势使用 AreaChart",
+        "多模型/分类对比使用 BarChart（支持堆叠）",
+        "显存/存储构成占比使用 DonutChart",
+        "GPU 利用率/温度使用 RadialGauge 或紧凑 MiniRing",
+        "活跃度/请求分布使用 HeatmapChart"
+      ],
+      "whenNotToUse": [
+        "不要为了基础仪表盘再额外引入几十上百 KB 的第三方图表库"
+      ],
+      "props": [
+        {
+          "name": "labels / series",
+          "type": "string[] / ChartSeries[]",
+          "required": true,
+          "description": "AreaChart / BarChart 核心数据"
+        },
+        {
+          "name": "height",
+          "type": "number | \"auto\"",
+          "defaultValue": "210",
+          "description": "传 \"auto\" 可弹性撑满卡片剩余高度"
+        },
+        {
+          "name": "data (DonutChart)",
+          "type": "DonutSlice[]",
+          "required": true,
+          "description": "扇区列表"
+        },
+        {
+          "name": "arc (RadialGauge)",
+          "type": "\"ring\" | \"semi\"",
+          "defaultValue": "\"ring\"",
+          "description": "完整圆环或半圆仪表"
+        },
+        {
+          "name": "tone (Gauge)",
+          "type": "\"accent\" | \"good\" | \"warn\" | \"bad\" | \"auto\"",
+          "defaultValue": "\"auto\"",
+          "description": "auto 根据阈值自动着色"
+        }
+      ],
+      "example": "<AreaChart\n  labels={[\"08:00\", \"12:00\", \"16:00\", \"20:00\"]}\n  series={[{ key: \"tps\", label: \"tok/s\", data: [64, 152, 204, 138] }]}\n  height={200}\n/>",
+      "aiSnippet": "图表直接使用 AreaChart / BarChart / DonutChart / RadialGauge / MiniRing / HeatmapChart，零额外依赖。",
+      "featured": true
+    },
+    {
+      "id": "menubar-tray",
+      "name": "MenuBar 托盘浮窗族",
+      "title": "macOS / Tauri 菜单栏状态面板",
+      "category": "menubar",
+      "exports": [
+        "MenuBarPanel",
+        "TrayHeader",
+        "TrayActionGrid",
+        "TrayActionButton",
+        "TrayTrendCard",
+        "TrayMetricTile",
+        "TraySessionList",
+        "TraySessionRow"
+      ],
+      "summary": "针对桌面常驻菜单栏浮窗深度打磨的 8 组件体系，支持可选流光边框、动态宽度、实时趋势卡、紧凑微环指标砖与可展开活跃会话列表。",
+      "whenToUse": [
+        "macOS / Tauri / Electron 菜单栏点击弹出的系统状态面板"
+      ],
+      "whenNotToUse": [
+        "主应用整页布局请使用 AppShell，不要使用 MenuBarPanel"
+      ],
+      "props": [
+        {
+          "name": "width / maxHeight",
+          "type": "number | string",
+          "defaultValue": "372",
+          "description": "浮窗宽度与最大滚动高度"
+        },
+        {
+          "name": "caret / glow / open",
+          "type": "boolean",
+          "description": "顶部三角尖角、流光边框、开合动画"
+        },
+        {
+          "name": "cols (TrayActionGrid)",
+          "type": "2 | 3",
+          "defaultValue": "2",
+          "description": "快捷动作网格列数"
+        },
+        {
+          "name": "ring (TrayMetricTile)",
+          "type": "{ value: number; max?: number; tone?: GaugeTone; label?: ReactNode; muted?: boolean }",
+          "description": "指标砖内置迷你圆环配置对象"
+        },
+        {
+          "name": "maxVisible / fill (TraySessionList)",
+          "type": "number / boolean",
+          "description": "超过阈值自动折叠并显示展开按钮"
+        }
+      ],
+      "example": "<MenuBarPanel width={372} glow>\n  <TrayHeader title=\"MIMI Engine\" status=\"运行中\" statusTone=\"good\" />\n  <TrayActionGrid cols={3}>\n    <TrayActionButton icon=\"chat\" label=\"新对话\" variant=\"accent\" />\n    <TrayActionButton icon=\"refresh\" label=\"重启\" />\n    <TrayActionButton icon=\"settings\" label=\"设置\" />\n  </TrayActionGrid>\n  <TrayTrendCard title=\"实时吞吐\" value={48.6} unit=\"tok/s\" data={[22, 34, 48, 42, 49]} />\n</MenuBarPanel>",
+      "aiSnippet": "菜单栏托盘弹窗必用 MenuBarPanel + TrayHeader + TrayActionGrid + TrayTrendCard + TrayMetricTile + TraySessionList。",
+      "featured": true
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "midou-ui",
-  "version": "0.2.3",
-  "description": "Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库",
+  "version": "0.3.0",
+  "description": "Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库（AI-First）",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -20,19 +20,27 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/midou-ui.js"
     },
-    "./style.css": "./dist/midou-ui.css"
+    "./style.css": "./dist/midou-ui.css",
+    "./llms.txt": "./ai/llms.txt",
+    "./llms-full.txt": "./ai/llms-full.txt",
+    "./registry.json": "./ai/registry.json",
+    "./skill": "./ai/skills/midou-ui/SKILL.md"
   },
   "files": [
     "dist",
     "src",
+    "ai",
     "README.md"
   ],
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "dev": "vite demo --config vite.config.ts --port 5174 --strictPort",
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "dev": "vite --config vite.site.config.ts --port 5174 --strictPort",
+    "build": "npm run gen:ai && vite build && tsc -p tsconfig.build.json",
+    "build:site": "npm run gen:ai && vite build --config vite.site.config.ts",
+    "preview:site": "vite preview --config vite.site.config.ts --port 4173",
+    "gen:ai": "node scripts/generate-ai-docs.mjs",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {

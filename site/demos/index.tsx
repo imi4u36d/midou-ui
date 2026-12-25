@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 wangzhuo
+
+import type { ReactNode } from "react";
+import {
+  ButtonDemo,
+  CardDemo,
+  IconDemo,
+  InputDemo,
+  KbdSkeletonDemo,
+  MotionCoreDemo,
+  OverlaysDemo,
+  ProviderThemeDemo,
+  SelectionDemo,
+  StatusBadgesDemo,
+  TabsDemo,
+  TogglesDemo,
+} from "./CoreDemos";
+import {
+  AiIndicatorsDemo,
+  ChartsDemo,
+  ComposerDemo,
+  MenubarDemo,
+  MotionPrimitivesDemo,
+} from "./AdvancedDemos";
+
+export function renderComponentDemo(id: string): ReactNode {
+  switch (id) {
+    case "provider-theme":
+      return <ProviderThemeDemo />;
+    case "icon":
+      return <IconDemo />;
+    case "motion-core":
+      return <MotionCoreDemo />;
+    case "button":
+      return <ButtonDemo />;
+    case "kbd-skeleton":
+      return <KbdSkeletonDemo />;
+    case "input-textarea":
+      return <InputDemo />;
+    case "selection-controls":
+      return <SelectionDemo />;
+    case "toggles-slider":
+      return <TogglesDemo />;
+    case "card-system":
+      return <CardDemo />;
+    case "app-shell":
+      return <CardDemo />;
+    case "tabs":
+      return <TabsDemo />;
+    case "modal-drawer":
+    case "popover-tooltip-collapsible":
+    case "toast":
+      return <OverlaysDemo />;
+    case "status-badges":
+      return <StatusBadgesDemo />;
+    case "motion-primitives":
+      return <MotionPrimitivesDemo />;
+    case "composer":
+      return <ComposerDemo />;
+    case "ai-indicators":
+      return <AiIndicatorsDemo />;
+    case "charts":
+      return <ChartsDemo />;
+    case "menubar-tray":
+      return <MenubarDemo />;
+    default:
+      return null;
+  }
+}
