@@ -1,18 +1,26 @@
 {
-  "name": "midou",
+  "name": "midou-ui",
   "version": "0.2.3",
   "description": "Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/imi4u36d/midou-ui.git"
+  },
+  "homepage": "https://github.com/imi4u36d/midou-ui#readme",
+  "bugs": {
+    "url": "https://github.com/imi4u36d/midou-ui/issues"
+  },
   "sideEffects": [
     "*.css"
   ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/midou.js"
+      "import": "./dist/midou-ui.js"
     },
-    "./style.css": "./dist/midou.css"
+    "./style.css": "./dist/midou-ui.css"
   },
   "files": [
     "dist",

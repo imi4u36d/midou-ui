@@ -5,7 +5,7 @@ Midou UI v0.2 —— 面向本地 AI 引擎的高质量、多主题、物理动�
 - **多主题强调色**：内置 7 套经 WCAG 校准的主题色（`ember` / `cobalt` / `emerald` / `violet` / `rose` / `cyan` / `graphite`），支持日间 / 夜间 / 跟随系统，并支持局部 `data-accent` 容器嵌套作用域与自定义品牌色覆盖。
 - **真实物理动效**：基于 `motion/react` 统一弹簧曲线（`snappy` / `smooth` / `gentle` / `popover` / `tactile` / `bouncy`），涵盖共享元素滑动指示器、弹簧开关、SVG 路径绘制勾选、平滑高度折叠与浮层进出场，完整尊重 `.reduce-motion` 与系统 `prefers-reduced-motion`。
 - **向下兼容**：完整保留 v0.1 所有组件 API，升级基于 Phosphor Icons 的 77 枚精美图标（默认 `duotone` 双色风格，支持全局切换 `regular` / `light` / `bold` / `fill` / `thin`）。
-- **自带编译样式**：`midou/style.css` 包含全部令牌与组件类，使用方无需额外配置 Tailwind。
+- **自带编译样式**：`midou-ui/style.css` 包含全部令牌与组件类，使用方无需额外配置 Tailwind。
 
 ## 安装与使用
 
@@ -14,8 +14,8 @@ npm install midou motion
 ```
 
 ```tsx
-import "midou/style.css";
-import { MidouProvider, AccentPicker, Toaster, toast, Button, Pill } from "midou";
+import "midou-ui/style.css";
+import { MidouProvider, AccentPicker, Toaster, toast, Button, Pill } from "midou-ui";
 
 function App() {
   return (
