@@ -71,7 +71,7 @@ export function SiteShell({
               <span className="flex items-center gap-1.5 text-[14.5px] font-bold tracking-tight text-ink">
                 midou-ui
                 <span className="rounded-full bg-accent-soft px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-accent">
-                  v0.2.3
+                  v0.3.0
                 </span>
               </span>
               <span className="mt-0.5 block text-[10.5px] text-ink3">
@@ -167,7 +167,7 @@ export function SiteShell({
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-5 py-8 text-[12px] text-ink3">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-semibold text-ink">midou-ui</span>
-            <span>MIT License · v0.2.3</span>
+            <span>MIT License · v0.3.0</span>
             <span className="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[10.5px] text-accent">
               accent: {accent}
             </span>
