@@ -235,13 +235,16 @@ useOverlayEscape(open, () => setOpen(false));
 ### Select & Segmented — 下拉选择器与分段控制
 - **分类**：`forms`
 - **导出符号**：`Select`, `Segmented`
-- **简介**：Select 使用 Popover 物理弹层与 keyboard 支持替代生硬的原生 select；Segmented 内置共享 layoutId 弹性滑块。
-- **适用场景**：2–5 个互斥选项且需要一眼可见时用 Segmented；超过 5 项或空间紧凑时用 Select
+- **简介**：Select 使用 Popover 物理弹层与 keyboard 支持替代生硬的原生 select，支持 groups 分组选项；Segmented 内置共享 layoutId 弹性滑块。
+- **适用场景**：2–5 个互斥选项且需要一眼可见时用 Segmented；超过 5 项或空间紧凑时用 Select；选项需要按引擎 / 类别分组（如模型切换）时用 Select 的 groups
 - **不适用场景**：页面级多模块内容切换优先使用 Tabs；避免使用原生 <select>
 - **核心 Props**：
   - `value / onChange` (`T / (v: T) => void`, required): 泛型受控值
-  - `options` (`Array<{ value: T; label: ReactNode; icon?: IconName; disabled?: boolean }>`, required): 选项列表
-  - `size` (`"sm" | "md"`, default: `"md"`): 控件高度
+  - `options` (`SelectOption<T>[]`): Select 扁平选项列表（选项含 value / label / meta / disabled）；传入 groups 时以 groups 为准
+  - `groups` (`SelectGroup<T>[]`): Select 分组选项：弹层渲染组头，键盘导航跨组连续流动
+  - `size` (`"xs" | "sm" | "md"`, default: `"md"`): 控件高度；Select xs=28px / sm=30px / md=34px，xs、sm 与 Composer 工具栏档位严格等高
+  - `direction` (`"down" | "up"`, default: `"down"`): Select 弹层垂直方向，控件贴近视口底部（如 Composer）时用 "up"
+  - `align` (`"left" | "right"`, default: `"left"`): Select 弹层水平对齐，控件贴近容器右缘时用 "right"
   - `variant` (`"surface" | "well"`, default: `"surface"`): Segmented 槽位质感
 
 ```tsx

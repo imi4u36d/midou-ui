@@ -106,7 +106,6 @@ export function ChatView({
   onSelectModel,
   thinking,
   onThinkingChange,
-  onGoModels,
   xray,
   onNavigate,
 }: {
@@ -123,7 +122,6 @@ export function ChatView({
   onSelectModel: (model: LocalModelItem) => void;
   thinking: ThinkingLevel;
   onThinkingChange: (level: ThinkingLevel) => void;
-  onGoModels: () => void;
   xray: boolean;
   onNavigate: (page: RoutePage, param?: string) => void;
 }) {
@@ -525,14 +523,14 @@ export function ChatView({
           </div>
         </div>
 
-        {/* 底部真实 MIMI Composer（left: + / 语音; right: ModelTrigger + 5 档 ReasoningPicker + SendButton） */}
+        {/* 底部真实 MIMI Composer（left: + / 语音; right: 分组模型 Select + 5 档 ReasoningPicker + SendButton） */}
         <div className="px-4 pb-5 pt-2 sm:px-8">
           <div className="xray-target relative mx-auto max-w-[760px] space-y-2">
             <XRayTag
               enabled={xray}
-              label="Composer + ModelTrigger + ReasoningPicker"
+              label="Composer + Select + ReasoningPicker"
               docId="composer"
-              aiPrompt="真实 MIMI 风格 Composer：left 放 AttachButton + ComposerToggle(语音)，right 放 ModelTrigger(引擎分组 SwitcherList) + 5 档 ReasoningPicker + SendButton。"
+              aiPrompt="真实 MIMI 风格 Composer：left 放 AttachButton + ComposerToggle(语音)，right 放分组模型 Select(引擎分组、弹层向上开启) + 5 档 ReasoningPicker + SendButton。"
               onNavigate={onNavigate}
             />
 
@@ -612,7 +610,6 @@ export function ChatView({
                     thinking={thinking}
                     onThinkingChange={onThinkingChange}
                     onOpenParams={() => setDrawerOpen(true)}
-                    onGoModels={onGoModels}
                   />
                   <SendButton
                     state={isBusy ? "streaming" : input.trim() ? "ready" : "idle"}
@@ -640,7 +637,7 @@ export function ChatView({
         </div>
       </ChatSidebarLayout>
 
-      {/* 生成参数抽屉（由模型选择器弹窗右上角滑块按钮唤起） */}
+      {/* 生成参数抽屉（由模型选择器旁滑块按钮唤起） */}
       <Drawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}

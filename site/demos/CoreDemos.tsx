@@ -237,6 +237,7 @@ export function InputDemo() {
 export function SelectionDemo() {
   const [range, setRange] = useState<"24h" | "7d" | "30d">("24h");
   const [engine, setEngine] = useState("metal");
+  const [model, setModel] = useState("qwen36");
   return (
     <div className="flex flex-wrap items-center gap-5">
       <Segmented
@@ -257,6 +258,31 @@ export function SelectionDemo() {
           { value: "vulkan", label: "Vulkan Compute" },
           { value: "cpu", label: "CPU Fallback" },
         ]}
+      />
+      <Select
+        value={model}
+        onChange={setModel}
+        groups={[
+          {
+            key: "splash",
+            label: "Splash",
+            options: [
+              { value: "qwen36", label: "Qwen3.6-35B-A3B" },
+              { value: "gemma", label: "Gemma-3-27B-it" },
+            ],
+          },
+          {
+            key: "omlx",
+            label: "oMLX",
+            options: [{ value: "dsr14b", label: "DeepSeek-R1-Distill-14B" }],
+          },
+          {
+            key: "mtplx",
+            label: "MTPLX",
+            options: [{ value: "llama70b", label: "Llama-3.3-70B" }],
+          },
+        ]}
+        menuWidth={236}
       />
     </div>
   );

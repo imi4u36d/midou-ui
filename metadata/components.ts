@@ -201,10 +201,11 @@ useOverlayEscape(open, () => setOpen(false));
     title: "下拉选择器与分段控制",
     category: "forms",
     exports: ["Select", "Segmented"],
-    summary: "Select 使用 Popover 物理弹层与 keyboard 支持替代生硬的原生 select；Segmented 内置共享 layoutId 弹性滑块。",
+    summary: "Select 使用 Popover 物理弹层与 keyboard 支持替代生硬的原生 select，支持 groups 分组选项；Segmented 内置共享 layoutId 弹性滑块。",
     whenToUse: [
       "2–5 个互斥选项且需要一眼可见时用 Segmented",
       "超过 5 项或空间紧凑时用 Select",
+      "选项需要按引擎 / 类别分组（如模型切换）时用 Select 的 groups",
     ],
     whenNotToUse: [
       "页面级多模块内容切换优先使用 Tabs",
@@ -212,8 +213,11 @@ useOverlayEscape(open, () => setOpen(false));
     ],
     props: [
       { name: "value / onChange", type: "T / (v: T) => void", required: true, description: "泛型受控值" },
-      { name: "options", type: "Array<{ value: T; label: ReactNode; icon?: IconName; disabled?: boolean }>", required: true, description: "选项列表" },
-      { name: "size", type: "\"sm\" | \"md\"", defaultValue: "\"md\"", description: "控件高度" },
+      { name: "options", type: "SelectOption<T>[]", required: false, description: "Select 扁平选项列表（选项含 value / label / meta / disabled）；传入 groups 时以 groups 为准" },
+      { name: "groups", type: "SelectGroup<T>[]", required: false, description: "Select 分组选项：弹层渲染组头，键盘导航跨组连续流动" },
+      { name: "size", type: "\"xs\" | \"sm\" | \"md\"", defaultValue: "\"md\"", description: "控件高度；Select xs=28px / sm=30px / md=34px，xs、sm 与 Composer 工具栏档位严格等高" },
+      { name: "direction", type: "\"down\" | \"up\"", defaultValue: "\"down\"", description: "Select 弹层垂直方向，控件贴近视口底部（如 Composer）时用 \"up\"" },
+      { name: "align", type: "\"left\" | \"right\"", defaultValue: "\"left\"", description: "Select 弹层水平对齐，控件贴近容器右缘时用 \"right\"" },
       { name: "variant", type: "\"surface\" | \"well\"", defaultValue: "\"surface\"", description: "Segmented 槽位质感" },
     ],
     example: `<Segmented
@@ -225,7 +229,7 @@ useOverlayEscape(open, () => setOpen(false));
     { value: "30d", label: "30 天" },
   ]}
 />`,
-    aiSnippet: "互斥小集合用 <Segmented value={v} onChange={setV} options={[...]} />；长列表用 <Select />。",
+    aiSnippet: "互斥小集合用 <Segmented value={v} onChange={setV} options={[...]} />；扁平长列表用 <Select options={[...]} />；按引擎 / 类别分组用 <Select groups={[{ key, label, options }]} direction=\"up\" align=\"right\" />。",
     featured: true,
   },
   {

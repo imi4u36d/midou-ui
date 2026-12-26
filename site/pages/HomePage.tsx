@@ -48,7 +48,7 @@ import { INITIAL_MODELS, type ThinkingLevel } from "../studio/studioData";
 
 const STREAM_ANSWERS: Record<ThinkingLevel, string> = {
   off: "极速直出：AppShell + Composer + AreaChart，引入 midou-ui/style.css 即可拥有 7 套光感主题。",
-  low: "快速规划：根部包裹 MidouProvider，输入框右侧组合 ModelTrigger + ReasoningPicker + SendButton。",
+  low: "快速规划：根部包裹 MidouProvider，输入框右侧组合分组模型 Select + ReasoningPicker + SendButton。",
   medium:
     "均衡推演：以 52px 极简顶栏承载主视图，流式对话复用 GlowFrame + ThinkingIndicator + StreamingText，全站图表与动效自动响应当前强调色。",
   high:
