@@ -88,7 +88,7 @@ function generateReply(
     thinking === "low" ? "低" : thinking === "high" ? "高" : thinking === "xhigh" ? "极高" : "中";
   return {
     thought: `思考强度：${levelLabel}。\n1. 解析用户指令「${prompt.slice(0, 32)}」；\n2. 对齐真实 MIMI App 的界面与交互契约（Composer.left 放附件/语音，Composer.right 放 ModelTrigger + ReasoningPicker + SendButton）；\n3. 组织精炼可执行的回应。`,
-    reply: `已完成「${levelLabel}」档位思考${voiceNote}。\n\n• 你可以点击输入框右下角的模型触发器，搜索并跨 Splash / oMLX / MTPLX 切换模型；\n• 点击右侧 5 档推理强度（关闭 / 低 / 中 / 高 / 极高），体验星芒思考图标与右对齐 Popover；\n• 点击左上角悬浮工具条的历史按钮，体验平滑「推开」对话区域的 ChatHistoryPanel！`,
+    reply: `已完成「${levelLabel}」档位思考${voiceNote}。\n\n• 你可以点击输入框右下角的模型触发器，搜索并跨 Splash / oMLX / MTPLX 切换模型；\n• 点击右侧 5 档推理强度（关闭 / 低 / 中 / 高 / 极高），体验星芒思考图标与右对齐 Popover；\n• 点击左上角悬浮工具条展开 ChatSidebar，体验推开式侧栏、时间/工作区分组、状态筛选与二次确认删除！`,
   };
 }
 
@@ -138,6 +138,7 @@ export function ChatView({
   const [attachments, setAttachments] = useState<Array<{ id: string; name: string; kind: "file" | "code" }>>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [busyThinking, setBusyThinking] = useState(false);
+  const [busySessionId, setBusySessionId] = useState<string | null>(null);
   const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
   const [openThoughtIds, setOpenThoughtIds] = useState<Record<string, boolean>>({ m2: true });
   const [temperature, setTemperature] = useState(0.7);
@@ -163,12 +164,12 @@ export function ChatView({
     () =>
       sessions.map((s) => ({
         ...s,
-        effectiveStatus: (isBusy && s.id === session.id
+        effectiveStatus: (busySessionId === s.id
           ? "running"
           : (s.status ?? "idle")) as ChatSessionStatus,
         resolvedWorkspace: s.workspace ?? "默认工作区",
       })),
-    [sessions, isBusy, session.id],
+    [sessions, busySessionId],
   );
 
   const statusSummary = useMemo(
@@ -217,12 +218,14 @@ export function ChatView({
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
     setBusyThinking(false);
-    if (streamingMsgId) {
-      onUpdateMessages(session.id, (prev) =>
+    const targetSessionId = busySessionId;
+    if (streamingMsgId && targetSessionId) {
+      onUpdateMessages(targetSessionId, (prev) =>
         prev.map((m) => (m.id === streamingMsgId ? { ...m, streaming: false } : m)),
       );
-      setStreamingMsgId(null);
     }
+    setStreamingMsgId(null);
+    setBusySessionId(null);
     toast.info("已停止生成");
   };
 
@@ -233,8 +236,9 @@ export function ChatView({
     }
     const text = (preset ?? input).trim();
     if (!text) return;
+    const targetSessionId = session.id;
 
-    onUpdateMessages(session.id, (prev) => [
+    onUpdateMessages(targetSessionId, (prev) => [
       ...prev,
       {
         id: `u-${Date.now()}`,
@@ -249,28 +253,31 @@ export function ChatView({
     const { thought, reply } = generateReply(text, thinking, voiceMode);
     if (!thought) {
       const assistantId = `a-${Date.now()}`;
+      setBusySessionId(targetSessionId);
       setStreamingMsgId(assistantId);
-      onUpdateMessages(session.id, (prev) => [
+      onUpdateMessages(targetSessionId, (prev) => [
         ...prev,
         { id: assistantId, role: "assistant", model: activeModel, tokensPerSec: 96.4, content: reply, streaming: true },
       ]);
       const t = window.setTimeout(() => {
-        onUpdateMessages(session.id, (prev) =>
+        onUpdateMessages(targetSessionId, (prev) =>
           prev.map((m) => (m.id === assistantId ? { ...m, streaming: false } : m)),
         );
         setStreamingMsgId(null);
+        setBusySessionId(null);
       }, 2100);
       timersRef.current.push(t);
       return;
     }
 
+    setBusySessionId(targetSessionId);
     setBusyThinking(true);
     const t1 = window.setTimeout(() => {
       const assistantId = `a-${Date.now()}`;
       setBusyThinking(false);
       setStreamingMsgId(assistantId);
       setOpenThoughtIds((prev) => ({ ...prev, [assistantId]: true }));
-      onUpdateMessages(session.id, (prev) => [
+      onUpdateMessages(targetSessionId, (prev) => [
         ...prev,
         {
           id: assistantId,
@@ -283,10 +290,11 @@ export function ChatView({
         },
       ]);
       const t2 = window.setTimeout(() => {
-        onUpdateMessages(session.id, (prev) =>
+        onUpdateMessages(targetSessionId, (prev) =>
           prev.map((m) => (m.id === assistantId ? { ...m, streaming: false } : m)),
         );
         setStreamingMsgId(null);
+        setBusySessionId(null);
       }, 2500);
       timersRef.current.push(t2);
     }, 850);
@@ -340,7 +348,7 @@ export function ChatView({
             headerActions={
               <Tooltip
                 content={groupMode === "time" ? "切换为按工作区分组" : "切换为按时间分组"}
-                side="bottom"
+                side="left"
               >
                 <button
                   type="button"

@@ -24,7 +24,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Icon, type IconName } from "../../core/icon";
 import { useOverlayEscape } from "../../core/hooks";
 import { springs, useReducedMotionPreference } from "../../core/motion";
-import { cx } from "../../core/utils";
+import { cx, focusableElements } from "../../core/utils";
 import { SearchInput } from "../forms/forms";
 import { ScrollArea } from "../layout/ScrollArea";
 import { Collapsible, MenuDivider, MenuItem, Tooltip } from "../overlays/overlays";
@@ -345,6 +345,13 @@ export function ChatSidebarLayout({
 }: ChatSidebarLayoutProps) {
   const reduced = useReducedMotionPreference();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const desktopAsideRef = useRef<HTMLElement | null>(null);
+  const overlayAsideRef = useRef<HTMLElement | null>(null);
+  const floatingRef = useRef<HTMLDivElement | null>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(open);
+  const overlayOpenRef = useRef(false);
+  const overlayFocusActiveRef = useRef(false);
   const [containerWidth, setContainerWidth] = useState(0);
   const [internalWidth, setInternalWidth] = useState(defaultWidth);
   const [dragging, setDragging] = useState(false);
@@ -385,7 +392,123 @@ export function ChatSidebarLayout({
     ? Math.min(currentWidth, Math.max(220, Math.round(containerWidth * 0.84)))
     : currentWidth;
 
-  useOverlayEscape(open && isOverlay, () => onOpenChange(false));
+  const isOverlayTop = useOverlayEscape(open && isOverlay, () => onOpenChange(false));
+
+  // Overlay 打开时记录来源焦点；关闭时归还焦点（触发器已卸载则回落悬浮触发器）
+  useLayoutEffect(() => {
+    if (!open || !isOverlay) return;
+    const active = document.activeElement;
+    previouslyFocusedRef.current =
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      !overlayAsideRef.current?.contains(active)
+        ? active
+        : null;
+  }, [open, isOverlay]);
+
+  useLayoutEffect(() => {
+    if (!open || !isOverlay) return;
+    const panel = overlayAsideRef.current;
+    if (!panel) return;
+    panel.inert = false;
+    overlayFocusActiveRef.current = true;
+    if (!panel.contains(document.activeElement)) {
+      panel.focus({ preventScroll: true });
+    }
+    return () => {
+      overlayFocusActiveRef.current = false;
+    };
+  }, [open, isOverlay]);
+
+  // Overlay 关闭时归还焦点：优先回到打开前元素，否则回落悬浮触发器
+  useLayoutEffect(() => {
+    const wasOpenOverlay = overlayOpenRef.current;
+    const isOpenOverlay = open && isOverlay;
+    overlayOpenRef.current = isOpenOverlay;
+    if (!wasOpenOverlay || isOpenOverlay) return;
+    const panel = overlayAsideRef.current;
+    const active = document.activeElement;
+    const focusWasInside =
+      !active || active === document.body || (panel !== null && panel.contains(active));
+    if (focusWasInside) {
+      const previous = previouslyFocusedRef.current;
+      if (previous?.isConnected) {
+        previous.focus({ preventScroll: true });
+      } else {
+        const trigger = floatingRef.current;
+        const fallback = trigger ? focusableElements(trigger)[0] : null;
+        fallback?.focus({ preventScroll: true });
+      }
+    }
+    if (panel) panel.inert = true;
+    previouslyFocusedRef.current = null;
+  }, [open, isOverlay]);
+
+  // Overlay 模态焦点陷阱：焦点逃逸时拉回抽屉，Tab 在抽屉内循环
+  useEffect(() => {
+    if (!open || !isOverlay) return;
+    const onFocusIn = (event: FocusEvent) => {
+      if (!overlayFocusActiveRef.current || !isOverlayTop()) return;
+      const panel = overlayAsideRef.current;
+      const target = event.target;
+      if (!panel || !(target instanceof Node) || panel.contains(target)) return;
+      panel.focus({ preventScroll: true });
+    };
+    document.addEventListener("focusin", onFocusIn);
+    return () => document.removeEventListener("focusin", onFocusIn);
+  }, [open, isOverlay, isOverlayTop]);
+
+  // 桌面推开模式：从悬浮触发器打开时带入焦点，侧栏收起时归还触发器
+  useLayoutEffect(() => {
+    const wasOpen = wasOpenRef.current;
+    wasOpenRef.current = open;
+    if (isOverlay) return;
+    if (!wasOpen && open) {
+      const trigger = floatingRef.current;
+      const active = document.activeElement;
+      if (trigger && active instanceof Node && trigger.contains(active)) {
+        const aside = desktopAsideRef.current;
+        const target = aside ? focusableElements(aside)[0] : null;
+        (target ?? aside)?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (wasOpen && !open && floatingTrigger) {
+      const active = document.activeElement;
+      const aside = desktopAsideRef.current;
+      const focusWasInside =
+        !active || active === document.body || (aside !== null && aside.contains(active));
+      if (!focusWasInside) return;
+      const trigger = floatingRef.current;
+      const target = trigger ? focusableElements(trigger)[0] : null;
+      target?.focus({ preventScroll: true });
+    }
+  }, [open, isOverlay, floatingTrigger]);
+
+  const handleOverlayKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Tab" || event.nativeEvent.isComposing) return;
+    if (!isOverlayTop()) return;
+    const panel = overlayAsideRef.current;
+    if (!panel) return;
+    const items = focusableElements(panel);
+    if (items.length === 0) {
+      event.preventDefault();
+      panel.focus({ preventScroll: true });
+      return;
+    }
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey) {
+      if (active === panel || active === first || !panel.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last || !panel.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
 
   const onResizePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -425,6 +548,7 @@ export function ChatSidebarLayout({
       {!isOverlay ? (
         <>
           <motion.aside
+            ref={desktopAsideRef}
             initial={false}
             animate={{
               width: open ? currentWidth : 0,
@@ -433,8 +557,10 @@ export function ChatSidebarLayout({
             transition={slideTransition}
             aria-label={sidebarAriaLabel}
             aria-hidden={!open}
+            inert={!open ? true : undefined}
+            tabIndex={-1}
             className={cx(
-              "relative h-full shrink-0 overflow-hidden bg-well/45 dark:bg-black/15",
+              "relative h-full shrink-0 overflow-hidden bg-well/45 outline-none dark:bg-black/15",
               open ? "border-r border-line" : "border-r border-transparent pointer-events-none",
             )}
           >
@@ -489,13 +615,18 @@ export function ChatSidebarLayout({
             />
             <motion.aside
               key="chat-sidebar-drawer"
+              ref={overlayAsideRef}
               initial={{ x: -effectiveWidth, opacity: 0.92 }}
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -effectiveWidth, opacity: 0.92 }}
               transition={reduced ? { duration: 0 } : springs.gentle}
+              role="dialog"
+              aria-modal="true"
               aria-label={sidebarAriaLabel}
+              tabIndex={-1}
+              onKeyDown={handleOverlayKeyDown}
               style={{ width: effectiveWidth }}
-              className="absolute inset-y-0 left-0 z-40 h-full overflow-hidden border-r border-line bg-surface shadow-[var(--shadow-float)]"
+              className="absolute inset-y-0 left-0 z-40 h-full overflow-hidden border-r border-line bg-surface shadow-[var(--shadow-float)] outline-none"
             >
               {sidebar}
             </motion.aside>
@@ -504,11 +635,15 @@ export function ChatSidebarLayout({
       </AnimatePresence>
 
       {/* 主对话区域 */}
-      <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div
+        className="relative flex min-w-0 flex-1 flex-col overflow-hidden"
+        inert={isOverlay && open ? true : undefined}
+      >
         <AnimatePresence initial={false}>
           {!open && floatingTrigger ? (
             <motion.div
               key="chat-sidebar-floating"
+              ref={floatingRef}
               initial={reduced ? false : { opacity: 0, x: -6, scale: 0.94 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={reduced ? undefined : { opacity: 0, x: -6, scale: 0.94 }}
@@ -563,8 +698,6 @@ export function ChatSidebarFloatingTrigger({
     openLabel
   );
 
-  const tooltipSide = orientation === "horizontal" ? "bottom" : "right";
-
   return (
     <div
       className={cx(
@@ -573,7 +706,7 @@ export function ChatSidebarFloatingTrigger({
         className,
       )}
     >
-      <Tooltip content={openTooltipContent} shortcut={openShortcut} side={tooltipSide}>
+      <Tooltip content={openTooltipContent} shortcut={openShortcut} side="right">
         <button
           type="button"
           onClick={onOpen}
@@ -617,7 +750,7 @@ export function ChatSidebarFloatingTrigger({
       </Tooltip>
 
       {onNewChat ? (
-        <Tooltip content={newChatLabel} shortcut={newChatShortcut} side={tooltipSide}>
+        <Tooltip content={newChatLabel} shortcut={newChatShortcut} side="right">
           <button
             type="button"
             onClick={onNewChat}
@@ -659,7 +792,8 @@ export function ChatSidebar({
   const listRef = useRef<HTMLDivElement | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [filtersExpanded, setFiltersExpanded] = useState(false);
+  /** 用户显式展开/收起筛选条；null 时交给自动展开策略决定。 */
+  const [filtersExpanded, setFiltersExpanded] = useState<boolean | null>(null);
 
   const mergedLabels: ChatSidebarLabels = {
     close: "收起会话栏",
@@ -682,10 +816,8 @@ export function ChatSidebar({
 
   const hasActiveSignal =
     (filterCounts?.needsApproval ?? 0) > 0 || (filterCounts?.running ?? 0) > 0;
-  const showFilters = Boolean(
-    onFilterChange &&
-      (filtersExpanded || filter !== "all" || (autoShowFilters && hasActiveSignal)),
-  );
+  const autoFiltersVisible = filter !== "all" || (autoShowFilters && hasActiveSignal);
+  const showFilters = Boolean(onFilterChange && (filtersExpanded ?? autoFiltersVisible));
 
   const hasZoneB = onSearchChange !== undefined || onFilterChange !== undefined;
 
@@ -777,7 +909,7 @@ export function ChatSidebar({
         <div className="flex h-[44px] shrink-0 items-center justify-between gap-2 px-2.5">
           <div className="flex min-w-0 items-center gap-1.5">
             {onClose ? (
-              <Tooltip content={mergedLabels.close} shortcut={closeShortcut} side="bottom">
+              <Tooltip content={mergedLabels.close} shortcut={closeShortcut} side="right">
                 <button
                   type="button"
                   onClick={onClose}
@@ -798,7 +930,7 @@ export function ChatSidebar({
           <div className="flex shrink-0 items-center gap-0.5">
             {headerActions}
             {onNewChat ? (
-              <Tooltip content={mergedLabels.newChat} shortcut={newChatShortcut} side="bottom">
+              <Tooltip content={mergedLabels.newChat} shortcut={newChatShortcut} side="left">
                 <button
                   type="button"
                   onClick={onNewChat}
@@ -815,8 +947,8 @@ export function ChatSidebar({
         {/* Zone B：内联搜索 + 可折叠筛选条 */}
         {hasZoneB ? (
           <div className="shrink-0 px-2.5 pb-2">
-            {onSearchChange !== undefined ? (
-              <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1">
+              {onSearchChange !== undefined ? (
                 <SearchInput
                   size="sm"
                   value={searchValue ?? ""}
@@ -827,29 +959,32 @@ export function ChatSidebar({
                   containerClassName="min-w-0 flex-1"
                   className="!border-line !bg-surface/75 dark:!bg-white/[0.04] focus:!bg-surface dark:focus:!bg-raised/75 focus:!border-accent-line"
                 />
-                {onFilterChange ? (
-                  <Tooltip content={mergedLabels.filterToggle} side="bottom">
-                    <button
-                      type="button"
-                      aria-label={mergedLabels.filterToggle}
-                      aria-pressed={showFilters}
-                      onClick={() => {
-                        if (filter !== "all" && filtersExpanded) {
-                          setFiltersExpanded(false);
-                        } else {
-                          setFiltersExpanded((v) => !v);
-                        }
-                      }}
-                      className={
-                        filtersExpanded || filter !== "all" ? GHOST_ICON_BTN_ACTIVE : GHOST_ICON_BTN
-                      }
-                    >
+              ) : null}
+              {onFilterChange ? (
+                <Tooltip content={mergedLabels.filterToggle} side="left">
+                  <button
+                    type="button"
+                    aria-label={mergedLabels.filterToggle}
+                    aria-pressed={showFilters}
+                    onClick={() => setFiltersExpanded(!showFilters)}
+                    className={cx(
+                      showFilters ? GHOST_ICON_BTN_ACTIVE : GHOST_ICON_BTN,
+                      onSearchChange === undefined && "ml-auto",
+                    )}
+                  >
+                    <span className="relative inline-flex items-center justify-center">
                       <Icon name="filter" size={14.5} weight="regular" />
-                    </button>
-                  </Tooltip>
-                ) : null}
-              </div>
-            ) : null}
+                      {filter !== "all" && !showFilters ? (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -right-[3px] -top-[3px] h-[5px] w-[5px] rounded-full bg-accent-fill"
+                        />
+                      ) : null}
+                    </span>
+                  </button>
+                </Tooltip>
+              ) : null}
+            </div>
 
             {onFilterChange ? (
               <Collapsible open={showFilters}>
@@ -860,7 +995,10 @@ export function ChatSidebar({
                       <button
                         key={chip.key}
                         type="button"
-                        onClick={() => onFilterChange(chip.key)}
+                        onClick={() => {
+                          setFiltersExpanded(true);
+                          onFilterChange(chip.key);
+                        }}
                         className={cx(
                           "inline-flex h-[22px] cursor-pointer items-center gap-1 rounded-full px-2 text-[11px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring/65",
                           active
@@ -1343,6 +1481,7 @@ export function ChatSessionItem({
                 role="menu"
                 data-native-overlay=""
                 tabIndex={-1}
+                onContextMenu={(event) => event.stopPropagation()}
                 onKeyDown={handleMenuKeyDown}
                 onBlur={handleMenuBlur}
                 initial={{ opacity: 0, scale: 0.95, y: isFlipUp ? 5 : -5 }}
@@ -1355,13 +1494,14 @@ export function ChatSessionItem({
                   left: menuAnchor.left,
                   width: 176,
                   transformOrigin: menuAnchor.transformOrigin,
-                  transform: isFlipUp ? "translateY(-100%)" : undefined,
+                  translate: isFlipUp ? "0 -100%" : undefined,
                   zIndex: 60,
                 }}
                 className="glass-panel overflow-hidden rounded-[12px] p-1"
               >
                 {onTogglePin ? (
                   <MenuItem
+                    role="menuitem"
                     icon="pin"
                     label={pinned ? mergedLabels.unpin : mergedLabels.pin}
                     onClick={() => {
@@ -1372,6 +1512,7 @@ export function ChatSessionItem({
                 ) : null}
                 {onRename ? (
                   <MenuItem
+                    role="menuitem"
                     icon="compose"
                     label={mergedLabels.rename}
                     onClick={startRename}
@@ -1389,6 +1530,7 @@ export function ChatSessionItem({
                 {onDelete && (onTogglePin || onRename || extraMenuItems) ? <MenuDivider /> : null}
                 {onDelete ? (
                   <MenuItem
+                    role="menuitem"
                     icon={confirmingDelete ? "alertCircle" : "trash"}
                     label={confirmingDelete ? mergedLabels.confirmDelete : mergedLabels.delete}
                     danger

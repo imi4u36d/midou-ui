@@ -424,6 +424,7 @@ useOverlayEscape(open, () => setOpen(false));
       { name: "content / side", type: "ReactNode / TooltipSide", description: "Tooltip 提示内容与方位" },
       { name: "open / children", type: "boolean / ReactNode", description: "Collapsible 与 Popover 控制开关（Popover 必传 open）" },
       { name: "label (MenuItem)", type: "ReactNode", required: true, description: "菜单项显示文案（使用 label prop 而非 children）" },
+      { name: "role (MenuItem)", type: "\"menuitem\" | ...", description: "位于 role=\"menu\" 菜单容器内时传 \"menuitem\" 补齐 ARIA 结构" },
       { name: "icon / title / detail / action", type: "Empty props", description: "空状态视觉、说明与主操作" },
     ],
     example: `<Tooltip content="导出诊断包" side="bottom">

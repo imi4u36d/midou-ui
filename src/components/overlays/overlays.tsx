@@ -7,6 +7,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type AriaRole,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
@@ -89,6 +90,7 @@ export function MenuItem({
   danger,
   disabled,
   shortcut,
+  role,
   className,
 }: {
   icon?: IconName;
@@ -98,11 +100,14 @@ export function MenuItem({
   danger?: boolean;
   disabled?: boolean;
   shortcut?: string;
+  /** 置于 role="menu" 容器时传 "menuitem"，补齐菜单 ARIA 结构。 */
+  role?: AriaRole;
   className?: string;
 }) {
   return (
     <motion.button
       type="button"
+      role={role}
       disabled={disabled}
       whileTap={disabled ? undefined : { scale: 0.985 }}
       transition={springs.tactile}

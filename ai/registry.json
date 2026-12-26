@@ -1435,6 +1435,11 @@
           "description": "菜单项显示文案（使用 label prop 而非 children）"
         },
         {
+          "name": "role (MenuItem)",
+          "type": "\"menuitem\" | ...",
+          "description": "位于 role=\"menu\" 菜单容器内时传 \"menuitem\" 补齐 ARIA 结构"
+        },
+        {
           "name": "icon / title / detail / action",
           "type": "Empty props",
           "description": "空状态视觉、说明与主操作"

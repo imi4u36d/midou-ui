@@ -406,6 +406,7 @@ useOverlayEscape(open, () => setOpen(false));
   - `content / side` (`ReactNode / TooltipSide`): Tooltip 提示内容与方位
   - `open / children` (`boolean / ReactNode`): Collapsible 与 Popover 控制开关（Popover 必传 open）
   - `label (MenuItem)` (`ReactNode`, required): 菜单项显示文案（使用 label prop 而非 children）
+  - `role (MenuItem)` (`"menuitem" | ...`): 位于 role="menu" 菜单容器内时传 "menuitem" 补齐 ARIA 结构
   - `icon / title / detail / action` (`Empty props`): 空状态视觉、说明与主操作
 
 ```tsx

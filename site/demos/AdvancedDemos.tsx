@@ -329,7 +329,7 @@ export function ChatSidebarDemo() {
               headerActions={
                 <Tooltip
                   content={groupMode === "workspace" ? "切换为按时间分组" : "切换为按工作区分组"}
-                  side="bottom"
+                  side="left"
                 >
                   <button
                     type="button"
