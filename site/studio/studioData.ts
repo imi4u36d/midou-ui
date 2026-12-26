@@ -248,9 +248,9 @@ export const INITIAL_SESSIONS: ChatSession[] = [
         model: "Qwen3.6-35B-A3B-4bit-DWQ",
         tokensPerSec: 94.7,
         thought:
-          "对照真实 MIMI src/pages/Chat.tsx 与 src/components/ModelThinkingPicker.tsx：\n1. Composer.left 放 AttachButton(+) 与可选语音/视频 ComposerToggle；\n2. Composer.right 放 ModelTrigger（点击弹出带 SearchInput + 引擎分组 SwitcherList）+ 5 档 ReasoningPicker（关闭 / 低 / 中 / 高 / 极高）+ SendButton；\n3. ReasoningPicker 默认 right-0 对齐，不会再向左溢出卡片边界。",
+          "对照真实 MIMI src/pages/Chat.tsx 与 src/components/ModelThinkingPicker.tsx：\n1. Composer.left 放 AttachButton(+) 与可选语音/视频 ComposerToggle；\n2. Composer.right 放分组模型 Select（Splash / oMLX / MTPLX 引擎分组，弹层向上开启）+ 5 档 ReasoningPicker（关闭 / 低 / 中 / 高 / 极高）+ SendButton；\n3. Select 与 ReasoningPicker 弹层均默认 right-0 对齐，不会再向左溢出卡片边界。",
         content:
-          "已按真实 MIMI App 1:1 复刻：\n\n• 左侧工具槽：添加附件 `+` + 语音消息开关；\n• 右侧控制槽：模型切换器（带搜索框、参数按钮与 Splash / oMLX / MTPLX 分组）+ 5 档推理强度（关闭 / 低 / 中 / 高 / 极高）+ 多态发送/停止按钮；\n• 顶栏切换至「概览」可以看到 4 列实时遥测大卡、活跃会话进度与本机接口；点击「设置」可以体验左侧 SidebarNav 多分区配置。",
+          "已按真实 MIMI App 1:1 复刻：\n\n• 左侧工具槽：添加附件 `+` + 语音消息开关；\n• 右侧控制槽：模型切换器 Select（Splash / oMLX / MTPLX 引擎分组，旁挂生成参数入口）+ 5 档推理强度（关闭 / 低 / 中 / 高 / 极高）+ 多态发送/停止按钮；\n• 顶栏切换至「概览」可以看到 4 列实时遥测大卡、活跃会话进度与本机接口；点击「设置」可以体验左侧 SidebarNav 多分区配置。",
       },
     ],
   },

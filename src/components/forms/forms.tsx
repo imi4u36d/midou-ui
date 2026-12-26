@@ -130,22 +130,47 @@ export function Textarea({ className, error, ...rest }: TextareaProps) {
   );
 }
 
+export interface SelectOption<T extends string = string> {
+  value: T;
+  label: ReactNode;
+  /** 选项行右侧的辅助信息（如量化规格），仅出现在弹层选项行，不进入触发器。 */
+  meta?: ReactNode;
+  disabled?: boolean;
+}
+
+export interface SelectGroup<T extends string = string> {
+  key: string;
+  label?: ReactNode;
+  options: SelectOption<T>[];
+}
+
 export function Select<T extends string>({
   value,
   options,
+  groups,
   onChange,
   icon,
   placeholder,
   size = "md",
+  direction = "down",
+  align = "left",
   className,
   menuWidth,
 }: {
   value: T;
-  options: Array<{ value: T; label: ReactNode; disabled?: boolean }>;
+  /** 扁平选项列表；传入 `groups` 时以 `groups` 为准。 */
+  options?: SelectOption<T>[];
+  /** 分组选项：弹层渲染组头，键盘导航跨组连续流动。 */
+  groups?: SelectGroup<T>[];
   onChange: (value: T) => void;
   icon?: IconName;
   placeholder?: string;
-  size?: "sm" | "md";
+  /** xs=28px / sm=30px / md=34px（默认）；xs、sm 与 Composer 工具栏 sm/md 档严格等高。 */
+  size?: "xs" | "sm" | "md";
+  /** 弹层垂直方向：控件贴近视口底部（如 Composer）时用 "up"。 */
+  direction?: "down" | "up";
+  /** 弹层水平对齐：控件贴近容器右缘时用 "right"，避免溢出。 */
+  align?: "left" | "right";
   className?: string;
   menuWidth?: number | string;
 }) {
@@ -159,8 +184,9 @@ export function Select<T extends string>({
   const ref = useClickOutside<HTMLDivElement>(close);
   useOverlayEscape(open, close);
 
-  const selectedIndex = options.findIndex((item) => item.value === value);
-  const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
+  const flatOptions = groups ? groups.flatMap((group) => group.options) : options ?? [];
+  const selectedIndex = flatOptions.findIndex((item) => item.value === value);
+  const selected = selectedIndex >= 0 ? flatOptions[selectedIndex] : undefined;
 
   useEffect(() => {
     if (open) {
@@ -169,7 +195,7 @@ export function Select<T extends string>({
   }, [open, selectedIndex]);
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
-    if (options.length === 0) return;
+    if (flatOptions.length === 0) return;
     if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
       event.preventDefault();
       setOpen(true);
@@ -181,20 +207,97 @@ export function Select<T extends string>({
       event.preventDefault();
       const dir = event.key === "ArrowDown" ? 1 : -1;
       let next = hoveredIdx ?? selectedIndex;
-      for (let i = 0; i < options.length; i += 1) {
-        next = (next + dir + options.length) % options.length;
-        if (!options[next].disabled) {
+      for (let i = 0; i < flatOptions.length; i += 1) {
+        next = (next + dir + flatOptions.length) % flatOptions.length;
+        if (!flatOptions[next].disabled) {
           setHoveredIdx(next);
           break;
         }
       }
     } else if (event.key === "Enter" || event.key === " ") {
-      if (hoveredIdx !== null && options[hoveredIdx] && !options[hoveredIdx].disabled) {
+      if (hoveredIdx !== null && flatOptions[hoveredIdx] && !flatOptions[hoveredIdx].disabled) {
         event.preventDefault();
-        onChange(options[hoveredIdx].value);
+        onChange(flatOptions[hoveredIdx].value);
         close();
       }
     }
+  };
+
+  // 分组模式按组渲染 section；选项高亮索引跨组连续，与键盘导航同一口径。
+  let sectionOffset = 0;
+  const sections = groups
+    ? groups.map((group) => {
+        const section = {
+          key: group.key,
+          label: group.label,
+          options: group.options,
+          start: sectionOffset,
+        };
+        sectionOffset += group.options.length;
+        return section;
+      })
+    : [{ key: "__flat__", label: undefined, options: flatOptions, start: 0 }];
+
+  const renderOption = (option: SelectOption<T>, idx: number) => {
+    const active = option.value === value;
+    const highlighted = hoveredIdx === idx && !option.disabled;
+    return (
+      <button
+        key={option.value}
+        type="button"
+        role="option"
+        aria-selected={active}
+        disabled={option.disabled}
+        onMouseEnter={() => !option.disabled && setHoveredIdx(idx)}
+        onClick={() => {
+          onChange(option.value);
+          close();
+        }}
+        className={cx(
+          "relative flex h-[30px] w-full cursor-pointer items-center gap-2 rounded-[7px] px-2.5 text-left text-[12px] transition-colors duration-100",
+          option.disabled
+            ? "cursor-not-allowed text-ink3/45"
+            : active
+              ? "font-medium text-ink"
+              : "text-ink2 hover:text-ink",
+        )}
+      >
+        {highlighted ? (
+          <motion.span
+            layoutId={`${listId}-highlight`}
+            transition={springs.smooth}
+            aria-hidden="true"
+            className={cx(
+              "pointer-events-none absolute inset-0 rounded-[7px]",
+              active
+                ? "bg-accent-soft"
+                : "bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]",
+            )}
+          />
+        ) : active ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-[7px] bg-accent-soft"
+          />
+        ) : null}
+        <span className="relative z-10 min-w-0 flex-1 truncate">{option.label}</span>
+        {option.meta != null ? (
+          <span className="relative z-10 shrink-0 font-mono text-[10px] text-ink3">
+            {option.meta}
+          </span>
+        ) : null}
+        {active ? (
+          <motion.span
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={springs.bouncy}
+            className="relative z-10 inline-flex shrink-0 text-accent"
+          >
+            <Icon name="check" size={12} strokeWidth={2.2} />
+          </motion.span>
+        ) : null}
+      </button>
+    );
   };
 
   return (
@@ -209,9 +312,11 @@ export function Select<T extends string>({
         aria-haspopup="listbox"
         className={cx(
           "inline-flex w-full cursor-pointer items-center justify-between gap-2 border bg-surface text-left text-ink shadow-[var(--shadow-control)] transition-[border-color,box-shadow,background-color] duration-150 outline-none hover:border-line-strong hover:bg-well/40 focus-visible:ring-[3px] focus-visible:ring-accent-ring dark:bg-white/[0.04] dark:hover:bg-white/[0.07]",
-          size === "sm"
-            ? "h-[30px] rounded-[8px] px-2.5 text-[12px]"
-            : "h-[34px] rounded-[9px] px-3 text-[13px]",
+          size === "xs"
+            ? "h-[28px] rounded-[8px] px-2 text-[11.5px]"
+            : size === "sm"
+              ? "h-[30px] rounded-[8px] px-2.5 text-[12px]"
+              : "h-[34px] rounded-[9px] px-3 text-[13px]",
           open ? "border-accent-line ring-[3px] ring-accent-ring" : "border-line-strong/75",
         )}
       >
@@ -219,7 +324,7 @@ export function Select<T extends string>({
           {icon ? (
             <Icon
               name={icon}
-              size={size === "sm" ? 12.5 : 13.5}
+              size={size === "xs" ? 12 : size === "sm" ? 12.5 : 13.5}
               className={cx("shrink-0 transition-colors", open ? "text-accent" : "text-ink3")}
             />
           ) : null}
@@ -237,7 +342,12 @@ export function Select<T extends string>({
       </motion.button>
       <Popover
         open={open}
-        className="absolute left-0 top-[calc(100%+6px)] z-40 min-w-full origin-top-left"
+        direction={direction}
+        className={cx(
+          "absolute z-40 min-w-full",
+          align === "right" ? "right-0" : "left-0",
+          direction === "up" ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]",
+        )}
       >
         <div
           role="listbox"
@@ -245,62 +355,22 @@ export function Select<T extends string>({
           style={menuWidth ? { width: menuWidth } : undefined}
           onMouseLeave={() => setHoveredIdx(selectedIndex >= 0 ? selectedIndex : null)}
         >
-          {options.map((option, idx) => {
-            const active = option.value === value;
-            const highlighted = hoveredIdx === idx && !option.disabled;
-            return (
-              <button
-                key={option.value}
-                type="button"
-                role="option"
-                aria-selected={active}
-                disabled={option.disabled}
-                onMouseEnter={() => !option.disabled && setHoveredIdx(idx)}
-                onClick={() => {
-                  onChange(option.value);
-                  close();
-                }}
-                className={cx(
-                  "relative flex h-[30px] w-full cursor-pointer items-center gap-2 rounded-[7px] px-2.5 text-left text-[12px] transition-colors duration-100",
-                  option.disabled
-                    ? "cursor-not-allowed text-ink3/45"
-                    : active
-                      ? "font-medium text-ink"
-                      : "text-ink2 hover:text-ink",
-                )}
-              >
-                {highlighted ? (
-                  <motion.span
-                    layoutId={`${listId}-highlight`}
-                    transition={springs.smooth}
-                    aria-hidden="true"
-                    className={cx(
-                      "pointer-events-none absolute inset-0 rounded-[7px]",
-                      active
-                        ? "bg-accent-soft"
-                        : "bg-[color-mix(in_oklab,var(--ink)_6.5%,transparent)]",
-                    )}
-                  />
-                ) : active ? (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-[7px] bg-accent-soft"
-                  />
-                ) : null}
-                <span className="relative z-10 min-w-0 flex-1 truncate">{option.label}</span>
-                {active ? (
-                  <motion.span
-                    initial={{ scale: 0.6, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={springs.bouncy}
-                    className="relative z-10 inline-flex shrink-0 text-accent"
-                  >
-                    <Icon name="check" size={12} strokeWidth={2.2} />
-                  </motion.span>
-                ) : null}
-              </button>
-            );
-          })}
+          {sections.map((section, sectionIdx) => (
+            <div key={section.key}>
+              {section.label != null ? (
+                <div
+                  aria-hidden="true"
+                  className={cx(
+                    "px-2.5 pb-1 text-[10.5px] font-semibold tracking-[0.06em] text-ink3",
+                    sectionIdx === 0 ? "pt-1" : "pt-2.5",
+                  )}
+                >
+                  {section.label}
+                </div>
+              ) : null}
+              {section.options.map((option, idx) => renderOption(option, section.start + idx))}
+            </div>
+          ))}
         </div>
       </Popover>
     </div>

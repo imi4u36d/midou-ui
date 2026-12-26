@@ -27,7 +27,7 @@
 - **Button** (`Button`, `IconButton`, `CopyButton`, `Spinner`): 内置触感按压回弹、加载态无缝旋转过渡与 5 种语义变体的按钮家族，含方形图标按钮与一键复制按钮。
 - **Kbd & Skeleton** (`Kbd`, `Skeleton`): Kbd 用于呈现清晰的 macOS 风格组合快捷键；Skeleton 为异步加载提供柔和呼吸占位。
 - **Input / SearchInput / Textarea** (`Input`, `SearchInput`, `Textarea`, `Field`): 带内凹阴影、主题色焦点光环与错误态描边的表单输入原语，SearchInput 内置放大镜与动画清空按钮。
-- **Select & Segmented** (`Select`, `Segmented`): Select 使用 Popover 物理弹层与 keyboard 支持替代生硬的原生 select；Segmented 内置共享 layoutId 弹性滑块。
+- **Select & Segmented** (`Select`, `Segmented`): Select 使用 Popover 物理弹层与 keyboard 支持替代生硬的原生 select，支持 groups 分组选项；Segmented 内置共享 layoutId 弹性滑块。
 - **Switch / Checkbox / Slider** (`Switch`, `Checkbox`, `Slider`): 弹簧位移 Switch、SVG 路径绘制勾选动画 Checkbox，以及悬停/拖动浮现数值气泡的精密 Slider。
 - **Card / StatCard / SettingsGroup / Callout** (`Card`, `CardHeader`, `CardContent`, `CardFooter`, `StatCard`, `SettingsGroup`, `Callout`): 构建清晰表面层次的核心容器族：支持 6 种变体（default/well/glass/interactive/accent/dashed）、KPI 指标卡、macOS 分组容器与语义提示条。
 - **AppShell / SidebarNav / Toolbar / SplitPane / Grid** (`AppShell`, `SidebarNav`, `Toolbar`, `SplitPane`, `Grid`, `GridItem`, `Divider`): 专为桌面级 AI 应用打磨的三段式壳层：弹性折叠侧栏导航、共享 layoutId 活跃指示器、工具栏、可拖拽分栏与响应式网格。

@@ -537,7 +537,6 @@ export function AppStudioPage({
                     onSelectModel={handleSelectModel}
                     thinking={thinking}
                     onThinkingChange={setThinking}
-                    onGoModels={() => setView("settings")}
                     xray={xray}
                     onNavigate={onNavigate}
                   />
