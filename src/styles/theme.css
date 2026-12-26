@@ -349,9 +349,9 @@
     transparent 68%
   );
   border: 1px solid var(--accent-line);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    var(--shadow-card);
+  /* 不拼接 var(--shadow-card)：日间令牌为 none 时会让整条 box-shadow 列表
+     在 computed-value 阶段失效，内高光随之丢失。 */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .dark .surface-card-accent {
@@ -360,9 +360,7 @@
     color-mix(in oklab, var(--accent-fill) 14%, transparent) 0%,
     transparent 70%
   );
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--accent-fill) 22%, transparent),
-    var(--shadow-card);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--accent-fill) 22%, transparent);
 }
 
 .surface-card-dashed {
