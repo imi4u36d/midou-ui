@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 wangzhuo
 
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 
 import {
@@ -10,16 +10,14 @@ import {
   Button,
   Icon,
   MiniRing,
-  Popover,
   ScrollArea,
   Segmented,
-  SwitcherList,
+  Select,
   copyText,
   cx,
   easings,
   toast,
-  useClickOutside,
-  useOverlayEscape,
+  type SelectGroup,
 } from "../../src";
 import type { RoutePage } from "../router";
 import {
@@ -58,48 +56,35 @@ export function OverviewView({
   onNavigate: (page: RoutePage, param?: string) => void;
 }) {
   const [filter, setFilter] = useState<"all" | "chat" | "api">("all");
-  const [menuOpen, setMenuOpen] = useState(false);
   const [showActiveMock, setShowActiveMock] = useState(false);
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
-  const menuRef = useClickOutside<HTMLDivElement>(closeMenu);
-  useOverlayEscape(menuOpen, closeMenu);
 
   const currentModel = models.find((m) => m.id === activeModel) ?? models[0];
   const currentEngine =
     MIMI_ENGINES.find((e) => e.id === currentModel?.engineId) ?? MIMI_ENGINES[0];
   const displayedTps = liveTps ?? currentModel.tps;
 
-  const switcherGroups = useMemo(
+  const modelGroups = useMemo<SelectGroup[]>(
     () =>
       MIMI_ENGINES.map((engine) => ({
         key: engine.id,
-        icon: (
-          <span
-            className="inline-block h-2.5 w-2.5 rounded-[3px]"
-            style={{ background: engine.accent }}
-          />
+        label: (
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              className="inline-block h-2 w-2 rounded-[2px]"
+              style={{ background: engine.accent }}
+            />
+            {engine.name}
+          </span>
         ),
-        name: engine.name,
-        badge: currentEngine.id === engine.id ? "当前" : undefined,
-        rows: models
+        options: models
           .filter((m) => m.engineId === engine.id && m.status !== "available")
           .map((m) => ({
-            key: `${engine.id}:${m.id}`,
+            value: m.id,
             label: m.name,
-            meta: (
-              <span className="shrink-0 font-mono text-[10px] text-ink3">
-                {m.quant} · {m.sizeGb} GB
-              </span>
-            ),
-            selected: m.id === currentModel.id,
-            onSelect: () => {
-              onSelectModel(m);
-              closeMenu();
-              toast.success("已切换常驻模型", `${m.name} (${engine.name})`);
-            },
+            meta: `${m.quant} · ${m.sizeGb} GB`,
           })),
-      })).filter((g) => g.rows.length > 0),
-    [models, currentEngine.id, currentModel.id, onSelectModel, closeMenu],
+      })).filter((group) => group.options.length > 0),
+    [models],
   );
 
   const filteredRequests = useMemo(() => {
@@ -119,9 +104,9 @@ export function OverviewView({
         <div className="surface-card xray-target flex flex-wrap items-center justify-between gap-4 rounded-[16px] px-4 py-3.5 sm:px-5">
           <XRayTag
             enabled={xray}
-            label="SurfaceCard + Popover + SwitcherList"
+            label="SurfaceCard + Select"
             docId="card-system"
-            aiPrompt="顶部模型身份卡：左侧引擎图标 + 模型全名 + 状态行，右侧主按钮「去对话」+ 次按钮「切换模型」触发 Popover + SwitcherList。"
+            aiPrompt="顶部模型身份卡：左侧引擎图标 + 模型全名 + 状态行，右侧主按钮「去对话」+ 分组模型 Select（引擎分组、弹层右对齐向下开启）。"
             onNavigate={onNavigate}
           />
           <div className="flex min-w-0 flex-1 items-center gap-3.5">
@@ -166,25 +151,26 @@ export function OverviewView({
             </div>
           </div>
 
-          <div ref={menuRef} className="relative flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Button variant="primary" size="sm" icon="chat" onClick={onGoChat}>
               去对话
             </Button>
-            <Button
-              variant="secondary"
-              size="sm"
+            <Select
+              value={activeModel}
+              groups={modelGroups}
+              onChange={(id) => {
+                const next = models.find((m) => m.id === id);
+                if (!next) return;
+                onSelectModel(next);
+                const engine = MIMI_ENGINES.find((e) => e.id === next.engineId);
+                toast.success("已切换常驻模型", `${next.name} (${engine?.name ?? ""})`);
+              }}
               icon="models"
-              onClick={() => setMenuOpen((v) => !v)}
-            >
-              切换模型
-            </Button>
-            <Popover
-              open={menuOpen}
-              direction="down"
-              className="absolute right-0 top-[calc(100%+8px)] z-50 w-[330px] p-1.5"
-            >
-              <SwitcherList label="切换到模型" groups={switcherGroups} />
-            </Popover>
+              size="sm"
+              align="right"
+              menuWidth={292}
+              className="w-[196px]"
+            />
           </div>
         </div>
 
