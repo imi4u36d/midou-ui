@@ -30,3 +30,23 @@ export type {
   AttachmentKind,
   ComposerGlowMode,
 } from "./composer";
+
+export {
+  ChatSidebarLayout,
+  ChatSidebarFloatingTrigger,
+  ChatSidebar,
+  ChatSessionGroup,
+  ChatSessionItem,
+  getHighestSessionStatus,
+} from "./chat-sidebar";
+export type {
+  ChatSessionStatus,
+  ChatSidebarFilter,
+  ChatSidebarStatusSummary,
+  ChatSidebarLabels,
+  ChatSidebarLayoutProps,
+  ChatSidebarFloatingTriggerProps,
+  ChatSidebarProps,
+  ChatSessionGroupProps,
+  ChatSessionItemProps,
+} from "./chat-sidebar";

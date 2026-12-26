@@ -2,29 +2,33 @@
 // Copyright (c) 2026 wangzhuo
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 
 import {
   AttachButton,
   AttachmentChip,
   Button,
+  ChatSessionGroup,
+  ChatSessionItem,
+  ChatSidebar,
+  ChatSidebarFloatingTrigger,
+  ChatSidebarLayout,
   Collapsible,
   Composer,
   ComposerToggle,
   Drawer,
   Icon,
-  IconButton,
   PermissionPicker,
   ResourceMeter,
-  SearchInput,
   SendButton,
   Slider,
   StreamingText,
   ThinkingIndicator,
   Tooltip,
   cx,
-  springs,
+  getHighestSessionStatus,
   toast,
+  type ChatSessionStatus,
+  type ChatSidebarFilter,
   type PermissionOption,
 } from "../../src";
 import type { RoutePage } from "../router";
@@ -84,7 +88,7 @@ function generateReply(
     thinking === "low" ? "低" : thinking === "high" ? "高" : thinking === "xhigh" ? "极高" : "中";
   return {
     thought: `思考强度：${levelLabel}。\n1. 解析用户指令「${prompt.slice(0, 32)}」；\n2. 对齐真实 MIMI App 的界面与交互契约（Composer.left 放附件/语音，Composer.right 放 ModelTrigger + ReasoningPicker + SendButton）；\n3. 组织精炼可执行的回应。`,
-    reply: `已完成「${levelLabel}」档位思考${voiceNote}。\n\n• 你可以点击输入框右下角的模型触发器，搜索并跨 Splash / oMLX / MTPLX 切换模型；\n• 点击右侧 5 档推理强度（关闭 / 低 / 中 / 高 / 极高），体验星芒思考图标与右对齐 Popover；\n• 点击左上角悬浮工具条的历史按钮，体验平滑「推开」对话区域的 ChatHistoryPanel！`,
+    reply: `已完成「${levelLabel}」档位思考${voiceNote}。\n\n• 你可以点击输入框右下角的模型触发器，搜索并跨 Splash / oMLX / MTPLX 切换模型；\n• 点击右侧 5 档推理强度（关闭 / 低 / 中 / 高 / 极高），体验星芒思考图标与右对齐 Popover；\n• 点击左上角悬浮工具条展开 ChatSidebar，体验推开式侧栏、时间/工作区分组、状态筛选与二次确认删除！`,
   };
 }
 
@@ -93,6 +97,8 @@ export function ChatView({
   activeSessionId,
   onSelectSession,
   onNewSession,
+  onRenameSession,
+  onTogglePinSession,
   onDeleteSession,
   onUpdateMessages,
   models,
@@ -107,7 +113,9 @@ export function ChatView({
   sessions: ChatSession[];
   activeSessionId: string;
   onSelectSession: (id: string) => void;
-  onNewSession: () => void;
+  onNewSession: (workspace?: string) => void;
+  onRenameSession: (id: string, title: string) => void;
+  onTogglePinSession: (id: string) => void;
   onDeleteSession: (id: string) => void;
   onUpdateMessages: (sessionId: string, updater: (prev: ChatMessage[]) => ChatMessage[]) => void;
   models: LocalModelItem[];
@@ -122,12 +130,15 @@ export function ChatView({
   const session = sessions.find((s) => s.id === activeSessionId) ?? sessions[0];
   const [historyOpen, setHistoryOpen] = useState(false);
   const [historyQuery, setHistoryQuery] = useState("");
+  const [historyFilter, setHistoryFilter] = useState<ChatSidebarFilter>("all");
+  const [groupMode, setGroupMode] = useState<"time" | "workspace">("time");
   const [input, setInput] = useState("");
   const [voiceMode, setVoiceMode] = useState(false);
   const [permission, setPermission] = useState<SessionPermission>("ask");
   const [attachments, setAttachments] = useState<Array<{ id: string; name: string; kind: "file" | "code" }>>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [busyThinking, setBusyThinking] = useState(false);
+  const [busySessionId, setBusySessionId] = useState<string | null>(null);
   const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
   const [openThoughtIds, setOpenThoughtIds] = useState<Record<string, boolean>>({ m2: true });
   const [temperature, setTemperature] = useState(0.7);
@@ -147,24 +158,74 @@ export function ChatView({
     };
   }, []);
 
+  const isBusy = busyThinking || Boolean(streamingMsgId);
+
+  const sessionsWithStatus = useMemo(
+    () =>
+      sessions.map((s) => ({
+        ...s,
+        effectiveStatus: (busySessionId === s.id
+          ? "running"
+          : (s.status ?? "idle")) as ChatSessionStatus,
+        resolvedWorkspace: s.workspace ?? "默认工作区",
+      })),
+    [sessions, busySessionId],
+  );
+
+  const statusSummary = useMemo(
+    () => ({
+      needsApproval: sessionsWithStatus.filter((s) => s.effectiveStatus === "needsApproval").length,
+      running: sessionsWithStatus.filter((s) => s.effectiveStatus === "running").length,
+      unread: sessionsWithStatus.filter((s) => s.effectiveStatus === "unread").length,
+      error: sessionsWithStatus.filter((s) => s.effectiveStatus === "error").length,
+    }),
+    [sessionsWithStatus],
+  );
+
+  const filterCounts = useMemo<Partial<Record<ChatSidebarFilter, number>>>(
+    () => ({
+      all: sessionsWithStatus.length,
+      needsApproval: statusSummary.needsApproval,
+      running: statusSummary.running,
+      pinned: sessionsWithStatus.filter((s) => s.pinned).length,
+    }),
+    [sessionsWithStatus, statusSummary],
+  );
+
   const filteredSessions = useMemo(() => {
     const q = historyQuery.trim().toLowerCase();
-    if (!q) return sessions;
-    return sessions.filter((s) => s.title.toLowerCase().includes(q) || s.model.toLowerCase().includes(q));
-  }, [sessions, historyQuery]);
+    return sessionsWithStatus.filter((s) => {
+      if (historyFilter === "pinned" && !s.pinned) return false;
+      if (historyFilter === "running" && s.effectiveStatus !== "running") return false;
+      if (historyFilter === "needsApproval" && s.effectiveStatus !== "needsApproval") return false;
+      if (!q) return true;
+      return (
+        s.title.toLowerCase().includes(q) ||
+        s.model.toLowerCase().includes(q) ||
+        s.resolvedWorkspace.toLowerCase().includes(q)
+      );
+    });
+  }, [sessionsWithStatus, historyQuery, historyFilter]);
 
-  const isBusy = busyThinking || Boolean(streamingMsgId);
+  const pinnedSessions = useMemo(() => filteredSessions.filter((s) => s.pinned), [filteredSessions]);
+  const unpinnedSessions = useMemo(() => filteredSessions.filter((s) => !s.pinned), [filteredSessions]);
+  const workspaces = useMemo(
+    () => Array.from(new Set(unpinnedSessions.map((s) => s.resolvedWorkspace))),
+    [unpinnedSessions],
+  );
 
   const handleStop = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
     setBusyThinking(false);
-    if (streamingMsgId) {
-      onUpdateMessages(session.id, (prev) =>
+    const targetSessionId = busySessionId;
+    if (streamingMsgId && targetSessionId) {
+      onUpdateMessages(targetSessionId, (prev) =>
         prev.map((m) => (m.id === streamingMsgId ? { ...m, streaming: false } : m)),
       );
-      setStreamingMsgId(null);
     }
+    setStreamingMsgId(null);
+    setBusySessionId(null);
     toast.info("已停止生成");
   };
 
@@ -175,8 +236,9 @@ export function ChatView({
     }
     const text = (preset ?? input).trim();
     if (!text) return;
+    const targetSessionId = session.id;
 
-    onUpdateMessages(session.id, (prev) => [
+    onUpdateMessages(targetSessionId, (prev) => [
       ...prev,
       {
         id: `u-${Date.now()}`,
@@ -191,28 +253,31 @@ export function ChatView({
     const { thought, reply } = generateReply(text, thinking, voiceMode);
     if (!thought) {
       const assistantId = `a-${Date.now()}`;
+      setBusySessionId(targetSessionId);
       setStreamingMsgId(assistantId);
-      onUpdateMessages(session.id, (prev) => [
+      onUpdateMessages(targetSessionId, (prev) => [
         ...prev,
         { id: assistantId, role: "assistant", model: activeModel, tokensPerSec: 96.4, content: reply, streaming: true },
       ]);
       const t = window.setTimeout(() => {
-        onUpdateMessages(session.id, (prev) =>
+        onUpdateMessages(targetSessionId, (prev) =>
           prev.map((m) => (m.id === assistantId ? { ...m, streaming: false } : m)),
         );
         setStreamingMsgId(null);
+        setBusySessionId(null);
       }, 2100);
       timersRef.current.push(t);
       return;
     }
 
+    setBusySessionId(targetSessionId);
     setBusyThinking(true);
     const t1 = window.setTimeout(() => {
       const assistantId = `a-${Date.now()}`;
       setBusyThinking(false);
       setStreamingMsgId(assistantId);
       setOpenThoughtIds((prev) => ({ ...prev, [assistantId]: true }));
-      onUpdateMessages(session.id, (prev) => [
+      onUpdateMessages(targetSessionId, (prev) => [
         ...prev,
         {
           id: assistantId,
@@ -225,124 +290,150 @@ export function ChatView({
         },
       ]);
       const t2 = window.setTimeout(() => {
-        onUpdateMessages(session.id, (prev) =>
+        onUpdateMessages(targetSessionId, (prev) =>
           prev.map((m) => (m.id === assistantId ? { ...m, streaming: false } : m)),
         );
         setStreamingMsgId(null);
+        setBusySessionId(null);
       }, 2500);
       timersRef.current.push(t2);
     }, 850);
     timersRef.current.push(t1);
   };
 
+  const renderSessionItem = (s: (typeof sessionsWithStatus)[number]) => (
+    <ChatSessionItem
+      key={s.id}
+      id={s.id}
+      title={s.title}
+      active={s.id === session.id}
+      pinned={s.pinned}
+      status={s.effectiveStatus}
+      meta={s.updatedAt}
+      onSelect={() => onSelectSession(s.id)}
+      onRename={(next) => onRenameSession(s.id, next)}
+      onTogglePin={() => onTogglePinSession(s.id)}
+      onDelete={sessions.length > 1 ? () => onDeleteSession(s.id) : undefined}
+    />
+  );
+
   return (
-    <div className="relative flex h-full min-h-[560px] overflow-hidden">
-      {/* 真实 MIMI ChatHistoryPanel：贴左缘滑入并推开对话区，而非盖住 */}
-      <AnimatePresence initial={false}>
-        {historyOpen ? (
-          <motion.aside
-            key="history"
-            initial={{ width: 0, opacity: 0 }}
-            animate={{ width: 256, opacity: 1 }}
-            exit={{ width: 0, opacity: 0 }}
-            transition={springs.gentle}
-            className="shrink-0 overflow-hidden border-r border-line bg-well/45"
+    <div className="xray-target relative flex h-full min-h-[560px] overflow-hidden">
+      <XRayTag
+        enabled={xray}
+        label="ChatSidebarLayout + ChatSidebar"
+        docId="chat-sidebar"
+        aiPrompt="使用 midou-ui 的 ChatSidebarLayout（默认收起 + 横向悬浮双键 + 拖拽调宽 220–340px）与 ChatSidebar / ChatSessionGroup / ChatSessionItem（5 态实时反馈 + 时间/工作区双分组 + 双击原地重命名 + Portal 菜单二次确认删除）。"
+        onNavigate={onNavigate}
+      />
+
+      <ChatSidebarLayout
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+        floatingTrigger={
+          <ChatSidebarFloatingTrigger
+            onOpen={() => setHistoryOpen(true)}
+            onNewChat={() => onNewSession()}
+            statusSummary={statusSummary}
+            openShortcut="⌘B"
+            newChatShortcut="⌘N"
+          />
+        }
+        sidebar={
+          <ChatSidebar
+            onClose={() => setHistoryOpen(false)}
+            onNewChat={() => onNewSession()}
+            closeShortcut="⌘B"
+            newChatShortcut="⌘N"
+            headerActions={
+              <Tooltip
+                content={groupMode === "time" ? "切换为按工作区分组" : "切换为按时间分组"}
+                side="left"
+              >
+                <button
+                  type="button"
+                  aria-label="切换分组模式"
+                  onClick={() => setGroupMode((m) => (m === "time" ? "workspace" : "time"))}
+                  className="inline-flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-[8px] text-ink2 transition-colors hover:bg-[color-mix(in_oklab,var(--ink)_5.5%,transparent)] hover:text-ink"
+                >
+                  <Icon name={groupMode === "time" ? "folder" : "clock"} size={15} weight="regular" />
+                </button>
+              </Tooltip>
+            }
+            searchValue={historyQuery}
+            onSearchChange={setHistoryQuery}
+            filter={historyFilter}
+            onFilterChange={setHistoryFilter}
+            filterCounts={filterCounts}
+            empty={
+              filteredSessions.length === 0 ? (
+                <div className="flex flex-col items-center gap-2 py-10 text-center text-[12px] text-ink3">
+                  <span>没有匹配的会话</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHistoryQuery("");
+                      setHistoryFilter("all");
+                    }}
+                    className="cursor-pointer rounded-full bg-well px-2.5 py-1 text-[11px] font-medium text-ink2 hover:text-ink"
+                  >
+                    清除筛选
+                  </button>
+                </div>
+              ) : undefined
+            }
           >
-            <div className="flex h-full w-[256px] flex-col p-3">
-              <div className="mb-2.5 flex items-center justify-between">
-                <span className="text-[12.5px] font-semibold text-ink">对话历史</span>
-                <IconButton
-                  icon="close"
-                  label="收起历史"
-                  size="iconXs"
-                  onClick={() => setHistoryOpen(false)}
-                />
-              </div>
-              <SearchInput
-                size="sm"
-                value={historyQuery}
-                onChange={setHistoryQuery}
-                placeholder="搜索会话…"
-                containerClassName="mb-3"
-              />
-              <div className="code-scroll flex-1 space-y-3 overflow-y-auto pr-0.5">
-                {(["今天", "本周"] as const).map((group) => {
-                  const groupRows = filteredSessions.filter((s) => s.group === group);
+            {pinnedSessions.length > 0 ? (
+              <ChatSessionGroup
+                id="mimi-pinned"
+                title="已置顶"
+                variant="section"
+                collapsedStatus={getHighestSessionStatus(pinnedSessions.map((s) => s.effectiveStatus))}
+              >
+                {pinnedSessions.map(renderSessionItem)}
+              </ChatSessionGroup>
+            ) : null}
+
+            {groupMode === "time"
+              ? (["今天", "本周"] as const).map((group) => {
+                  const groupRows = unpinnedSessions.filter((s) => s.group === group);
                   if (!groupRows.length) return null;
                   return (
-                    <div key={group} className="space-y-1">
-                      <div className="px-2 text-[10.5px] font-medium text-ink3">{group}</div>
-                      {groupRows.map((s) => {
-                        const active = s.id === session.id;
-                        return (
-                          <div
-                            key={s.id}
-                            className={cx(
-                              "group flex items-center justify-between gap-1 rounded-[9px] px-2.5 py-2 transition-colors",
-                              active ? "bg-surface shadow-[var(--shadow-control)]" : "hover:bg-surface/60",
-                            )}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => onSelectSession(s.id)}
-                              className="min-w-0 flex-1 cursor-pointer text-left"
-                            >
-                              <div className={cx("flex items-center gap-1 truncate text-[12.5px]", active ? "font-semibold text-ink" : "text-ink2")}>
-                                {s.pinned ? <Icon name="pin" size={11} className="shrink-0 text-accent" /> : null}
-                                <span className="truncate">{s.title}</span>
-                              </div>
-                              <div className="mt-0.5 truncate font-mono text-[10px] text-ink3">
-                                {s.updatedAt}
-                              </div>
-                            </button>
-                            {sessions.length > 1 ? (
-                              <button
-                                type="button"
-                                aria-label="删除会话"
-                                onClick={() => onDeleteSession(s.id)}
-                                className="hidden h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-ink3 hover:bg-well hover:text-bad group-hover:flex"
-                              >
-                                <Icon name="trash" size={12} />
-                              </button>
-                            ) : null}
-                          </div>
-                        );
-                      })}
-                    </div>
+                    <ChatSessionGroup
+                      key={group}
+                      id={`mimi-time-${group}`}
+                      title={group}
+                      variant="section"
+                      collapsedStatus={getHighestSessionStatus(groupRows.map((s) => s.effectiveStatus))}
+                    >
+                      {groupRows.map(renderSessionItem)}
+                    </ChatSessionGroup>
+                  );
+                })
+              : workspaces.map((ws) => {
+                  const wsRows = unpinnedSessions.filter((s) => s.resolvedWorkspace === ws);
+                  if (!wsRows.length) return null;
+                  return (
+                    <ChatSessionGroup
+                      key={ws}
+                      id={`mimi-ws-${ws}`}
+                      title={ws}
+                      variant="workspace"
+                      collapsedStatus={getHighestSessionStatus(wsRows.map((s) => s.effectiveStatus))}
+                      collapsedCount={wsRows.length}
+                      onNewInGroup={() => onNewSession(ws)}
+                    >
+                      {wsRows.map(renderSessionItem)}
+                    </ChatSessionGroup>
                   );
                 })}
-              </div>
-            </div>
-          </motion.aside>
-        ) : null}
-      </AnimatePresence>
-
-      {/* 主对话列 */}
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        {/* 真实 MIMI 左上角竖排悬浮工具组 */}
-        <div className="absolute left-3.5 top-3.5 z-20 flex flex-col gap-1 rounded-[12px] border border-line bg-well/85 p-1 shadow-[var(--shadow-control)] backdrop-blur-md">
-          <Tooltip content={historyOpen ? "收起历史" : "对话历史"} side="right">
-            <IconButton
-              icon="sidebar"
-              label="切换对话历史"
-              size="iconSm"
-              variant={historyOpen ? "soft" : "ghost"}
-              onClick={() => setHistoryOpen((v) => !v)}
-            />
-          </Tooltip>
-          <Tooltip content="新对话" side="right">
-            <IconButton
-              icon="compose"
-              label="新对话"
-              size="iconSm"
-              variant="ghost"
-              onClick={onNewSession}
-            />
-          </Tooltip>
-        </div>
-
-        {/* 消息滚动区（居中舒适阅读宽） */}
-        <div className="code-scroll flex-1 overflow-y-auto px-5 py-6 sm:px-14">
+          </ChatSidebar>
+        }
+      >
+        {/* 主对话列 */}
+        <div className="relative flex h-full min-w-0 flex-1 flex-col">
+          {/* 消息滚动区（居中舒适阅读宽） */}
+          <div className="code-scroll flex-1 overflow-y-auto px-5 pb-6 pt-14 sm:px-14 sm:pt-12">
           <div className="mx-auto max-w-[760px] space-y-5">
             {session.messages.map((msg) => (
               <div
@@ -546,7 +637,8 @@ export function ChatView({
             </Composer>
           </div>
         </div>
-      </div>
+        </div>
+      </ChatSidebarLayout>
 
       {/* 生成参数抽屉（由模型选择器弹窗右上角滑块按钮唤起） */}
       <Drawer
