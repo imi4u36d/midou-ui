@@ -76,14 +76,10 @@
   /* 玻璃与阴影 */
   --glass-bg: rgba(255, 255, 255, 0.94);
   --glass-border: rgba(0, 0, 0, 0.09);
-  --shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.045),
-    0 1px 2px rgba(15, 15, 20, 0.03),
-    0 6px 20px -12px rgba(15, 15, 20, 0.08);
-  --shadow-control: 0 1px 2px rgba(15, 15, 20, 0.05),
-    0 0 0 0.5px rgba(0, 0, 0, 0.03);
-  --shadow-float: 0 4px 12px rgba(15, 15, 20, 0.06),
-    0 18px 44px -12px rgba(15, 15, 20, 0.16),
-    0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  /* 边框即层次：表面令牌只保留边框，不再叠加外投影/外扩光环。 */
+  --shadow-card: none;
+  --shadow-control: none;
+  --shadow-float: none;
   --shadow-accent: 0 1px 2px rgba(0, 0, 0, 0.12),
     0 4px 14px -4px color-mix(in oklab, var(--accent) 42%, transparent);
   --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.045);
@@ -128,16 +124,10 @@
 
   --glass-bg: rgba(24, 24, 28, 0.94);
   --glass-border: rgba(255, 255, 255, 0.12);
-  --shadow-card: 0 0 0 0.5px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.045),
-    0 2px 4px rgba(0, 0, 0, 0.3),
-    0 12px 28px -16px rgba(0, 0, 0, 0.65);
-  --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-float: 0 0 0 0.5px rgba(255, 255, 255, 0.09),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 10px 26px rgba(0, 0, 0, 0.5),
-    0 28px 64px -16px rgba(0, 0, 0, 0.78);
+  /* 夜间仅保留边框内侧的顶部内高光，外投影全部移除。 */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-float: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --shadow-accent: 0 1px 3px rgba(0, 0, 0, 0.36),
     0 6px 18px -6px color-mix(in oklab, var(--accent) 36%, transparent);
   --shadow-inset: inset 0 1px 2px rgba(0, 0, 0, 0.38);
@@ -345,19 +335,10 @@
 
 .surface-card-interactive:hover {
   border-color: var(--line-strong);
-  box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.06),
-    0 4px 12px rgba(15, 15, 20, 0.05),
-    0 14px 32px -16px rgba(15, 15, 20, 0.14);
 }
 
 .dark .surface-card-interactive:hover {
   border-color: rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 0 0 0.5px rgba(255, 255, 255, 0.09),
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 6px 16px rgba(0, 0, 0, 0.42),
-    0 18px 36px -16px rgba(0, 0, 0, 0.78);
 }
 
 .surface-card-accent {
@@ -368,9 +349,9 @@
     transparent 68%
   );
   border: 1px solid var(--accent-line);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    var(--shadow-card);
+  /* 不拼接 var(--shadow-card)：日间令牌为 none 时会让整条 box-shadow 列表
+     在 computed-value 阶段失效，内高光随之丢失。 */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .dark .surface-card-accent {
@@ -379,9 +360,7 @@
     color-mix(in oklab, var(--accent-fill) 14%, transparent) 0%,
     transparent 70%
   );
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--accent-fill) 22%, transparent),
-    var(--shadow-card);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--accent-fill) 22%, transparent);
 }
 
 .surface-card-dashed {
@@ -438,33 +417,24 @@
 .tactile-keycap {
   background: var(--surface);
   border: 1px solid rgba(0, 0, 0, 0.065);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.07),
-    0 2px 5px -2px rgba(0, 0, 0, 0.06);
 }
 
 .dark .tactile-keycap {
   background: var(--raised);
   border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.46),
-    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
 .kbd-cap {
   background: var(--surface);
   border: 1px solid var(--line-strong);
-  box-shadow:
-    0 1px 0 var(--line-strong),
-    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 .dark .kbd-cap {
   background: var(--raised);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .btn-primary {

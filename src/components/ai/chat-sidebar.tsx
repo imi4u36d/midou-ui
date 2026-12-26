@@ -1593,7 +1593,7 @@ export function ChatSessionItem({
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={handleInputKeyDown}
             onBlur={commitRename}
-            className="h-[24px] min-w-0 flex-1 rounded-[5px] border border-accent-line bg-canvas px-1.5 text-[12.5px] text-ink outline-none ring-2 ring-accent-ring/45"
+            className="h-[24px] min-w-0 flex-1 rounded-[5px] border border-accent-line bg-canvas px-1.5 text-[12.5px] text-ink outline-none"
           />
         </div>
       ) : (

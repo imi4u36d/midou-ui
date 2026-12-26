@@ -52,7 +52,7 @@ export function Card({
     "rounded-[var(--radius-card)]",
     cardVariants[variant],
     cardPadding[padding],
-    selected && "!border-accent-line ring-2 ring-accent-ring",
+    selected && "!border-accent-line",
     className,
   );
 
