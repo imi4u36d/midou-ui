@@ -1007,13 +1007,11 @@ export function ReasoningPicker<T extends string>({
           size === "sm"
             ? "h-[28px] rounded-[8px] px-2 text-[11.5px]"
             : "h-[30px] rounded-[9px] px-2.5 text-[12px]",
-          level >= 3 || open
-            ? TOOLBAR_ACTIVE
-            : level === 2
-              ? cx(TOOLBAR_GHOST, "text-ink")
-              : level === 1
-                ? cx(TOOLBAR_GHOST, "text-ink2")
-                : cx(TOOLBAR_GHOST, "text-ink3 hover:text-ink2"),
+          level >= 2 || open
+            ? cx(TOOLBAR_GHOST, "text-ink")
+            : level === 1
+              ? cx(TOOLBAR_GHOST, "text-ink2")
+              : cx(TOOLBAR_GHOST, "text-ink3 hover:text-ink2"),
         )}
       >
         <span
