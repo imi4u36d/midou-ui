@@ -138,13 +138,34 @@ export function AppStudioPage({
     );
   };
 
-  const handleNewSession = () => {
+  const handleSelectSession = (id: string) => {
+    setActiveSessionId(id);
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === id && (s.status === "unread" || s.status === "needsApproval")
+          ? { ...s, status: "idle" }
+          : s,
+      ),
+    );
+  };
+
+  const handleRenameSession = (id: string, title: string) => {
+    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, title } : s)));
+  };
+
+  const handleTogglePinSession = (id: string) => {
+    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, pinned: !s.pinned } : s)));
+  };
+
+  const handleNewSession = (workspace = "midou-ui") => {
     const id = `sess-${Date.now()}`;
     const created: ChatSession = {
       id,
       title: `新对话 ${sessions.length + 1}`,
       model: activeModel,
       engineId: currentModelObj.engineId,
+      workspace,
+      status: "idle",
       updatedAt: "刚刚",
       group: "今天",
       messages: [
@@ -505,8 +526,10 @@ export function AppStudioPage({
                   <ChatView
                     sessions={sessions}
                     activeSessionId={activeSessionId}
-                    onSelectSession={setActiveSessionId}
+                    onSelectSession={handleSelectSession}
                     onNewSession={handleNewSession}
+                    onRenameSession={handleRenameSession}
+                    onTogglePinSession={handleTogglePinSession}
                     onDeleteSession={handleDeleteSession}
                     onUpdateMessages={handleUpdateMessages}
                     models={models}

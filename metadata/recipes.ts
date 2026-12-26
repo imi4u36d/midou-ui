@@ -11,6 +11,12 @@ export const DECISION_MATRIX: readonly DecisionRow[] = [
     reason: "内置响应式侧栏折叠、共享 layoutId 活跃指示器与一致的边框语义。",
   },
   {
+    scenario: "AI 对话/Agent 左侧会话侧边栏（默认收起沉浸推开、工作区/时间分组、运行态感知）",
+    recommended: "ChatSidebarLayout + ChatSidebarFloatingTrigger + ChatSidebar + ChatSessionGroup + ChatSessionItem",
+    avoid: "强行复用 SidebarNav 或手写 AnimatePresence 抽屉与裸 button 列表",
+    reason: "原生提供横向悬浮双键聚合状态徽点、220–340px 拖拽调宽、窄容器抽屉降级、5 态实时反馈、IME 安全原地重命名与二次确认防误删菜单。",
+  },
+  {
     scenario: "AI 对话输入框（多模态附件 + 模型切换 + 思考深度 + 流式停止）",
     recommended: "Composer + AttachButton + PermissionPicker + ComposerAction + ComposerToggle + VoiceButton + ModelTrigger + ReasoningPicker + SendButton",
     avoid: "原生 textarea + 自己拼按钮与 loading 状态",

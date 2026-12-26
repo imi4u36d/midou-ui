@@ -20,6 +20,7 @@ import {
 import {
   AiIndicatorsDemo,
   ChartsDemo,
+  ChatSidebarDemo,
   ComposerDemo,
   MenubarDemo,
   MotionPrimitivesDemo,
@@ -61,6 +62,8 @@ export function renderComponentDemo(id: string): ReactNode {
       return <MotionPrimitivesDemo />;
     case "composer":
       return <ComposerDemo />;
+    case "chat-sidebar":
+      return <ChatSidebarDemo />;
     case "ai-indicators":
       return <AiIndicatorsDemo />;
     case "charts":

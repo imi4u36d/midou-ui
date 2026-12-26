@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 wangzhuo
 
+import type { ChatSessionStatus } from "../../src";
+
 export type StudioView = "overview" | "chat" | "settings";
 export type ThinkingLevel = "off" | "low" | "medium" | "high" | "xhigh";
 
@@ -35,6 +37,8 @@ export interface ChatSession {
   title: string;
   model: string;
   engineId: string;
+  workspace?: string;
+  status?: ChatSessionStatus;
   updatedAt: string;
   pinned?: boolean;
   group: "今天" | "本周";
@@ -227,6 +231,8 @@ export const INITIAL_SESSIONS: ChatSession[] = [
     title: "重构 gateway 的重试逻辑",
     model: "Qwen3.6-35B-A3B-4bit-DWQ",
     engineId: "splash",
+    workspace: "mimi-engine",
+    status: "idle",
     updatedAt: "刚刚",
     pinned: true,
     group: "今天",
@@ -253,7 +259,9 @@ export const INITIAL_SESSIONS: ChatSession[] = [
     title: "把这段 Python 改成 Rust",
     model: "Qwen2.5-Coder-32B-Instruct",
     engineId: "omlx",
-    updatedAt: "18 分钟前",
+    workspace: "mimi-engine",
+    status: "needsApproval",
+    updatedAt: "18m",
     group: "今天",
     messages: [
       {
@@ -277,6 +285,8 @@ export const INITIAL_SESSIONS: ChatSession[] = [
     title: "总结这份会议记录",
     model: "Llama-3.3-70B-Instruct-3bit",
     engineId: "mtplx",
+    workspace: "midou-ui",
+    status: "unread",
     updatedAt: "昨天",
     group: "本周",
     messages: [

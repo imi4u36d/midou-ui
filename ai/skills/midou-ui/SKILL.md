@@ -33,6 +33,7 @@ description: Use midou-ui (v0.4.3) correctly to build multi-theme, physics-anima
 ## 选型决策树
 
 - **需要桌面级应用三段式框架（侧栏 + 工具栏 + 主内容）** → 使用 `AppShell + SidebarNav + Toolbar`（避免：手写 div flex h-screen + 固定宽度 aside）
+- **AI 对话/Agent 左侧会话侧边栏（默认收起沉浸推开、工作区/时间分组、运行态感知）** → 使用 `ChatSidebarLayout + ChatSidebarFloatingTrigger + ChatSidebar + ChatSessionGroup + ChatSessionItem`（避免：强行复用 SidebarNav 或手写 AnimatePresence 抽屉与裸 button 列表）
 - **AI 对话输入框（多模态附件 + 模型切换 + 思考深度 + 流式停止）** → 使用 `Composer + AttachButton + PermissionPicker + ComposerAction + ComposerToggle + VoiceButton + ModelTrigger + ReasoningPicker + SendButton`（避免：原生 textarea + 自己拼按钮与 loading 状态）
 - **设置页分组选项（开关、下拉、滑块、快捷键）** → 使用 `SettingsGroup + Row + Switch / Select / Slider / AccentPicker`（避免：零散多个 Card 堆叠或裸 ul/li）
 - **确认操作或短表单弹窗** → 使用 `Modal（居中） / Drawer（侧滑详情或参数面板）`（避免：window.confirm 或手写 fixed inset-0 遮罩）

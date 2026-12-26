@@ -1,7 +1,7 @@
 # midou-ui v0.4.3 — Complete AI Reference (llms-full.txt)
 
 > Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库（AI-First）
-> 生成日期：2026-12-25
+> 生成日期：2026-12-26
 
 ## 1. 安装与根部启动（铁律）
 
@@ -77,6 +77,7 @@ export function Root({ children }: { children: React.ReactNode }) {
 | 场景 | 推荐组件组合 | 避免做法 | 理由 |
 | --- | --- | --- | --- |
 | 需要桌面级应用三段式框架（侧栏 + 工具栏 + 主内容） | `AppShell + SidebarNav + Toolbar` | 手写 div flex h-screen + 固定宽度 aside | 内置响应式侧栏折叠、共享 layoutId 活跃指示器与一致的边框语义。 |
+| AI 对话/Agent 左侧会话侧边栏（默认收起沉浸推开、工作区/时间分组、运行态感知） | `ChatSidebarLayout + ChatSidebarFloatingTrigger + ChatSidebar + ChatSessionGroup + ChatSessionItem` | 强行复用 SidebarNav 或手写 AnimatePresence 抽屉与裸 button 列表 | 原生提供横向悬浮双键聚合状态徽点、220–340px 拖拽调宽、窄容器抽屉降级、5 态实时反馈、IME 安全原地重命名与二次确认防误删菜单。 |
 | AI 对话输入框（多模态附件 + 模型切换 + 思考深度 + 流式停止） | `Composer + AttachButton + PermissionPicker + ComposerAction + ComposerToggle + VoiceButton + ModelTrigger + ReasoningPicker + SendButton` | 原生 textarea + 自己拼按钮与 loading 状态 | 完整覆盖 idle/ready/streaming/loading 状态机、拖拽上传蒙层与流光边框。 |
 | 设置页分组选项（开关、下拉、滑块、快捷键） | `SettingsGroup + Row + Switch / Select / Slider / AccentPicker` | 零散多个 Card 堆叠或裸 ul/li | 自动处理行间分割线、左右对齐、hover 态与 macOS 系统偏好设置质感。 |
 | 确认操作或短表单弹窗 | `Modal（居中） / Drawer（侧滑详情或参数面板）` | window.confirm 或手写 fixed inset-0 遮罩 | 内置焦点陷阱、IME 安全的 Escape 栈（useOverlayEscape）与物理进出场动效。 |
@@ -526,6 +527,57 @@ toast({
 >
   <textarea rows={2} placeholder="输入指令…" className="w-full resize-none bg-transparent outline-none" />
 </Composer>
+```
+
+---
+
+### ChatSidebar 对话侧边栏组件族 — 沉浸推开式会话与工作区侧边栏
+- **分类**：`ai`
+- **导出符号**：`ChatSidebarLayout`, `ChatSidebarFloatingTrigger`, `ChatSidebar`, `ChatSessionGroup`, `ChatSessionItem`, `getHighestSessionStatus`
+- **简介**：面向 AI 对话与 Agent 工作台的左侧会话侧边栏组件族：默认收起沉浸优先，展开时平滑推开对话区（窄容器自动降级 Overlay 抽屉），支持拖拽调宽、收起态聚合状态徽点、时间/工作区双分组、内联搜索筛选、5 态实时状态反馈、行内原地重命名及 Portal 玻璃操作菜单（含二次点击防误删）。
+- **适用场景**：AI 对话页或 Agent 编码工作台的左侧会话历史与工作区列表；希望默认收起保持画布沉浸，并能在收起态感知后台运行中/待确认/未读任务；需要单行紧凑会话项、原地重命名（双击 / F2 / 菜单）、置顶、搜索筛选与拖拽调宽
+- **不适用场景**：应用级静态页面导航（如概览/模型/设置）请使用 AppShell + SidebarNav；设置页左侧多分区菜单请使用 SidebarNav
+- **注意事项**：Portal 操作菜单自动挂载到 document.body，避免被 ScrollArea 裁剪；行内原地重命名与搜索框 Escape 均已内置 IME 组词保护，严禁外层强行抢占 Esc；容器宽度判定依赖 ResizeObserver 而非 window.innerWidth，确保在模拟窗/分栏中也能正确降级为 Overlay 抽屉
+- **核心 Props**：
+  - `open / onOpenChange` (`boolean / (open: boolean) => void`, required): ChatSidebarLayout 控制展开/收起状态（推荐默认 false 沉浸优先）
+  - `resizable / defaultWidth / minWidth / maxWidth` (`boolean / number`, default: `true / 264 / 220 / 340`): 默认开启右缘拖拽调宽，双击分隔条重置
+  - `overlayBreakpoint` (`number`, default: `640`): 容器宽度小于该值时自动降级为带遮罩的 Overlay 左抽屉
+  - `orientation (ChatSidebarFloatingTrigger)` (`"horizontal" | "vertical"`, default: `"horizontal"`): 收起态左上角悬浮双键排布方向（默认横向）
+  - `statusSummary (ChatSidebarFloatingTrigger)` (`ChatSidebarStatusSummary`): 聚合后台会话状态（needsApproval / running / error / unread）并透出徽点与提示
+  - `variant (ChatSessionGroup)` (`"section" | "workspace"`, default: `"section"`): 时间/置顶分组或带文件夹与快捷新建的工作区折叠分组
+  - `collapsedStatus / collapsedCount` (`ChatSessionStatus / number`): 分组折叠后在分组头右侧透出的最高优先级状态微点与数量
+  - `status (ChatSessionItem)` (`"idle" | "running" | "needsApproval" | "unread" | "error"`, default: `"idle"`): 单行 32px 会话项的 5 态实时状态反馈
+  - `onRename / confirmDelete` (`(nextTitle: string) => void / boolean`, default: `— / true`): 传入 onRename 即启用双击/F2/菜单原地重命名；confirmDelete 默认开启菜单内二次点击防误删
+
+```tsx
+<ChatSidebarLayout
+  open={open}
+  onOpenChange={setOpen}
+  floatingTrigger={
+    <ChatSidebarFloatingTrigger
+      onOpen={() => setOpen(true)}
+      onNewChat={handleNew}
+      statusSummary={{ needsApproval: 1, running: 1 }}
+    />
+  }
+  sidebar={
+    <ChatSidebar
+      onClose={() => setOpen(false)}
+      onNewChat={handleNew}
+      searchValue={query}
+      onSearchChange={setQuery}
+      filter={filter}
+      onFilterChange={setFilter}
+      filterCounts={counts}
+    >
+      <ChatSessionGroup id="ws-midou" title="midou-ui" variant="workspace" onNewInGroup={() => handleNew("midou-ui")}>
+        <ChatSessionItem id="s1" title="侧边栏组件设计" active status="running" meta="刚刚" onSelect={...} onRename={...} onTogglePin={...} onDelete={...} />
+      </ChatSessionGroup>
+    </ChatSidebar>
+  }
+>
+  {/* 主对话画布 */}
+</ChatSidebarLayout>
 ```
 
 ---

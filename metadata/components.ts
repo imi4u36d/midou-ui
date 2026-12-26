@@ -579,6 +579,76 @@ useOverlayEscape(open, () => setOpen(false));
     featured: true,
   },
   {
+    id: "chat-sidebar",
+    name: "ChatSidebar 对话侧边栏组件族",
+    title: "沉浸推开式会话与工作区侧边栏",
+    category: "ai",
+    exports: [
+      "ChatSidebarLayout",
+      "ChatSidebarFloatingTrigger",
+      "ChatSidebar",
+      "ChatSessionGroup",
+      "ChatSessionItem",
+      "getHighestSessionStatus",
+    ],
+    summary: "面向 AI 对话与 Agent 工作台的左侧会话侧边栏组件族：默认收起沉浸优先，展开时平滑推开对话区（窄容器自动降级 Overlay 抽屉），支持拖拽调宽、收起态聚合状态徽点、时间/工作区双分组、内联搜索筛选、5 态实时状态反馈、行内原地重命名及 Portal 玻璃操作菜单（含二次点击防误删）。",
+    whenToUse: [
+      "AI 对话页或 Agent 编码工作台的左侧会话历史与工作区列表",
+      "希望默认收起保持画布沉浸，并能在收起态感知后台运行中/待确认/未读任务",
+      "需要单行紧凑会话项、原地重命名（双击 / F2 / 菜单）、置顶、搜索筛选与拖拽调宽",
+    ],
+    whenNotToUse: [
+      "应用级静态页面导航（如概览/模型/设置）请使用 AppShell + SidebarNav",
+      "设置页左侧多分区菜单请使用 SidebarNav",
+    ],
+    pitfalls: [
+      "Portal 操作菜单自动挂载到 document.body，避免被 ScrollArea 裁剪",
+      "行内原地重命名与搜索框 Escape 均已内置 IME 组词保护，严禁外层强行抢占 Esc",
+      "容器宽度判定依赖 ResizeObserver 而非 window.innerWidth，确保在模拟窗/分栏中也能正确降级为 Overlay 抽屉",
+    ],
+    props: [
+      { name: "open / onOpenChange", type: "boolean / (open: boolean) => void", required: true, description: "ChatSidebarLayout 控制展开/收起状态（推荐默认 false 沉浸优先）" },
+      { name: "resizable / defaultWidth / minWidth / maxWidth", type: "boolean / number", defaultValue: "true / 264 / 220 / 340", description: "默认开启右缘拖拽调宽，双击分隔条重置" },
+      { name: "overlayBreakpoint", type: "number", defaultValue: "640", description: "容器宽度小于该值时自动降级为带遮罩的 Overlay 左抽屉" },
+      { name: "orientation (ChatSidebarFloatingTrigger)", type: "\"horizontal\" | \"vertical\"", defaultValue: "\"horizontal\"", description: "收起态左上角悬浮双键排布方向（默认横向）" },
+      { name: "statusSummary (ChatSidebarFloatingTrigger)", type: "ChatSidebarStatusSummary", description: "聚合后台会话状态（needsApproval / running / error / unread）并透出徽点与提示" },
+      { name: "variant (ChatSessionGroup)", type: "\"section\" | \"workspace\"", defaultValue: "\"section\"", description: "时间/置顶分组或带文件夹与快捷新建的工作区折叠分组" },
+      { name: "collapsedStatus / collapsedCount", type: "ChatSessionStatus / number", description: "分组折叠后在分组头右侧透出的最高优先级状态微点与数量" },
+      { name: "status (ChatSessionItem)", type: "\"idle\" | \"running\" | \"needsApproval\" | \"unread\" | \"error\"", defaultValue: "\"idle\"", description: "单行 32px 会话项的 5 态实时状态反馈" },
+      { name: "onRename / confirmDelete", type: "(nextTitle: string) => void / boolean", defaultValue: "— / true", description: "传入 onRename 即启用双击/F2/菜单原地重命名；confirmDelete 默认开启菜单内二次点击防误删" },
+    ],
+    example: `<ChatSidebarLayout
+  open={open}
+  onOpenChange={setOpen}
+  floatingTrigger={
+    <ChatSidebarFloatingTrigger
+      onOpen={() => setOpen(true)}
+      onNewChat={handleNew}
+      statusSummary={{ needsApproval: 1, running: 1 }}
+    />
+  }
+  sidebar={
+    <ChatSidebar
+      onClose={() => setOpen(false)}
+      onNewChat={handleNew}
+      searchValue={query}
+      onSearchChange={setQuery}
+      filter={filter}
+      onFilterChange={setFilter}
+      filterCounts={counts}
+    >
+      <ChatSessionGroup id="ws-midou" title="midou-ui" variant="workspace" onNewInGroup={() => handleNew("midou-ui")}>
+        <ChatSessionItem id="s1" title="侧边栏组件设计" active status="running" meta="刚刚" onSelect={...} onRename={...} onTogglePin={...} onDelete={...} />
+      </ChatSessionGroup>
+    </ChatSidebar>
+  }
+>
+  {/* 主对话画布 */}
+</ChatSidebarLayout>`,
+    aiSnippet: "对话页左侧会话栏必用 <ChatSidebarLayout open onOpenChange floatingTrigger={<ChatSidebarFloatingTrigger />} sidebar={<ChatSidebar>...</ChatSidebar>}> 组合 ChatSessionGroup（variant=\"section|workspace\"）与 ChatSessionItem（status 5 态 + onRename 原地重命名 + Portal 菜单二次确认删除）。默认横向双键悬浮锚点与可拖拽调宽（220–340px）。",
+    featured: true,
+  },
+  {
     id: "ai-indicators",
     name: "ThinkingIndicator / ResourceMeter / Sparkline",
     title: "AI 推理指示与资源条",
