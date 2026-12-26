@@ -44,15 +44,15 @@ export function Root({ children }: { children: React.ReactNode }) {
 | `--accent-fill` | `bg-accent-fill` | `#f97316` | `#f97316` | 强调色填充主面（开关、进度条、主按钮） |
 | `--accent-soft` | `bg-accent-soft` | `color-mix(14%)` | `color-mix(18%)` | 柔和强调底色（选中项、soft 按钮） |
 | `--accent-line` | `border-accent-line` | `color-mix(34%)` | `color-mix(42%)` | 柔和强调描边 |
-| `--accent-ring` | `ring-accent-ring` | `color-mix(28%)` | `color-mix(34%)` | 键盘聚焦与输入框激活光环 |
+| `--accent-ring` | `ring-accent-ring` | `color-mix(28%)` | `color-mix(34%)` | 键盘聚焦光环 |
 | `--on-accent` | `text-on-accent` | `#ffffff` | `#1a0f08` | 主强调色按钮上的前景色（自动 WCAG 校准） |
 | `--good` | `text-good` | `#16a34a` | `#4ade80` | 成功、在线、健康状态 |
 | `--warn` | `text-warn` | `#d97706` | `#fbbf24` | 警告、高负载、降级状态 |
 | `--bad` | `text-bad` | `#dc2626` | `#f87171` | 错误、离线、危险操作 |
 | `--info` | `text-info` | `#2563eb` | `#60a5fa` | 提示信息、流式生成中状态 |
-| `--shadow-card` | — | `多层微光阴影` | `内高光 + 深层投影` | 标准卡片立体层次 |
-| `--shadow-control` | — | `轻量化控件阴影` | `顶部内高光 + 投影` | 次按钮与滑块手柄 |
-| `--shadow-float` | — | `弥散浮层阴影` | `深层玻璃浮层阴影` | Modal、Popover、MenuBarPanel |
+| `--shadow-card` | — | `无（平面边框）` | `顶部内高光` | 卡片层次（边框 + 内高光） |
+| `--shadow-control` | — | `无（平面控件）` | `顶部内高光` | 次按钮与滑块手柄内高光 |
+| `--shadow-float` | — | `无（边框分层）` | `顶部内高光` | Modal、Popover、MenuBarPanel 内高光 |
 | `--radius-card` | `rounded-card` | `14px` | `14px` | 卡片级统一圆角口径 |
 
 ## 3. 物理弹簧预设（springs）

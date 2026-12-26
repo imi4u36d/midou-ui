@@ -260,7 +260,7 @@
       "group": "accent",
       "lightValue": "color-mix(28%)",
       "darkValue": "color-mix(34%)",
-      "usage": "键盘聚焦与输入框激活光环"
+      "usage": "键盘聚焦光环"
     },
     {
       "name": "--on-accent",
@@ -305,23 +305,23 @@
     {
       "name": "--shadow-card",
       "group": "shadow",
-      "lightValue": "多层微光阴影",
-      "darkValue": "内高光 + 深层投影",
-      "usage": "标准卡片立体层次"
+      "lightValue": "无（平面边框）",
+      "darkValue": "顶部内高光",
+      "usage": "卡片层次（边框 + 内高光）"
     },
     {
       "name": "--shadow-control",
       "group": "shadow",
-      "lightValue": "轻量化控件阴影",
-      "darkValue": "顶部内高光 + 投影",
-      "usage": "次按钮与滑块手柄"
+      "lightValue": "无（平面控件）",
+      "darkValue": "顶部内高光",
+      "usage": "次按钮与滑块手柄内高光"
     },
     {
       "name": "--shadow-float",
       "group": "shadow",
-      "lightValue": "弥散浮层阴影",
-      "darkValue": "深层玻璃浮层阴影",
-      "usage": "Modal、Popover、MenuBarPanel"
+      "lightValue": "无（边框分层）",
+      "darkValue": "顶部内高光",
+      "usage": "Modal、Popover、MenuBarPanel 内高光"
     },
     {
       "name": "--radius-card",
