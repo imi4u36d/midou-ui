@@ -245,9 +245,9 @@ export function ComponentsPage({
 
         {/* 统一交互画布工作台（预览 / 代码 / 分屏 + 局部主题作用域 + 背景切换） */}
         {demoNode ? (
-          <section className="craft-frame overflow-hidden rounded-[20px]">
+          <section className="craft-frame rounded-[20px]">
             {/* 检验器工具栏 */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-well/40 px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-t-[20px] border-b border-line bg-well/40 px-4 py-2.5">
               <div className="flex items-center gap-2.5">
                 <Segmented<StageView>
                   size="sm"
@@ -336,7 +336,10 @@ export function ComponentsPage({
                   className={cx(
                     "relative p-5 sm:p-7 transition-colors",
                     stageBgClass,
-                    stageView === "split" && "xl:col-span-7",
+                    // 舞台不再 overflow 裁剪（弹层需逸出画布），圆角改由内部面板各自承担。
+                    stageView === "split"
+                      ? "xl:col-span-7 xl:rounded-bl-[20px]"
+                      : "rounded-b-[20px]",
                   )}
                 >
                   {stageAccent !== "global" ? (
@@ -356,7 +359,12 @@ export function ComponentsPage({
               ) : null}
 
               {stageView !== "preview" ? (
-                <div className={cx("p-3 sm:p-4", stageView === "split" && "xl:col-span-5")}>
+                <div
+                  className={cx(
+                    "rounded-b-[20px] p-3 sm:p-4",
+                    stageView === "split" && "xl:col-span-5 xl:rounded-bl-none",
+                  )}
+                >
                   <CodeBlock
                     code={active.example}
                     title={`${active.id}.tsx`}
