@@ -18,7 +18,6 @@ import { CommandPalette } from "./CommandPalette";
 
 const NAV_ITEMS: ReadonlyArray<{ id: RoutePage; label: string }> = [
   { id: "home", label: "概览" },
-  { id: "studio", label: "模拟 App" },
   { id: "components", label: "组件文档" },
   { id: "ai", label: "AI 指导" },
   { id: "tokens", label: "令牌与动效" },

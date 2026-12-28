@@ -23,7 +23,7 @@ src/
 metadata/                         # Single Source of Truth（文档、AI 产物、官网搜索共享数据源）
 scripts/generate-ai-docs.mjs      # 从 metadata/ 与 src/core/icon.tsx 自动生成 ai/ 与 site/public/
 ai/                               # 随 npm 包分发的 AI 指导文件（自动生成，勿手改）
-site/                             # 官方文档站 + MIMI Studio 真实模拟 App
+site/                             # 官方文档站
 ```
 
 ## 2. 铁律与红线

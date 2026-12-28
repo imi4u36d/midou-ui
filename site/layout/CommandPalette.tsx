@@ -57,7 +57,6 @@ export function CommandPalette({
   const items = useMemo<PaletteItem[]>(() => {
     const nav: PaletteItem[] = [
       { id: "nav-home", group: "快速跳转", title: "官网概览", subtitle: "精密光感工坊 & 活体 Bento", icon: "overview", onSelect: () => onNavigate("home") },
-      { id: "nav-studio", group: "快速跳转", title: "MIMI Studio（真实模拟 App）", subtitle: "完整可交互本地 AI 引擎桌面应用 + X-Ray 组件透视", icon: "sparkles", onSelect: () => onNavigate("studio") },
       { id: "nav-docs", group: "快速跳转", title: "组件文档中心", subtitle: "20 大组件族 · 实时预览 · Props API · Copy for AI", icon: "book", onSelect: () => onNavigate("components") },
       { id: "nav-ai", group: "快速跳转", title: "AI 指导中心", subtitle: "llms.txt · SKILL.md · Prompt 组装器 · 决策树", icon: "brain", onSelect: () => onNavigate("ai") },
       { id: "nav-tokens", group: "快速跳转", title: "设计令牌与物理实验室", subtitle: "7 套主题色 · 6 条弹簧曲线 · 77 枚图标", icon: "palette", onSelect: () => onNavigate("tokens") },

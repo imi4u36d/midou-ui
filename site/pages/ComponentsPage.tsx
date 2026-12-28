@@ -201,19 +201,6 @@ export function ComponentsPage({
               >
                 Copy for AI
               </Button>
-              {active.id === "composer" ||
-              active.id === "menubar-tray" ||
-              active.id === "charts" ||
-              active.id === "app-shell" ? (
-                <Button
-                  variant="soft"
-                  size="sm"
-                  icon="external"
-                  onClick={() => onNavigate("studio")}
-                >
-                  在模拟 App 中体验
-                </Button>
-              ) : null}
             </div>
           </div>
 

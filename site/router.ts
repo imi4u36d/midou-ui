@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-export type RoutePage = "home" | "studio" | "components" | "ai" | "tokens";
+export type RoutePage = "home" | "components" | "ai" | "tokens";
 
 export interface RouteState {
   page: RoutePage;
@@ -15,7 +15,6 @@ function parseHash(hash: string): RouteState {
   if (!clean) return { page: "home" };
   const [segment, ...rest] = clean.split("/");
   const param = rest.join("/") || undefined;
-  if (segment === "studio" || segment === "app") return { page: "studio", param };
   if (segment === "components" || segment === "docs") return { page: "components", param };
   if (segment === "ai" || segment === "llms") return { page: "ai", param };
   if (segment === "tokens" || segment === "motion" || segment === "icons") {
