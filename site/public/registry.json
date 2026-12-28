@@ -3,7 +3,7 @@
   "name": "midou-ui",
   "version": "0.4.5",
   "description": "Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库（AI-First）",
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-28",
   "install": {
     "command": "npm install midou-ui motion",
     "stylesheetImport": "import \"midou-ui/style.css\";",
@@ -1063,7 +1063,8 @@
       "whenToUse": [
         "2–5 个互斥选项且需要一眼可见时用 Segmented",
         "超过 5 项或空间紧凑时用 Select",
-        "选项需要按引擎 / 类别分组（如模型切换）时用 Select 的 groups"
+        "选项需要按引擎 / 类别分组（如模型切换）时用 Select 的 groups",
+        "工具栏内与 Ghost 原子（AttachButton / ComposerToggle）同排的辅助下拉用 Select 的 ghost，保持无框一致"
       ],
       "whenNotToUse": [
         "页面级多模块内容切换优先使用 Tabs",
@@ -1105,6 +1106,18 @@
           "type": "\"left\" | \"right\"",
           "defaultValue": "\"left\"",
           "description": "Select 弹层水平对齐，控件贴近容器右缘时用 \"right\""
+        },
+        {
+          "name": "ghost",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Select Ghost-first 无边框触发器：透明描边与底、悬停浮现轻中性底、展开克制着墨，与 Composer 工具栏 Ghost 原子（AttachButton / ComposerToggle）同构；工具栏内的辅助下拉用 true"
+        },
+        {
+          "name": "hideMenuScrollbar",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Select 隐藏弹层列表的可见滚动条；overflow-y 保留，滚轮 / 触控板仍可滚动。WKWebView 下内容未溢出也会因入场动画画出滚动条，用 true 压掉"
         },
         {
           "name": "variant",

@@ -206,6 +206,7 @@ useOverlayEscape(open, () => setOpen(false));
       "2–5 个互斥选项且需要一眼可见时用 Segmented",
       "超过 5 项或空间紧凑时用 Select",
       "选项需要按引擎 / 类别分组（如模型切换）时用 Select 的 groups",
+      "工具栏内与 Ghost 原子（AttachButton / ComposerToggle）同排的辅助下拉用 Select 的 ghost，保持无框一致",
     ],
     whenNotToUse: [
       "页面级多模块内容切换优先使用 Tabs",
@@ -218,6 +219,8 @@ useOverlayEscape(open, () => setOpen(false));
       { name: "size", type: "\"xs\" | \"sm\" | \"md\"", defaultValue: "\"md\"", description: "控件高度；Select xs=28px / sm=30px / md=34px，xs、sm 与 Composer 工具栏档位严格等高" },
       { name: "direction", type: "\"down\" | \"up\"", defaultValue: "\"down\"", description: "Select 弹层垂直方向，控件贴近视口底部（如 Composer）时用 \"up\"" },
       { name: "align", type: "\"left\" | \"right\"", defaultValue: "\"left\"", description: "Select 弹层水平对齐，控件贴近容器右缘时用 \"right\"" },
+      { name: "ghost", type: "boolean", defaultValue: "false", description: "Select Ghost-first 无边框触发器：透明描边与底、悬停浮现轻中性底、展开克制着墨，与 Composer 工具栏 Ghost 原子（AttachButton / ComposerToggle）同构；工具栏内的辅助下拉用 true" },
+      { name: "hideMenuScrollbar", type: "boolean", defaultValue: "false", description: "Select 隐藏弹层列表的可见滚动条；overflow-y 保留，滚轮 / 触控板仍可滚动。WKWebView 下内容未溢出也会因入场动画画出滚动条，用 true 压掉" },
       { name: "variant", type: "\"surface\" | \"well\"", defaultValue: "\"surface\"", description: "Segmented 槽位质感" },
     ],
     example: `<Segmented

@@ -156,6 +156,8 @@ export function Select<T extends string>({
   align = "left",
   className,
   menuWidth,
+  ghost = false,
+  hideMenuScrollbar = false,
 }: {
   value: T;
   /** 扁平选项列表；传入 `groups` 时以 `groups` 为准。 */
@@ -173,6 +175,13 @@ export function Select<T extends string>({
   align?: "left" | "right";
   className?: string;
   menuWidth?: number | string;
+  /** Ghost-first 无边框触发器：透明描边与底、悬停浮现轻中性底、展开克制着墨，
+   *  与 Composer 工具栏 Ghost 原子（AttachButton / ComposerToggle）同构；
+   *  工具栏内与 Ghost 原子同排的辅助下拉用 true。默认 false（带描边表面）。 */
+  ghost?: boolean;
+  /** 隐藏弹层列表的可见滚动条；overflow-y 保留，滚轮 / 触控板仍可滚动。
+   *  WKWebView 下内容未溢出也会因入场动画的尺寸重算画出滚动条，用 true 压掉。 */
+  hideMenuScrollbar?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
@@ -311,13 +320,22 @@ export function Select<T extends string>({
         aria-expanded={open}
         aria-haspopup="listbox"
         className={cx(
-          "inline-flex w-full cursor-pointer items-center justify-between gap-2 border bg-surface text-left text-ink shadow-[var(--shadow-control)] transition-[border-color,background-color] duration-150 outline-none hover:border-line-strong hover:bg-well/40 focus-visible:ring-[3px] focus-visible:ring-accent-ring dark:bg-white/[0.04] dark:hover:bg-white/[0.07]",
+          "inline-flex w-full cursor-pointer items-center justify-between gap-2 border text-left transition-[border-color,background-color] duration-150 outline-none focus-visible:ring-[3px] focus-visible:ring-accent-ring",
           size === "xs"
             ? "h-[28px] rounded-[8px] px-2 text-[11.5px]"
             : size === "sm"
               ? "h-[30px] rounded-[8px] px-2.5 text-[12px]"
               : "h-[34px] rounded-[9px] px-3 text-[13px]",
-          open ? "border-accent-line" : "border-line-strong/75",
+          // ghost 与 Composer 工具栏 Ghost 原子（AttachButton / ComposerToggle）同构：
+          // 透明描边与底、悬停浮现轻中性底，展开时克制着墨（极淡 accent 底）。
+          ghost
+            ? open
+              ? "border-transparent bg-[color-mix(in_oklab,var(--accent-fill)_11%,transparent)] text-ink hover:bg-[color-mix(in_oklab,var(--accent-fill)_17%,transparent)] dark:bg-[color-mix(in_oklab,var(--accent-fill)_16%,transparent)] dark:hover:bg-[color-mix(in_oklab,var(--accent-fill)_23%,transparent)]"
+              : "border-transparent bg-transparent text-ink2 hover:bg-[color-mix(in_oklab,var(--ink)_5.5%,transparent)] hover:text-ink dark:hover:bg-white/[0.07]"
+            : cx(
+                "bg-surface text-ink shadow-[var(--shadow-control)] hover:border-line-strong hover:bg-well/40 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]",
+                open ? "border-accent-line" : "border-line-strong/75",
+              ),
         )}
       >
         <span className="flex min-w-0 items-center gap-1.5">
@@ -351,7 +369,12 @@ export function Select<T extends string>({
       >
         <div
           role="listbox"
-          className="max-h-[240px] overflow-y-auto"
+          className={cx(
+            "max-h-[240px] overflow-y-auto",
+            // WKWebView 下内容未溢出也会因入场动画的尺寸重算画出滚动条；
+            // hideMenuScrollbar 压掉可见滚动条，overflow-y-auto 保留（滚轮 / 触控板仍可滚）。
+            hideMenuScrollbar && "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          )}
           style={menuWidth ? { width: menuWidth } : undefined}
           onMouseLeave={() => setHoveredIdx(selectedIndex >= 0 ? selectedIndex : null)}
         >

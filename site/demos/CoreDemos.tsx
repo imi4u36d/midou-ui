@@ -238,6 +238,7 @@ export function SelectionDemo() {
   const [range, setRange] = useState<"24h" | "7d" | "30d">("24h");
   const [engine, setEngine] = useState("metal");
   const [model, setModel] = useState("qwen36");
+  const [ghostEngine, setGhostEngine] = useState("metal");
   return (
     <div className="flex flex-wrap items-center gap-5">
       <Segmented
@@ -283,6 +284,18 @@ export function SelectionDemo() {
           },
         ]}
         menuWidth={236}
+      />
+      {/* ghost：工具栏内与 Ghost 原子同排的无框触发器 */}
+      <Select
+        ghost
+        value={ghostEngine}
+        onChange={setGhostEngine}
+        options={[
+          { value: "metal", label: "Apple Metal 3" },
+          { value: "cuda", label: "NVIDIA CUDA 12" },
+          { value: "vulkan", label: "Vulkan Compute" },
+          { value: "cpu", label: "CPU Fallback" },
+        ]}
       />
     </div>
   );
