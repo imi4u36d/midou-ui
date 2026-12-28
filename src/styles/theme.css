@@ -264,10 +264,13 @@
 }
 
 @layer base {
+  /* 不声明标准滚动条属性（scrollbar-width / scrollbar-color）：现代 WebKit
+     （WKWebView / Safari 18.2+）认它们就会把滚动容器切到系统标准滚动条路径，
+     本文件下面的 ::-webkit-scrollbar 胶囊在该路径下被整体忽略（配色取系统、
+     显隐随引擎设置），白胶囊/灰胶囊不一致即源于此。原因详见文件末尾组件级
+     滚动条一节；Firefox 非分发目标，落回默认滚动条。 */
   * {
     box-sizing: border-box;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--ink3) 34%, transparent) transparent;
   }
 
   button {
@@ -765,40 +768,6 @@ button.btn-primary:active:not(:disabled) {
   );
 }
 
-/* 菜单栏浮窗专用极细滚动条 */
-.tray-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
-}
-
-.tray-scroll::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-.tray-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.tray-scroll::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border-radius: 999px;
-}
-
-.tray-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--ink3);
-}
-
-/* ScrollArea 内层视口隐藏原生滚动条，由悬浮自定义轨道接管 */
-.scrollarea-viewport {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.scrollarea-viewport::-webkit-scrollbar {
-  display: none;
-}
-
 /* 代码块容器与轻量滚动条（供 CodeBlock 与站点共享） */
 .code-surface {
   background: color-mix(in oklab, var(--well) 90%, var(--canvas));
@@ -810,31 +779,68 @@ button.btn-primary:active:not(:disabled) {
   border-color: var(--line);
 }
 
-.code-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--ink3) 35%, transparent) transparent;
-}
+/* ——— 组件级滚动条：归入 components 层，且只写 ::-webkit-scrollbar ———
+   标准滚动条属性（scrollbar-width / scrollbar-color）不再声明：现代 WebKit
+   认它们就把滚动容器切到系统标准滚动条路径（配色取系统、显隐随引擎设置），
+   同文件与下游的 ::-webkit-scrollbar 胶囊在该路径下被整体忽略。只保留
+   ::-webkit-scrollbar 后 WebKit 系内核（WKWebView / WebKitGTK / WebView2）
+   恒走作者自定义胶囊，颜色随日/夜模式联动；Firefox 非分发目标，落回默认
+   滚动条（ScrollArea 视口除外，见下）。
 
-.code-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
+   归入 components 层：层外声明压过任何层内作者声明，下游应用（如 mimi）的
+   层内覆盖将压不住这些规则；归层后下游可用 utilities 等更高层按需覆盖。 */
+@layer components {
+  /* 菜单栏浮窗专用极细滚动条 */
+  .tray-scroll::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
 
-.code-scroll::-webkit-scrollbar-track,
-.code-scroll::-webkit-scrollbar-corner {
-  background: transparent;
-}
+  .tray-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-.code-scroll::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--ink3) 34%, transparent);
-  border-radius: 999px;
-  border: 1.5px solid transparent;
-  background-clip: padding-box;
-}
+  .tray-scroll::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 999px;
+  }
 
-.code-scroll::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklab, var(--ink2) 58%, transparent);
-  background-clip: padding-box;
+  .tray-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--ink3);
+  }
+
+  /* ScrollArea 内层视口隐藏原生滚动条，由悬浮自定义轨道接管；这里的
+     scrollbar-width: none 是隐藏意图（Firefox 同样生效），不涉配色风险。 */
+  .scrollarea-viewport {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollarea-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .code-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .code-scroll::-webkit-scrollbar-track,
+  .code-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .code-scroll::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--ink3) 34%, transparent);
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .code-scroll::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--ink2) 58%, transparent);
+    background-clip: padding-box;
+  }
 }
 
 /* ——— 减少动效 ——— */
