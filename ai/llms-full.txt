@@ -1,7 +1,7 @@
 # midou-ui v0.4.5 — Complete AI Reference (llms-full.txt)
 
 > Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库（AI-First）
-> 生成日期：2026-12-26
+> 生成日期：2026-12-28
 
 ## 1. 安装与根部启动（铁律）
 
@@ -236,7 +236,7 @@ useOverlayEscape(open, () => setOpen(false));
 - **分类**：`forms`
 - **导出符号**：`Select`, `Segmented`
 - **简介**：Select 使用 Popover 物理弹层与 keyboard 支持替代生硬的原生 select，支持 groups 分组选项；Segmented 内置共享 layoutId 弹性滑块。
-- **适用场景**：2–5 个互斥选项且需要一眼可见时用 Segmented；超过 5 项或空间紧凑时用 Select；选项需要按引擎 / 类别分组（如模型切换）时用 Select 的 groups
+- **适用场景**：2–5 个互斥选项且需要一眼可见时用 Segmented；超过 5 项或空间紧凑时用 Select；选项需要按引擎 / 类别分组（如模型切换）时用 Select 的 groups；工具栏内与 Ghost 原子（AttachButton / ComposerToggle）同排的辅助下拉用 Select 的 ghost，保持无框一致
 - **不适用场景**：页面级多模块内容切换优先使用 Tabs；避免使用原生 <select>
 - **核心 Props**：
   - `value / onChange` (`T / (v: T) => void`, required): 泛型受控值
@@ -245,6 +245,8 @@ useOverlayEscape(open, () => setOpen(false));
   - `size` (`"xs" | "sm" | "md"`, default: `"md"`): 控件高度；Select xs=28px / sm=30px / md=34px，xs、sm 与 Composer 工具栏档位严格等高
   - `direction` (`"down" | "up"`, default: `"down"`): Select 弹层垂直方向，控件贴近视口底部（如 Composer）时用 "up"
   - `align` (`"left" | "right"`, default: `"left"`): Select 弹层水平对齐，控件贴近容器右缘时用 "right"
+  - `ghost` (`boolean`, default: `false`): Select Ghost-first 无边框触发器：透明描边与底、悬停浮现轻中性底、展开克制着墨，与 Composer 工具栏 Ghost 原子（AttachButton / ComposerToggle）同构；工具栏内的辅助下拉用 true
+  - `hideMenuScrollbar` (`boolean`, default: `false`): Select 隐藏弹层列表的可见滚动条；overflow-y 保留，滚轮 / 触控板仍可滚动。WKWebView 下内容未溢出也会因入场动画画出滚动条，用 true 压掉
   - `variant` (`"surface" | "well"`, default: `"surface"`): Segmented 槽位质感
 
 ```tsx
