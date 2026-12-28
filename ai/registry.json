@@ -13,7 +13,7 @@
   "counts": {
     "categories": 7,
     "componentDocs": 44,
-    "exportedSymbols": 88,
+    "exportedSymbols": 87,
     "icons": 77,
     "accentPresets": 7,
     "springs": 6,
@@ -691,8 +691,7 @@
       "exports": [
         "Button",
         "IconButton",
-        "CopyButton",
-        "Spinner"
+        "CopyButton"
       ],
       "tags": [
         "纯文字",
@@ -1021,7 +1020,12 @@
           "name": "clearable / onClear",
           "type": "boolean / () => void",
           "defaultValue": "false",
-          "description": "有值时显示清空按钮"
+          "description": "有值时显示清空按钮（非受控模式清空会派发 input 事件）"
+        },
+        {
+          "name": "className / containerClassName / inputClassName",
+          "type": "string",
+          "description": "className 与 containerClassName 作用于根节点；inputClassName 作用于内部 <input>"
         },
         {
           "name": "shortcut / loading (SearchInput)",
@@ -1089,6 +1093,11 @@
           "type": "boolean",
           "defaultValue": "false",
           "description": "错误红框与 aria-invalid"
+        },
+        {
+          "name": "className / containerClassName / textareaClassName",
+          "type": "string",
+          "description": "className 与 containerClassName 作用于根节点；textareaClassName 作用于内部 <textarea>"
         }
       ],
       "example": "<Textarea\n  rows={2}\n  autoResize\n  maxRows={6}\n  showCount\n  maxLength={200}\n  placeholder=\"请输入内容…\"\n/>",

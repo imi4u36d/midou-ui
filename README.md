@@ -1,12 +1,12 @@
 # midou-ui
 
-**面向本地 AI 引擎与桌面工具的多主题、物理动效、AI-First React 19 + Tailwind v4 组件库。**
+**简约、多主题、物理动效的通用 React 19 + Tailwind v4 组件库。**
 
-- **AI-First 零幻觉交付**：随 npm 包与官网同步分发 `llms.txt`、`llms-full.txt`、`registry.json`、`SKILL.md` 与 Cursor Rules，让 Claude Code / Cursor / Antigravity / Codex 一次读取即可准确组合组件。
+- **聚焦通用组件**：提供 7 大分类、44 组独立文档与可自由组合的通用原子，覆盖纯文字 / 图标+文字 / 纯图标 / 分段标题分组 / 可搜索 / 半选态 / 刻度标记等高频变体参数。
 - **7 套 WCAG 校准主题色**：内置 `ember` / `cobalt` / `emerald` / `violet` / `rose` / `cyan` / `graphite`，支持日间 / 夜间 / 跟随系统、`data-accent` 局部嵌套作用域与自定义品牌色覆盖。
-- **统一物理弹簧动效**：基于 `motion/react` 封装 6 条弹簧曲线（`tactile` / `snappy` / `smooth` / `popover` / `gentle` / `bouncy`），涵盖共享元素滑动指示器、聚光卡片、流光边框、流式打字与浮层进出场，完整尊重 `prefers-reduced-motion`。
-- **零额外图表依赖**：自带纯 SVG 物理动效 `AreaChart`、`BarChart`、`DonutChart`、`RadialGauge`、`MiniRing`、`HeatmapChart`。
-- **开箱即用样式**：`midou-ui/style.css` 包含全部设计令牌与组件类，使用方无需额外配置 Tailwind。
+- **统一物理弹簧动效**：基于 `motion/react` 封装 6 条弹簧曲线（`tactile` / `snappy` / `smooth` / `popover` / `gentle` / `bouncy`），完整尊重 `prefers-reduced-motion`。
+- **零额外图表依赖**：自带纯 SVG 物理动效 `AreaChart`、`BarChart`、`DonutChart`、`RadialGauge`、`MiniRing`、`Sparkline`、`HeatmapChart`。
+- **开箱即用样式与 AI 文档**：`midou-ui/style.css` 包含全部设计令牌与组件类，无需额外配置 Tailwind；随 npm 包分发 `llms.txt`、`llms-full.txt`、`registry.json`、`SKILL.md` 与 Cursor Rules。
 
 ## 安装与快速开始
 
@@ -20,15 +20,15 @@ import { MidouProvider, AccentPicker, Toaster, toast, Button, Pill } from "midou
 
 export function App() {
   return (
-    <MidouProvider defaultAccent="cobalt" defaultMode="dark">
+    <MidouProvider defaultAccent="cobalt" defaultMode="light">
       <AccentPicker showLabels />
       <Pill tone="good" dot pulse>运行中</Pill>
       <Button
         variant="primary"
         icon="sparkles"
-        onClick={() => toast.success("模型已就绪", "Qwen3-32B · 48.6 tok/s")}
+        onClick={() => toast.success("保存成功", "配置已同步")}
       >
-        加载模型
+        保存配置
       </Button>
       <Toaster />
     </MidouProvider>
@@ -43,33 +43,32 @@ export function App() {
 | 资源 | 包内路径 | 适用场景 |
 | --- | --- | --- |
 | 精炼索引 | `midou-ui/llms.txt` | AI 快速建立组件库心智模型 |
-| 完整知识库 | `midou-ui/llms-full.txt` | 单文件包含全量 Props、77 枚图标、选型决策树与配方 |
+| 完整知识库 | `midou-ui/llms-full.txt` | 单文件包含全量 Props、77 枚图标、选型决策树与通用配方 |
 | 结构化元数据 | `midou-ui/registry.json` | RAG、MCP 工具与自动化校验 |
 | Agent Skill | `midou-ui/skill` | 直接挂载到 Antigravity / Claude Code / Codex |
 | Cursor Rules | `node_modules/midou-ui/ai/cursor-rules.mdc` | 复制到下游项目 `.cursor/rules/` |
 
 在本仓库内协作开发组件请先阅读 [AGENTS.md](./AGENTS.md)。
 
-## 组件家族总览
+## 通用组件总览
 
-| 领域 | 导出组件 |
+| 分类 | 核心导出 |
 | --- | --- |
-| 主题与核心 | `MidouProvider` `ThemeProvider` `useTheme` `AccentPicker` `ACCENT_PRESETS` `Icon` `ICON_NAMES` `springs` `easings` `durations` |
-| 基础原子 | `Button` `IconButton` `CopyButton` `Spinner` `Kbd` `Skeleton` |
-| 表单与控制 | `Input` `SearchInput` `Textarea` `Select` `Slider` `Switch` `Checkbox` `Segmented` `Field` |
-| 布局与卡片 | `Card` `CardHeader` `CardContent` `CardFooter` `StatCard` `SettingsGroup` `Callout` `AppShell` `SidebarNav` `Toolbar` `SplitPane` `Grid` `GridItem` `Divider` `Tabs` `TabPanel` |
-| 浮层与反馈 | `Modal` `Drawer` `Popover` `Tooltip` `MenuItem` `MenuDivider` `MenuLabel` `Collapsible` `Empty` `Toaster` `toast` `useToast` |
-| 数据展示 | `Pill` `Tag` `Metric` `Progress` `PulseDot` `SectionHeader` `Row` `MarqueeText` `SwitcherList` |
-| 物理动效 | `Reveal` `StaggerList` `StaggerItem` `AnimatedNumber` `SpotlightCard` `Magnetic` `MorphPill` `GlowFrame` `StreamingText` |
-| AI 与对话输入 | `Composer` `SendButton` `AttachButton` `VoiceButton` `ComposerToggle` `ReasoningPicker` `ModelTrigger` `AttachmentChip` `ThinkingIndicator` `ResourceMeter` `Sparkline` |
-| 数据图表 | `AreaChart` `BarChart` `DonutChart` `RadialGauge` `MiniRing` `HeatmapChart` |
-| 菜单栏浮窗 | `MenuBarPanel` `TrayHeader` `TrayActionGrid` `TrayActionButton` `TrayTrendCard` `TrayMetricTile` `TraySessionList` `TraySessionRow` |
+| 基础原子 | `Button` `IconButton` `CopyButton` `Icon` `ICON_NAMES` `Kbd` `Divider` `Skeleton` |
+| 表单输入 | `Input` `SearchInput` `Field` `Textarea` `Select` `Switch` `Checkbox` `Slider` `Segmented` |
+| 布局与导航 | `Card` `CardHeader` `CardContent` `CardFooter` `StatCard` `SettingsGroup` `Tabs` `TabPanel` `SidebarNav` `Toolbar` `AppShell` `SplitPane` `Grid` `GridItem` `ScrollArea` |
+| 数据展示 | `Pill` `Tag` `PulseDot` `Metric` `Progress` `ResourceMeter` `Row` `SectionHeader` `SwitcherList` `MarqueeText` `Empty` |
+| 浮层与反馈 | `Modal` `Drawer` `Popover` `MenuItem` `MenuLabel` `MenuDivider` `Tooltip` `Collapsible` `Callout` `Toaster` `toast` `useToast` `Spinner` `ThinkingIndicator` |
+| 数据图表 | `AreaChart` `BarChart` `DonutChart` `RadialGauge` `MiniRing` `Sparkline` `HeatmapChart` |
+| 主题与动效 | `MidouProvider` `ThemeProvider` `useTheme` `AccentPicker` `ACCENT_PRESETS` `Reveal` `StaggerList` `StaggerItem` `AnimatedNumber` `SpotlightCard` `Magnetic` `MorphPill` `GlowFrame` `StreamingText` `springs` `easings` `durations` `useReducedMotionPreference` `usePresence` `useClickOutside` `useOverlayEscape` `cx` `copyText` |
+
+> **向下兼容**：历史 `0.4.x` 版本中的成套业务复合导出仍保留在包入口以确保零破坏，新页面推荐一律通过上述通用组件自由组合。
 
 ## 开发与构建
 
 ```bash
 npm install
-npm run dev          # 启动官网与 MIMI Studio 模拟 App（http://127.0.0.1:5174）
+npm run dev          # 启动组件文档与交互预览站（http://127.0.0.1:5174）
 npm run gen:ai       # 从 metadata/ 重新生成 ai/* 与 site/public/*
 npm run typecheck    # 全量 TypeScript 严格检查
 npm run build        # 生成 AI 文档 + 构建库（dist/）

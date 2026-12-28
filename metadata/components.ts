@@ -10,7 +10,7 @@ export const COMPONENTS: readonly ComponentDoc[] = [
     name: "Button",
     title: "按钮与复制动作",
     category: "foundations",
-    exports: ["Button", "IconButton", "CopyButton", "Spinner"],
+    exports: ["Button", "IconButton", "CopyButton"],
     tags: ["纯文字", "图标+文字", "纯图标", "右图标", "outline", "加载态", "胶囊", "通栏", "复制"],
     summary: "支持纯文字、左图标+文字、右图标+文字、纯图标（自动方形）、6 种语义变体、4 档尺寸及加载态的通用按钮族。",
     whenToUse: [
@@ -179,7 +179,8 @@ export const COMPONENTS: readonly ComponentDoc[] = [
       { name: "size (Input)", type: "\"xs\" | \"sm\" | \"md\" | \"lg\" | number", defaultValue: "\"md\"", description: "视觉高度档位（28/30/34/40px）；数字透传原生 size" },
       { name: "variant (Input)", type: "\"default\" | \"ghost\"", defaultValue: "\"default\"", description: "常规内凹输入框或无边框幽灵输入框" },
       { name: "icon / leading / trailing", type: "IconName / ReactNode / ReactNode", description: "前置图标或自定义前后缀内容（如域名、单位、按钮）" },
-      { name: "clearable / onClear", type: "boolean / () => void", defaultValue: "false", description: "有值时显示清空按钮" },
+      { name: "clearable / onClear", type: "boolean / () => void", defaultValue: "false", description: "有值时显示清空按钮（非受控模式清空会派发 input 事件）" },
+      { name: "className / containerClassName / inputClassName", type: "string", description: "className 与 containerClassName 作用于根节点；inputClassName 作用于内部 <input>" },
       { name: "shortcut / loading (SearchInput)", type: "string[] / boolean", description: "空值时右侧显示 Kbd 快捷键；loading 时替换为 Spinner" },
       { name: "required / description / layout (Field)", type: "boolean / ReactNode / \"vertical\" | \"horizontal\"", defaultValue: "\"vertical\"", description: "必填星号、底部辅助说明与标签排版方向" },
     ],
@@ -210,6 +211,7 @@ export const COMPONENTS: readonly ComponentDoc[] = [
       { name: "showCount", type: "boolean", defaultValue: "false", description: "右下角显示当前字数（配合 maxLength 显示 x/y）" },
       { name: "resizable", type: "boolean", defaultValue: "false", description: "允许用户手动纵向拖拽缩放高度" },
       { name: "error", type: "boolean", defaultValue: "false", description: "错误红框与 aria-invalid" },
+      { name: "className / containerClassName / textareaClassName", type: "string", description: "className 与 containerClassName 作用于根节点；textareaClassName 作用于内部 <textarea>" },
     ],
     example: `<Textarea
   rows={2}

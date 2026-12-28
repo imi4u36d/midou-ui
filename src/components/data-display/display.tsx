@@ -360,6 +360,15 @@ export function SectionHeader({
   );
 }
 
+const ROW_INTERACTIVE_SELECTOR =
+  'button, a[href], input, select, textarea, label, [role="button"], [role="switch"], [role="checkbox"], [role="combobox"], [role="listbox"], [role="tab"], [contenteditable="true"]';
+
+function isNestedInteractive(target: EventTarget | null, currentTarget: HTMLElement): boolean {
+  if (!(target instanceof Element)) return false;
+  const hit = target.closest(ROW_INTERACTIVE_SELECTOR);
+  return Boolean(hit && hit !== currentTarget && currentTarget.contains(hit));
+}
+
 export function Row({
   title,
   detail,
@@ -387,10 +396,18 @@ export function Row({
       role={clickable ? "button" : undefined}
       tabIndex={clickable ? 0 : undefined}
       aria-disabled={disabled || undefined}
-      onClick={clickable ? onClick : undefined}
+      onClick={
+        clickable
+          ? (event) => {
+              if (isNestedInteractive(event.target, event.currentTarget)) return;
+              onClick?.();
+            }
+          : undefined
+      }
       onKeyDown={
         clickable
           ? (event) => {
+              if (event.target !== event.currentTarget) return;
               if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
                 onClick?.();
