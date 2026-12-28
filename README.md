@@ -62,7 +62,7 @@ export function App() {
 | 数据图表 | `AreaChart` `BarChart` `DonutChart` `RadialGauge` `MiniRing` `Sparkline` `HeatmapChart` |
 | 主题与动效 | `MidouProvider` `ThemeProvider` `useTheme` `AccentPicker` `ACCENT_PRESETS` `Reveal` `StaggerList` `StaggerItem` `AnimatedNumber` `SpotlightCard` `Magnetic` `MorphPill` `GlowFrame` `StreamingText` `springs` `easings` `durations` `useReducedMotionPreference` `usePresence` `useClickOutside` `useOverlayEscape` `cx` `copyText` |
 
-> **向下兼容**：历史 `0.4.x` 版本中的成套业务复合导出仍保留在包入口以确保零破坏，新页面推荐一律通过上述通用组件自由组合。
+> **0.5.0 破坏性移除**：历史业务复合导出（Composer / ChatSidebar 对话套件与 MenuBar / Tray 菜单栏套件）已从包入口移除、不再向下兼容保留；需要这些界面的应用请用上述通用组件自由组合自建（下游参考实现：bowfin 已完成自持迁移 —— ChatComposerParts / ChatSidebarParts / PanelTrayParts）。
 
 ## 开发与构建
 
