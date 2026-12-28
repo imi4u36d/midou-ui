@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 wangzhuo
 
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 
 import { Icon, type IconName } from "../../core/icon";
 import { easings, omitMotionConflicts, springs } from "../../core/motion";
-import { cx } from "../../core/utils";
+import { cx, isNestedInteractive } from "../../core/utils";
 import { Metric, type Tone } from "../data-display/display";
 
 export type CardVariant =
@@ -46,18 +46,46 @@ export function Card({
   selected,
   className,
   children,
+  onClick,
+  onKeyDown,
+  role,
+  tabIndex,
   ...rest
 }: CardProps) {
+  const clickable = Boolean(onClick);
   const classes = cx(
     "rounded-[var(--radius-card)]",
     cardVariants[variant],
     cardPadding[padding],
     selected && "!border-accent-line",
+    clickable &&
+      "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
     className,
   );
 
+  const interactiveProps = clickable
+    ? {
+        role: role ?? "button",
+        tabIndex: tabIndex ?? 0,
+        onClick: (event: MouseEvent<HTMLDivElement>) => {
+          if (isNestedInteractive(event.target, event.currentTarget)) return;
+          onClick?.(event);
+        },
+        onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
+          onKeyDown?.(event);
+          if (event.defaultPrevented || event.target !== event.currentTarget) return;
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.currentTarget.click();
+          }
+        },
+      }
+    : { role, tabIndex, onKeyDown };
+
   if (variant === "interactive") {
-    const safeProps = omitMotionConflicts(rest as Record<string, unknown>);
+    const safeProps = omitMotionConflicts(
+      { ...rest, ...interactiveProps } as Record<string, unknown>,
+    );
     return (
       <motion.div
         whileHover={{ y: -2 }}
@@ -72,7 +100,7 @@ export function Card({
   }
 
   return (
-    <div className={classes} {...rest}>
+    <div className={classes} {...rest} {...interactiveProps}>
       {children}
     </div>
   );

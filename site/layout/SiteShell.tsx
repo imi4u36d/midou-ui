@@ -4,7 +4,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { version as pkgVersion } from "../../package.json";
 
-import { Icon, IconButton, Kbd, cx, useTheme } from "../../src";
+import { Button, IconButton, Kbd, Tag, Toolbar, useTheme } from "../../src";
 import type { RoutePage } from "../router";
 import { CommandPalette } from "./CommandPalette";
 
@@ -48,60 +48,61 @@ export function SiteShell({
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <header className="sticky top-0 z-40 h-[52px] border-b border-line bg-canvas/90 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-[1320px] items-center justify-between gap-4 px-4 sm:px-6">
-          {/* 左：品牌 + 版本 + 导航 */}
-          <div className="flex min-w-0 items-center gap-6">
-            <button
-              type="button"
+      <Toolbar
+        sticky
+        glass
+        surface="canvas"
+        height={52}
+        maxWidth={1320}
+        className="z-40"
+        left={
+          <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => onNavigate("home")}
-              className="flex shrink-0 cursor-pointer items-center gap-2 text-left transition-opacity hover:opacity-80"
+              className="!gap-2 !px-1 hover:!bg-transparent hover:opacity-80"
             >
-              <span className="h-2.5 w-2.5 rounded-[3px] bg-accent-fill" />
+              <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-accent-fill" />
               <span className="text-[14px] font-semibold tracking-tight text-ink">
                 midou-ui
               </span>
-              <span className="hidden rounded-[5px] border border-line bg-well px-1.5 py-px font-mono text-[10px] text-ink3 sm:inline">
-                v{pkgVersion}
-              </span>
-            </button>
+              <Tag className="hidden sm:inline-flex">v{pkgVersion}</Tag>
+            </Button>
 
             <nav aria-label="主导航" className="no-scrollbar flex items-center gap-1 overflow-x-auto">
-              {NAV_ITEMS.map((item) => {
-                const active = page === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => onNavigate(item.id)}
-                    className={cx(
-                      "h-[28px] shrink-0 cursor-pointer rounded-[7px] px-2.5 text-[12.5px] font-medium whitespace-nowrap transition-colors",
-                      active
-                        ? "bg-well text-ink"
-                        : "text-ink2 hover:bg-well/60 hover:text-ink",
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
+              {NAV_ITEMS.map((item) => (
+                <Button
+                  key={item.id}
+                  variant="ghost"
+                  size="sm"
+                  active={page === item.id}
+                  aria-current={page === item.id ? "page" : undefined}
+                  onClick={() => onNavigate(item.id)}
+                  className="!h-[28px] !px-2.5 !text-[12.5px]"
+                >
+                  {item.label}
+                </Button>
+              ))}
             </nav>
           </div>
-
-          {/* 右：搜索 + 明暗切换 + GitHub */}
+        }
+        right={
           <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
+            <Button
+              variant="outline"
+              size="sm"
+              icon="search"
+              iconWeight="regular"
               aria-label="搜索组件或命令"
-              className="inline-flex h-[28px] cursor-pointer items-center gap-2 rounded-[7px] border border-line bg-surface px-2.5 text-[12px] text-ink3 transition-colors hover:border-line-strong hover:text-ink2"
+              onClick={() => setPaletteOpen(true)}
+              className="!h-[28px] !gap-2 !border-line bg-surface !px-2.5 !text-[12px] !font-normal !text-ink3 hover:!border-line-strong hover:!bg-surface hover:!text-ink2"
             >
-              <Icon name="search" size={12.5} weight="regular" />
               <span className="hidden sm:inline">搜索…</span>
               <span className="hidden md:inline-flex">
                 <Kbd keys={["⌘", "K"]} size="xs" />
               </span>
-            </button>
+            </Button>
 
             <IconButton
               icon={resolvedMode === "dark" ? "sun" : "moon"}
@@ -111,18 +112,19 @@ export function SiteShell({
               onClick={() => setMode(resolvedMode === "dark" ? "light" : "dark")}
             />
 
-            <a
+            <Button
+              variant="ghost"
+              size="iconSm"
               href="https://github.com/imi4u36d/midou-ui"
               target="_blank"
               rel="noreferrer"
               aria-label="GitHub: imi4u36d/midou-ui"
-              className="inline-flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-[7px] text-ink2 transition-colors hover:bg-well/70 hover:text-ink"
             >
               <GitHubMark size={15} />
-            </a>
+            </Button>
           </div>
-        </div>
-      </header>
+        }
+      />
 
       <main className="mx-auto w-full max-w-[1320px] px-4 py-8 sm:px-6">
         {children}

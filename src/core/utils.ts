@@ -55,3 +55,16 @@ export function focusableElements(root: HTMLElement): HTMLElement[] {
       element.getClientRects().length > 0,
   );
 }
+
+const NESTED_INTERACTIVE_SELECTOR =
+  'button, a[href], input, select, textarea, label, [role="button"], [role="switch"], [role="checkbox"], [role="combobox"], [role="listbox"], [role="tab"], [contenteditable="true"]';
+
+/// 判断事件目标是否落在容器内部嵌套的交互控件上，避免外层点击误触发。
+export function isNestedInteractive(
+  target: EventTarget | null,
+  currentTarget: HTMLElement,
+): boolean {
+  if (!(target instanceof Element)) return false;
+  const hit = target.closest(NESTED_INTERACTIVE_SELECTOR);
+  return Boolean(hit && hit !== currentTarget && currentTarget.contains(hit));
+}

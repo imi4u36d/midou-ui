@@ -105,6 +105,9 @@ export function Root({ children }: { children: React.ReactNode }) {
   - `loading / loadingText` (`boolean / ReactNode`, default: `false`): 显示旋转 Spinner 并自动禁用；loadingText 可选替换加载中文案
   - `pill` (`boolean`, default: `false`): 胶囊圆角外观
   - `fullWidth` (`boolean`, default: `false`): 撑满父容器宽度
+  - `active` (`boolean`, default: `false`): 导航/筛选激活态（ghost→浅底、outline/secondary→强调浅底描边、soft→加深强调底）
+  - `badge` (`ReactNode`): 紧随文案后的计数或角标（如分类数量）
+  - `href / target / rel` (`string`): 传入 href 时渲染为语义 <a> 标签并自动过滤 button 专属属性
   - `label (IconButton)` (`string`, required): 纯图标按钮无障碍名称与 title 提示
   - `text / label / copiedLabel / variant (CopyButton)` (`string / string / string / ButtonVariant`, default: `"ghost"`): 待复制文本、按钮文案、成功文案与按钮变体
 
@@ -468,9 +471,11 @@ export function Root({ children }: { children: React.ReactNode }) {
 - **适用场景**：多页面应用或设置中心左侧导航菜单
 - **不适用场景**：页面内 2–4 个子视图切换请使用 Tabs
 - **核心 Props**：
-  - `groups` (`SidebarNavGroup[]`, required): 导航分组（item 含 key / label / icon? / badge? / dotTone? / disabled?）
+  - `groups` (`SidebarNavGroup[]`, required): 导航分组（item 含 key / label / meta? / icon? / badge? / dotTone? / disabled?）
   - `value / onChange` (`string / (key: string) => void`, required): 受控当前项 key
   - `collapsed` (`boolean`, default: `false`): 折叠为居中图标栏并自动附带 Tooltip
+  - `variant` (`"well" | "transparent"`, default: `"well"`): 内凹底色或透明融入背景（适合文档左侧栏）
+  - `compact` (`boolean`, default: `false`): 紧凑行高（30px），适配高密度目录导航
   - `header / footer` (`ReactNode`): 顶部与底部插槽
 
 ```tsx
@@ -491,8 +496,10 @@ export function Root({ children }: { children: React.ReactNode }) {
 - **适用场景**：工作台顶部标题栏、筛选栏或表格操作栏
 - **不适用场景**：复杂多行表单筛选请使用弹性 Grid 或 wrap 容器
 - **核心 Props**：
-  - `left / center / right` (`ReactNode`): 三段对齐插槽
+  - `left / center / right` (`ReactNode`): 三段对齐插槽（无 center 时 right 自动贴合内容宽）
   - `sticky / glass` (`boolean`, default: `false`): 吸顶定位与毛玻璃材质
+  - `maxWidth / height` (`number | string / number`, default: `— / 48`): 全宽外壳下居中限宽内容容器与自定义工具栏高度
+  - `surface` (`"surface" | "canvas"`, default: `"surface"`): 非毛玻璃模式下的表面背景层级
 
 ```tsx
 <Toolbar left={<strong>工作区</strong>} right={<Button size="sm" variant="primary">新建</Button>} />
@@ -580,6 +587,25 @@ export function Root({ children }: { children: React.ReactNode }) {
 
 ---
 
+### Breadcrumb — 面包屑导航
+- **分类**：`layout`
+- **导出符号**：`Breadcrumb`
+- **能力标签**：层级路径 / 语义化 nav/ol / aria-current / 图标 / 自定义分隔符
+- **简介**：使用语义化 <nav><ol><li> 构建的层级路径导航，末项或 active 项自动标注 aria-current="page"。
+- **适用场景**：文档详情页、多层设置页或文件目录顶部路径指示
+- **不适用场景**：同级视图切换请使用 Tabs 或 Segmented
+- **核心 Props**：
+  - `items` (`BreadcrumbItem[]`, required): 路径节点（label / icon? / onClick? / href? / active?）
+  - `separator` (`ReactNode`, default: `"/"`): 层级分隔符（字符串或 Icon）
+  - `size` (`"sm" | "md"`, default: `"md"`): 字号与间距档位
+  - `ariaLabel` (`string`, default: `"Breadcrumb"`): 导航容器无障碍标签
+
+```tsx
+<Breadcrumb items={[{ label: "组件", onClick: () => {} }, { label: "布局与导航" }, { label: "Breadcrumb" }]} />
+```
+
+---
+
 ### Pill / Tag / PulseDot — 状态胶囊、标签与脉动点
 - **分类**：`data-display`
 - **导出符号**：`Pill`, `Tag`, `PulseDot`
@@ -592,6 +618,7 @@ export function Root({ children }: { children: React.ReactNode }) {
   - `size` (`"sm" | "md"`, default: `Pill: "md" / Tag: "sm"`): 尺寸档位
   - `icon` (`IconName`): 前置语义图标
   - `dot / pulse (Pill)` (`boolean`): 前置圆点与呼吸动画
+  - `onClick (Tag)` (`() => void`): 点击标签动作；与 onRemove 同传时拆分为两个同级按钮避免嵌套
   - `onRemove / removeLabel` (`() => void / string`): 传入即渲染可点击移除按钮
   - `color / size / active (PulseDot)` (`string / number / boolean`): 脉动点颜色、直径与启停
 
@@ -721,6 +748,65 @@ export function Root({ children }: { children: React.ReactNode }) {
 
 ---
 
+### Table — 数据表格
+- **分类**：`data-display`
+- **导出符号**：`Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableEmpty`
+- **能力标签**：紧凑密度 / 斑马纹 / 吸顶表头 / 可点击行 / 选中态 / 空状态 / 嵌入 Card
+- **简介**：轻量语义化表格家族，支持 sm/md 密度、斑马纹、吸顶表头、横向滚动、嵌套控件安全的可点击行与无外框嵌入 Card。
+- **适用场景**：API 参数表、令牌表、决策矩阵或结构化列表展示；嵌入 <Card padding="none"> 时传入 bordered={false} 避免双层边框
+- **不适用场景**：单行键值对配置列表优先使用 SettingsGroup + Row
+- **核心 Props**：
+  - `size` (`"sm" | "md"`, default: `"md"`): 单元格密度与字号
+  - `bordered` (`boolean`, default: `true`): 是否自带圆角边框与表面背景
+  - `striped / stickyHeader` (`boolean`, default: `false`): 偶数行斑马纹 / 纵向滚动吸顶表头
+  - `maxHeight / caption` (`number | string / ReactNode`): 最大高度与表格说明
+  - `interactive / selected / onClick (TableRow)` (`boolean / boolean / fn`): 悬停高亮、选中态与过滤嵌套控件的安全点击/键盘激活
+  - `align / width / mono / nowrap / muted (TableHead/TableCell)` (`string / number|string / boolean`): 对齐、列宽、等宽字体、不换行与次要色
+  - `colSpan / icon / title / detail / action (TableEmpty)` (`number / IconName / ReactNode`): 内置 Empty sm 占位行
+
+```tsx
+<Table striped>
+  <TableHeader>
+    <TableRow>
+      <TableHead>名称</TableHead>
+      <TableHead align="right">状态</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow interactive onClick={() => {}}>
+      <TableCell mono>midou-ui</TableCell>
+      <TableCell align="right"><Pill tone="good" size="sm">稳定</Pill></TableCell>
+    </TableRow>
+  </TableBody>
+</Table>
+```
+
+---
+
+### CodeBlock — 代码块与命令条
+- **分类**：`data-display`
+- **导出符号**：`CodeBlock`
+- **能力标签**：语法高亮 / 行号 / 一键复制 / 单行命令 / compact / 暗色适配
+- **简介**：零依赖语义 Token 语法高亮代码块，同时支持多行代码展示（含标题、行号、滚动限高、复制）与 compact 单行命令模式。
+- **适用场景**：展示安装命令、import 语句或单行 shell 指令（compact + prefix="$"）；展示组件示例代码、配置文件或 Prompt 文本
+- **不适用场景**：需要实时编辑代码的场景请使用专业代码编辑器
+- **核心 Props**：
+  - `code` (`string`, required): 源码或单行命令字符串
+  - `language / title` (`string`, default: `"tsx" / —`): 语言标识与头部标题
+  - `showLineNumbers` (`boolean`, default: `true`): 是否显示行号
+  - `copyable / copyLabel / copiedLabel` (`boolean / string`, default: `true`): 内置 CopyButton 与复制文案
+  - `compact / prefix` (`boolean / ReactNode`, default: `false`): 单行命令条模式与可选前缀（如 "$"）
+  - `maxHeight` (`number | string`, default: `420`): 多行模式最大滚动高度
+
+```tsx
+<div className="space-y-3">
+  <CodeBlock compact prefix="$" code="npm install midou-ui motion" />
+  <CodeBlock title="App.tsx" code={`import { Button } from "midou-ui";`} />
+</div>
+```
+
+---
+
 ### Modal — 模态对话框
 - **分类**：`overlays`
 - **导出符号**：`Modal`
@@ -760,6 +846,26 @@ export function Root({ children }: { children: React.ReactNode }) {
 <Drawer open={open} onClose={() => setOpen(false)} side="right" size="md" title="属性详情">
   面板内容
 </Drawer>
+```
+
+---
+
+### CommandPalette — 命令面板
+- **分类**：`overlays`
+- **导出符号**：`CommandPalette`
+- **能力标签**：⌘K / 键盘导航 / 分组检索 / 受控搜索 / 快捷键 / IME 安全
+- **简介**：通用 ⌘K 全局命令面板：支持受控/非受控搜索词、自定义过滤、分组列表、↑/↓ 自动跳过禁用项与 IME 安全 Escape 关闭。
+- **适用场景**：跨页面快速跳转、检索资源或集中触发全局快捷命令
+- **不适用场景**：表单内单字段下拉选择请使用 Select (searchable)
+- **核心 Props**：
+  - `open / onClose` (`boolean / () => void`, required): 受控开关与关闭回调
+  - `items` (`CommandItem[]`, required): 命令项（id / group / title / subtitle? / keywords? / icon? / shortcut? / badge? / disabled? / onSelect）
+  - `query / onQueryChange / filter` (`string / fn / fn`): 受控搜索词与自定义过滤函数
+  - `placeholder / emptyText / footer / ariaLabel` (`string / ReactNode`): 占位符、空状态、自定义底部提示与无障碍名称
+  - `maxWidth` (`number | string`, default: `560`): 面板最大宽度
+
+```tsx
+<CommandPalette open={open} onClose={() => setOpen(false)} items={items} placeholder="搜索命令…" />
 ```
 
 ---
@@ -1002,7 +1108,7 @@ toast.success("已保存", "偏好设置已同步");
   - `defaultMode / mode / onModeChange` (`"light" | "dark" | "system"`, default: `"light"`): 明暗模式
   - `defaultIconWeight` (`IconWeight`, default: `"duotone"`): 全局 Phosphor 图标字重
   - `applyToDocument` (`boolean`, default: `true`): false 时仅作用于局部容器
-  - `size / showLabels (AccentPicker)` (`"sm" | "md" / boolean`): 色点大小与是否展示中文名
+  - `value / size / showLabels (AccentPicker)` (`AccentTheme | null / "sm" | "md" / boolean`): 传 null 表示不选中任何色点；省略时自动跟随全局主题
 
 ```tsx
 <MidouProvider defaultAccent="cobalt" defaultMode="dark">

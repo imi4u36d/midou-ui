@@ -4,6 +4,7 @@
 import { useState } from "react";
 import {
   Button,
+  CodeBlock,
   Empty,
   MarqueeText,
   Metric,
@@ -16,6 +17,13 @@ import {
   Sparkline,
   Switch,
   SwitcherList,
+  Table,
+  TableBody,
+  TableCell,
+  TableEmpty,
+  TableHead,
+  TableHeader,
+  TableRow,
   Tag,
   toast,
 } from "../../src";
@@ -197,6 +205,99 @@ export function EmptyDemo() {
           title="没有匹配项"
           detail="尝试缩短关键词或清除筛选。"
           action={<Button size="xs" variant="secondary">清除筛选</Button>}
+        />
+      </DemoSection>
+    </div>
+  );
+}
+
+export function TableDemo() {
+  const [selectedId, setSelectedId] = useState("button");
+  const [showEmpty, setShowEmpty] = useState(false);
+  const rows = [
+    { id: "button", name: "Button", category: "基础原子", exports: 3, tone: "good" as const, status: "稳定" },
+    { id: "select", name: "Select", category: "表单输入", exports: 1, tone: "good" as const, status: "稳定" },
+    { id: "table", name: "Table", category: "数据展示", exports: 7, tone: "accent" as const, status: "新增" },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <DemoSection
+        title="交互行、选中态、斑马纹与空状态"
+        description="支持 sm/md 密度、stickyHeader、nested-interactive 点击保护与 TableEmpty。"
+      >
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Button size="xs" variant="outline" active={showEmpty} onClick={() => setShowEmpty((v) => !v)}>
+              {showEmpty ? "显示数据" : "模拟空状态"}
+            </Button>
+          </div>
+          <Table striped>
+            <TableHeader>
+              <TableRow>
+                <TableHead>组件</TableHead>
+                <TableHead>分类</TableHead>
+                <TableHead align="right">导出符号</TableHead>
+                <TableHead align="right">状态</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {showEmpty ? (
+                <TableEmpty
+                  colSpan={4}
+                  title="暂无匹配组件"
+                  detail="点击上方按钮恢复示例数据。"
+                  action={<Button size="xs" onClick={() => setShowEmpty(false)}>恢复数据</Button>}
+                />
+              ) : (
+                rows.map((r) => (
+                  <TableRow
+                    key={r.id}
+                    interactive
+                    selected={selectedId === r.id}
+                    onClick={() => setSelectedId(r.id)}
+                  >
+                    <TableCell mono className="font-semibold text-ink">{r.name}</TableCell>
+                    <TableCell muted>{r.category}</TableCell>
+                    <TableCell align="right" mono>{r.exports}</TableCell>
+                    <TableCell align="right">
+                      <Pill tone={r.tone} size="sm">{r.status}</Pill>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </DemoSection>
+    </div>
+  );
+}
+
+export function CodeBlockDemo() {
+  return (
+    <div className="space-y-4">
+      <DemoSection title="单行命令模式 (compact)" description="带可选前缀与一键复制，适合安装指令与 import 语句。">
+        <div className="space-y-2.5">
+          <CodeBlock compact prefix="$" code="npm install midou-ui motion" copyLabel="复制命令" copiedLabel="已复制" />
+          <CodeBlock compact code='import { Table, CodeBlock } from "midou-ui";' copyLabel="复制导入" copiedLabel="已复制" />
+        </div>
+      </DemoSection>
+      <DemoSection title="多行语法高亮与行号">
+        <CodeBlock
+          title="Example.tsx"
+          copyLabel="复制代码"
+          copiedLabel="已复制"
+          code={`import { Button, toast } from "midou-ui";
+
+export function SaveAction() {
+  // 语义 Token 高亮自动跟随明暗主题
+  return (
+    <Button variant="primary" onClick={() => toast.success("已保存")}>
+      保存配置
+    </Button>
+  );
+}`}
         />
       </DemoSection>
     </div>

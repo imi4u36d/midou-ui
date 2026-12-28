@@ -4,6 +4,7 @@
 import { useState } from "react";
 import {
   Button,
+  Card,
   Checkbox,
   CopyButton,
   Divider,
@@ -225,19 +226,20 @@ export function IconDemo() {
       </div>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 md:grid-cols-8">
         {filtered.map((name) => (
-          <button
+          <Card
             key={name}
-            type="button"
+            variant="interactive"
+            padding="none"
             onClick={() => {
               const jsx = `<Icon name="${name}" weight="${weight}" />`;
               void copyText(jsx);
               toast.success("已复制图标", jsx);
             }}
-            className="flex cursor-pointer flex-col items-center gap-1.5 rounded-[8px] border border-line bg-canvas px-2 py-2.5 text-ink2 transition-colors hover:border-accent-line hover:text-ink"
+            className="flex flex-col items-center gap-1.5 rounded-[8px] bg-canvas px-2 py-2.5 text-ink2 hover:border-accent-line hover:text-ink"
           >
             <Icon name={name} size={18} weight={weight} />
             <span className="max-w-full truncate font-mono text-[10px] text-ink3">{name}</span>
-          </button>
+          </Card>
         ))}
       </div>
     </DemoSection>

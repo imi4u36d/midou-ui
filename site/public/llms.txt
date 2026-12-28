@@ -15,12 +15,12 @@
 
 ## AI 上下文资源
 
-- [完整单文件知识库 (llms-full.txt)](./llms-full.txt): 包含全部 44 个通用组件文档、87 个核心符号、Props API、选型决策树、77 枚图标、4 套通用配方与反模式清单。
+- [完整单文件知识库 (llms-full.txt)](./llms-full.txt): 包含全部 48 个通用组件文档、97 个核心符号、Props API、选型决策树、77 枚图标、4 套通用配方与反模式清单。
 - [机器可读元数据 (registry.json)](./registry.json): 适合 RAG、MCP 工具与脚本检索。
 - [通用组合配方 (recipes.md)](./recipes.md): 工作台、仪表盘、表单设置与筛选浮层 TSX 示例。
 - [Agent Skill (SKILL.md)](./skills/midou-ui/SKILL.md): 可直接放入下游项目的 AI Skill。
 
-## 通用组件目录（7 分类 / 44 条目 / 87 符号）
+## 通用组件目录（7 分类 / 48 条目 / 97 符号）
 
 - **Button** — 按钮与复制动作 (`Button`, `IconButton`, `CopyButton`): 支持纯文字、左图标+文字、右图标+文字、纯图标（自动方形）、6 种语义变体、4 档尺寸及加载态的通用按钮族。
 - **Icon** — 语义图标 (`Icon`, `ICON_NAMES`): 封装 77 枚 Phosphor Icons 语义图标，全局响应 MidouProvider 的 iconWeight，并对加减箭头等极简线条自动回落 regular 避免脏色块。
@@ -42,6 +42,7 @@
 - **SplitPane** — 拖拽分栏 (`SplitPane`): 可拖拽调整比例的双栏分割容器，支持水平/垂直方向与双击分隔条恢复默认比例。
 - **Grid & GridItem** — 响应式网格 (`Grid`, `GridItem`): 基于内联 gridTemplateColumns 的轻量网格容器，支持固定列数、auto-fill 自适应列宽与 GridItem 跨列。
 - **ScrollArea** — 滚动容器 (`ScrollArea`): 保留原生惯性滚动物理的悬浮自定义滚动条容器，支持主题色联动、轨道跳转与动态边缘渐隐遮罩。
+- **Breadcrumb** — 面包屑导航 (`Breadcrumb`): 使用语义化 <nav><ol><li> 构建的层级路径导航，末项或 active 项自动标注 aria-current="page"。
 - **Pill / Tag / PulseDot** — 状态胶囊、标签与脉动点 (`Pill`, `Tag`, `PulseDot`): 用于状态、分类与属性标注的轻量徽标家族：Pill 为圆角状态胶囊，Tag 为等宽属性标签，PulseDot 为呼吸状态点。
 - **Metric** — 指标读数 (`Metric`): 紧凑清晰的等宽数值指标单元，支持标签、单位、涨跌徽标、实时脉动点与右侧 Sparkline 插槽。
 - **Progress & ResourceMeter** — 进度条与分段用量条 (`Progress`, `ResourceMeter`): Progress 兼容 0–1 小数、0–100 数值与自定义 max；ResourceMeter 用于展示多分类构成占比与图例。
@@ -49,8 +50,11 @@
 - **SwitcherList** — 分组切换列表 (`SwitcherList`): 内置分组头、图标、右侧元信息与共享 layoutId 弹簧选中背景的可切换列表组件。
 - **MarqueeText** — 溢出滚动文本 (`MarqueeText`): 平时以省略号截断，仅在文本确实溢出且用户悬浮时平滑往返滚动展示全文。
 - **Empty** — 空状态占位 (`Empty`): 列表无数据、搜索无结果或首次引导时的克制空状态占位，支持常规与紧凑尺寸。
+- **Table** — 数据表格 (`Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableEmpty`): 轻量语义化表格家族，支持 sm/md 密度、斑马纹、吸顶表头、横向滚动、嵌套控件安全的可点击行与无外框嵌入 Card。
+- **CodeBlock** — 代码块与命令条 (`CodeBlock`): 零依赖语义 Token 语法高亮代码块，同时支持多行代码展示（含标题、行号、滚动限高、复制）与 compact 单行命令模式。
 - **Modal** — 模态对话框 (`Modal`): 内置焦点陷阱、IME 安全 Escape 层级栈与柔和弹簧动画的居中对话框。
 - **Drawer** — 侧滑抽屉 (`Drawer`): 从右、左或底部滑出的无打扰详情面板，复用玻璃遮罩、Escape 栈与焦点管理。
+- **CommandPalette** — 命令面板 (`CommandPalette`): 通用 ⌘K 全局命令面板：支持受控/非受控搜索词、自定义过滤、分组列表、↑/↓ 自动跳过禁用项与 IME 安全 Escape 关闭。
 - **Popover & Menu** — 浮层与下拉菜单 (`Popover`, `MenuItem`, `MenuLabel`, `MenuDivider`): 轻量级玻璃浮层容器与菜单原语组合：支持分段标题 MenuLabel（含图标与右侧动作）、富菜单项 MenuItem（描述/徽标/快捷键/右图标）与分隔线。
 - **Tooltip** — 文字提示 (`Tooltip`): 轻量悬浮提示气泡，支持上下左右四方向定位、快捷键键帽、多行最大宽度与触发延迟。
 - **Collapsible** — 折叠面板 (`Collapsible`): 基于真实内容高度平滑展开/收起的折叠容器，常用于高级选项、详情说明或手风琴。

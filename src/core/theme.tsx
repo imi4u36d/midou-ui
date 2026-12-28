@@ -234,7 +234,8 @@ export function useTheme(): ThemeContextValue {
 }
 
 export interface AccentPickerProps {
-  value?: AccentTheme;
+  /** 传 null 表示不选中任何主题色点；省略时自动跟随最近的 MidouProvider。 */
+  value?: AccentTheme | null;
   onChange?: (accent: AccentTheme) => void;
   size?: "sm" | "md";
   showLabels?: boolean;
@@ -256,7 +257,7 @@ export function AccentPicker({
 }: AccentPickerProps) {
   const theme = useTheme();
   const groupId = useId();
-  const active = value ?? theme.accent;
+  const active = value === undefined ? theme.accent : value;
   const handleSelect = onChange ?? theme.setAccent;
   const isDark = theme.resolvedMode === "dark";
   const dotSize = size === "sm" ? 16 : 20;

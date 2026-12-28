@@ -20,6 +20,7 @@ import {
 } from "./FormsDemos";
 import {
   AppShellDemo,
+  BreadcrumbDemo,
   CardDemo,
   GridDemo,
   ScrollAreaDemo,
@@ -29,6 +30,7 @@ import {
   ToolbarDemo,
 } from "./LayoutDemos";
 import {
+  CodeBlockDemo,
   EmptyDemo,
   MarqueeTextDemo,
   MetricDemo,
@@ -36,10 +38,12 @@ import {
   ProgressDemo,
   RowDemo,
   SwitcherListDemo,
+  TableDemo,
 } from "./DataDisplayDemos";
 import {
   CalloutDemo,
   CollapsibleDemo,
+  CommandPaletteDemo,
   DrawerDemo,
   LoadingDemo,
   ModalDemo,
@@ -104,6 +108,8 @@ export function renderComponentDemo(id: string): ReactNode {
       return <GridDemo />;
     case "scroll-area":
       return <ScrollAreaDemo />;
+    case "breadcrumb":
+      return <BreadcrumbDemo />;
 
     // Data Display
     case "pill-tag":
@@ -120,12 +126,18 @@ export function renderComponentDemo(id: string): ReactNode {
       return <MarqueeTextDemo />;
     case "empty":
       return <EmptyDemo />;
+    case "table":
+      return <TableDemo />;
+    case "code-block":
+      return <CodeBlockDemo />;
 
     // Overlays & Feedback
     case "modal":
       return <ModalDemo />;
     case "drawer":
       return <DrawerDemo />;
+    case "command-palette":
+      return <CommandPaletteDemo />;
     case "popover":
       return <PopoverDemo />;
     case "tooltip":

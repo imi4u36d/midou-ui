@@ -93,6 +93,9 @@ export function Toolbar({
   right,
   sticky,
   glass,
+  maxWidth,
+  height = 48,
+  surface = "surface",
   className,
 }: {
   left?: ReactNode;
@@ -100,24 +103,53 @@ export function Toolbar({
   right?: ReactNode;
   sticky?: boolean;
   glass?: boolean;
+  maxWidth?: number | string;
+  height?: number;
+  surface?: "surface" | "canvas";
   className?: string;
 }) {
-  return (
-    <header
-      className={cx(
-        "flex h-[48px] shrink-0 items-center justify-between gap-3 border-b border-line px-4",
-        sticky && "sticky top-0 z-20",
-        glass
-          ? "bg-[color-mix(in_oklab,var(--canvas)_80%,transparent)] backdrop-blur-lg"
-          : "bg-surface",
-        className,
-      )}
-    >
+  const slots = (
+    <>
       <div className="flex min-w-0 flex-1 items-center gap-2">{left}</div>
       {center ? (
         <div className="flex shrink-0 items-center justify-center gap-2">{center}</div>
       ) : null}
-      <div className="flex min-w-0 flex-1 items-center justify-end gap-2">{right}</div>
+      <div
+        className={cx(
+          "flex items-center justify-end gap-2",
+          center ? "min-w-0 flex-1" : "shrink-0",
+        )}
+      >
+        {right}
+      </div>
+    </>
+  );
+
+  return (
+    <header
+      style={{ height }}
+      className={cx(
+        "shrink-0 border-b border-line",
+        maxWidth === undefined && "flex items-center justify-between gap-3 px-4",
+        sticky && "sticky top-0 z-20",
+        glass
+          ? "bg-[color-mix(in_oklab,var(--canvas)_84%,transparent)] backdrop-blur-lg"
+          : surface === "canvas"
+            ? "bg-canvas"
+            : "bg-surface",
+        className,
+      )}
+    >
+      {maxWidth !== undefined ? (
+        <div
+          className="mx-auto flex h-full w-full items-center justify-between gap-3 px-4 sm:px-6"
+          style={{ maxWidth }}
+        >
+          {slots}
+        </div>
+      ) : (
+        slots
+      )}
     </header>
   );
 }
@@ -186,6 +218,7 @@ export function GridItem({
 export interface SidebarNavItem {
   key: string;
   label: ReactNode;
+  meta?: ReactNode;
   icon?: IconName;
   badge?: ReactNode;
   dotTone?: Tone;
@@ -215,6 +248,8 @@ export function SidebarNav({
   value,
   onChange,
   collapsed = false,
+  variant = "well",
+  compact = false,
   header,
   footer,
   className,
@@ -223,16 +258,23 @@ export function SidebarNav({
   value: string;
   onChange: (key: string) => void;
   collapsed?: boolean;
+  variant?: "well" | "transparent";
+  compact?: boolean;
   header?: ReactNode;
   footer?: ReactNode;
   className?: string;
 }) {
   const navId = useId();
+  const isTransparent = variant === "transparent";
 
   return (
     <nav
       aria-label="Sidebar navigation"
-      className={cx("flex h-full w-full flex-col overflow-hidden bg-well/45 dark:bg-black/15", className)}
+      className={cx(
+        "flex h-full w-full flex-col overflow-hidden",
+        !isTransparent && "bg-well/45 dark:bg-black/15",
+        className,
+      )}
     >
       {header ? (
         <div className={cx("shrink-0 border-b border-line/70 py-3", collapsed ? "px-2" : "px-3")}>
@@ -240,9 +282,14 @@ export function SidebarNav({
         </div>
       ) : null}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2.5">
+      <div
+        className={cx(
+          "min-h-0 flex-1 overflow-y-auto",
+          isTransparent ? "py-1" : "px-2 py-2.5",
+        )}
+      >
         {groups.map((group, groupIdx) => (
-          <div key={group.key} className={cx(groupIdx > 0 && "mt-4")}>
+          <div key={group.key} className={cx(groupIdx > 0 && (compact ? "mt-3.5" : "mt-4"))}>
             {group.title && !collapsed ? (
               <div className="mb-1 px-2 text-[10.5px] font-medium tracking-[0.04em] text-ink3">
                 {group.title}
@@ -259,8 +306,13 @@ export function SidebarNav({
                     aria-current={active ? "page" : undefined}
                     onClick={() => onChange(item.key)}
                     className={cx(
-                      "relative flex h-[34px] w-full cursor-pointer items-center rounded-[9px] text-[12.5px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
-                      collapsed ? "justify-center px-0" : "gap-2.5 px-2.5",
+                      "relative flex w-full cursor-pointer items-center text-[12.5px] font-medium transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+                      compact ? "h-[30px] rounded-[7px]" : "h-[34px] rounded-[9px]",
+                      collapsed
+                        ? "justify-center px-0"
+                        : compact
+                          ? "gap-2 px-2.5"
+                          : "gap-2.5 px-2.5",
                       active
                         ? "text-accent"
                         : item.disabled
@@ -273,25 +325,40 @@ export function SidebarNav({
                         layoutId={`${navId}-active`}
                         transition={springs.smooth}
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-[9px] border border-accent-line/50 bg-accent-soft"
+                        className={cx(
+                          "pointer-events-none absolute inset-0 border border-accent-line/50 bg-accent-soft",
+                          compact ? "rounded-[7px]" : "rounded-[9px]",
+                        )}
                       />
                     ) : null}
-                    <span className="relative z-10 inline-flex shrink-0 items-center justify-center">
-                      {item.icon ? <Icon name={item.icon} size={17} /> : null}
-                      {item.dotTone && collapsed ? (
-                        <span
-                          className={cx(
-                            "absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full",
-                            navDotColor[item.dotTone],
-                          )}
-                        />
-                      ) : null}
-                    </span>
+                    {item.icon || (item.dotTone && collapsed) ? (
+                      <span className="relative z-10 inline-flex shrink-0 items-center justify-center">
+                        {item.icon ? <Icon name={item.icon} size={compact ? 14 : 17} /> : null}
+                        {item.dotTone && collapsed ? (
+                          <span
+                            className={cx(
+                              "absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full",
+                              navDotColor[item.dotTone],
+                            )}
+                          />
+                        ) : null}
+                      </span>
+                    ) : null}
                     {!collapsed ? (
                       <>
-                        <span className="relative z-10 min-w-0 flex-1 truncate text-left">
+                        <span
+                          className={cx(
+                            "relative z-10 text-left",
+                            item.meta !== undefined ? "shrink-0" : "min-w-0 flex-1 truncate",
+                          )}
+                        >
                           {item.label}
                         </span>
+                        {item.meta !== undefined ? (
+                          <span className="relative z-10 ml-auto min-w-0 truncate text-right text-[10.5px] font-normal text-ink3">
+                            {item.meta}
+                          </span>
+                        ) : null}
                         {item.dotTone ? (
                           <span
                             className={cx(
