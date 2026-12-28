@@ -12,7 +12,7 @@ export {
   Drawer,
   Empty,
 } from "./overlays";
-export type { TooltipSide, DrawerSide, DrawerSize } from "./overlays";
+export type { ModalSize, TooltipSide, DrawerSide, DrawerSize } from "./overlays";
 
 export { Toaster, toast, useToast } from "./toast";
 export type { ToastOptions, ToastAction, ToasterPosition } from "./toast";

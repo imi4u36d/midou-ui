@@ -46,7 +46,7 @@ export function useHashRoute() {
     } else {
       setRoute({ page, param });
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
   return { route, navigate };

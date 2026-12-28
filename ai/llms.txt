@@ -1,8 +1,8 @@
 # midou-ui (v0.4.6)
 
-> Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库（AI-First）
+> 简约、多主题、物理动效的通用 React 19 + Tailwind v4 组件库（聚焦可自由组合的基础与通用组件）。
 
-这是一个专为 **AI 编码助手零幻觉使用** 而设计的 React 19 + Tailwind v4 组件库。自带完整编译样式表、7 套 WCAG 校准主题色、6 条统一物理弹簧曲线与 77 枚 Phosphor 双色语义图标。
+自带完整编译样式表、7 套 WCAG 校准主题色、6 条统一物理弹簧曲线与 77 枚 Phosphor 语义图标。
 
 ## 快速开始铁律（必须遵守）
 
@@ -11,43 +11,65 @@
 3. 根组件必须包裹：`<MidouProvider defaultAccent="ember" defaultMode="dark"> ... <Toaster /> </MidouProvider>`
 4. 包名是 `midou-ui`（不是 `midou`），所有颜色必须使用语义 Token（如 `bg-canvas`、`bg-surface`、`bg-well`、`text-ink`、`text-ink2`、`border-line`、`bg-accent-fill`、`text-accent`）。
 5. 图标仅允许使用内置 77 个 `IconName` 之一（见 `llms-full.txt` 或 `registry.json`）。
+6. 优先用通用原子自由组合界面，不再新建成套业务绑定组件。
 
 ## AI 上下文资源
 
-- [完整单文件知识库 (llms-full.txt)](./llms-full.txt): 包含全部 111 个导出符号、Props API、选型决策树、77 枚图标、5 套页面配方与反模式清单。
+- [完整单文件知识库 (llms-full.txt)](./llms-full.txt): 包含全部 44 个通用组件文档、88 个核心符号、Props API、选型决策树、77 枚图标、4 套通用配方与反模式清单。
 - [机器可读元数据 (registry.json)](./registry.json): 适合 RAG、MCP 工具与脚本检索。
-- [页面组合配方 (recipes.md)](./recipes.md): 典型 AI 工作台、仪表盘、设置页与菜单栏托盘完整 TSX 示例。
-- [Agent Skill (SKILL.md)](./skills/midou-ui/SKILL.md): 可直接放入下游项目的 Antigravity / Claude Code / Codex Skill。
+- [通用组合配方 (recipes.md)](./recipes.md): 工作台、仪表盘、表单设置与筛选浮层 TSX 示例。
+- [Agent Skill (SKILL.md)](./skills/midou-ui/SKILL.md): 可直接放入下游项目的 AI Skill。
 
-## 组件族总览（22 族 / 111 符号）
+## 通用组件目录（7 分类 / 44 条目 / 88 符号）
 
-- **MidouProvider & Theme** (`MidouProvider`, `ThemeProvider`, `useTheme`, `AccentPicker`, `ACCENT_PRESETS`): 管理全局或局部容器的 7 套强调色、日/夜/跟随系统模式、减少动效偏好以及 Phosphor 全局图标字重。
-- **Icon** (`Icon`, `ICON_NAMES`): 封装 77 枚 Phosphor Icons 语义图标，默认 duotone 双色质感，并对加减乘除/箭头等极简线条自动回落 regular 以避免脏色块。
-- **springs & Hooks** (`springs`, `easings`, `durations`, `useReducedMotionPreference`, `usePresence`, `useClickOutside`, `useOverlayEscape`, `cx`, `copyText`): 统一物理弹簧参数（tactile / snappy / smooth / popover / gentle / bouncy）以及 IME 安全的浮层 Escape 栈、外部点击检测等工具。
-- **Button** (`Button`, `IconButton`, `CopyButton`, `Spinner`): 内置触感按压回弹、加载态无缝旋转过渡与 5 种语义变体的按钮家族，含方形图标按钮与一键复制按钮。
-- **Kbd & Skeleton** (`Kbd`, `Skeleton`): Kbd 用于呈现清晰的 macOS 风格组合快捷键；Skeleton 为异步加载提供柔和呼吸占位。
-- **Input / SearchInput / Textarea** (`Input`, `SearchInput`, `Textarea`, `Field`): 带内凹阴影、主题色焦点光环与错误态描边的表单输入原语，SearchInput 内置放大镜与动画清空按钮。
-- **Select & Segmented** (`Select`, `Segmented`): Select 使用 Popover 物理弹层与 keyboard 支持替代生硬的原生 select，支持 groups 分组选项；Segmented 内置共享 layoutId 弹性滑块。
-- **Switch / Checkbox / Slider** (`Switch`, `Checkbox`, `Slider`): 弹簧位移 Switch、SVG 路径绘制勾选动画 Checkbox，以及悬停/拖动浮现数值气泡的精密 Slider。
-- **Card / StatCard / SettingsGroup / Callout** (`Card`, `CardHeader`, `CardContent`, `CardFooter`, `StatCard`, `SettingsGroup`, `Callout`): 构建清晰表面层次的核心容器族：支持 6 种变体（default/well/glass/interactive/accent/dashed）、KPI 指标卡、macOS 分组容器与语义提示条。
-- **AppShell / SidebarNav / Toolbar / SplitPane / Grid** (`AppShell`, `SidebarNav`, `Toolbar`, `SplitPane`, `Grid`, `GridItem`, `Divider`): 专为桌面级 AI 应用打磨的三段式壳层：弹性折叠侧栏导航、共享 layoutId 活跃指示器、工具栏、可拖拽分栏与响应式网格。
-- **Tabs & TabPanel** (`Tabs`, `TabPanel`): 支持平滑 layoutId 指示器与图标徽标的页面级标签切换。
-- **ScrollArea** (`ScrollArea`): 保留 100% 原生滚轮/触控板惯性物理的悬浮自定义滚动容器，内置主题联动拖拽式细长胶囊滚动条、轨道点击跳转与动态边缘渐隐遮罩，零布局抖动。
-- **Modal & Drawer** (`Modal`, `Drawer`): 内置焦点陷阱、背景模糊遮罩、IME 安全 Escape 叠层管理与柔和弹簧进出场的对话框和抽屉。
-- **Popover / Tooltip / Collapsible / Empty** (`Popover`, `MenuItem`, `MenuDivider`, `MenuLabel`, `Tooltip`, `Collapsible`, `Empty`): 完整的轻交互浮层原语、高度平滑动画折叠容器与优雅的空数据占位组件。
-- **Toaster & toast** (`Toaster`, `toast`, `useToast`): 支持 success / info / warning / error、附带操作按钮、悬停暂停与弹性堆叠的全局 Toast 通知系统。
-- **Pill / Tag / PulseDot / Metric / Progress** (`Pill`, `Tag`, `PulseDot`, `Metric`, `Progress`, `SectionHeader`, `Row`, `MarqueeText`, `SwitcherList`): 精确传递系统运行状态的视觉语言：语义色 Pill、呼吸脉动 PulseDot、等宽数字 Metric、流畅 Progress 以及带分组搜索的模型切换列表 SwitcherList。
-- **Motion 组件族** (`Reveal`, `StaggerList`, `StaggerItem`, `AnimatedNumber`, `SpotlightCard`, `Magnetic`, `MorphPill`, `GlowFrame`, `StreamingText`): 9 个即插即用的精致动效组件：入场渐显、错峰列表、滚动数字、鼠标聚光卡片、磁性吸附按钮、形态胶囊、旋转流光边框与打字机流式文本。
-- **Composer 对话输入组件族** (`Composer`, `SendButton`, `AttachButton`, `VoiceButton`, `ComposerToggle`, `ComposerAction`, `PermissionPicker`, `ReasoningPicker`, `ModelTrigger`, `AttachmentChip`): 专为现代本地 AI 产品打造的旗舰输入系统：采用 Ghost-first 无框幽灵工具栏与克制着墨激活态，内置 4 种流光模式、拖拽上传蒙层、附件缩略/预览芯片、多态发送停止按钮、统一工具栏动作触发器、会话权限级别选择器、语音波纹态、思考深度选择器与模型触发器。
-- **ChatSidebar 对话侧边栏组件族** (`ChatSidebarLayout`, `ChatSidebarFloatingTrigger`, `ChatSidebar`, `ChatSessionGroup`, `ChatSessionItem`, `getHighestSessionStatus`): 面向 AI 对话与 Agent 工作台的左侧会话侧边栏组件族：默认收起沉浸优先，展开时平滑推开对话区（窄容器自动降级 Overlay 抽屉），支持拖拽调宽、收起态聚合状态徽点、时间/工作区双分组、内联搜索筛选、5 态实时状态反馈、行内原地重命名及 Portal 玻璃操作菜单（含二次点击防误删）。
-- **ThinkingIndicator / ResourceMeter / Sparkline** (`ThinkingIndicator`, `ResourceMeter`, `Sparkline`): orbital / wave / shimmer 三种精致思考动画、多段显存/上下文占用条 ResourceMeter 与迷你趋势折线 Sparkline。
-- **Charts 数据图表族** (`AreaChart`, `BarChart`, `DonutChart`, `RadialGauge`, `MiniRing`, `HeatmapChart`): 纯 SVG + 统一弹簧曲线渲染的 6 种核心图表，内置悬停交互游标、图例与主题色自动同步，支持 height="auto" 弹性填充容器。
-- **MenuBar 托盘浮窗族** (`MenuBarPanel`, `TrayHeader`, `TrayActionGrid`, `TrayActionButton`, `TrayTrendCard`, `TrayMetricTile`, `TraySessionList`, `TraySessionRow`): 针对桌面常驻菜单栏浮窗深度打磨的 8 组件体系，支持可选流光边框、动态宽度、实时趋势卡、紧凑微环指标砖与可展开活跃会话列表。
+- **Button** — 按钮与复制动作 (`Button`, `IconButton`, `CopyButton`, `Spinner`): 支持纯文字、左图标+文字、右图标+文字、纯图标（自动方形）、6 种语义变体、4 档尺寸及加载态的通用按钮族。
+- **Icon** — 语义图标 (`Icon`, `ICON_NAMES`): 封装 77 枚 Phosphor Icons 语义图标，全局响应 MidouProvider 的 iconWeight，并对加减箭头等极简线条自动回落 regular 避免脏色块。
+- **Kbd** — 快捷键键帽 (`Kbd`): 清晰呈现 macOS / 桌面风格快捷键与组合键提示。
+- **Divider** — 分隔线 (`Divider`): 支持水平/垂直方向、实线/虚线样式，以及左/中/右对齐说明标签的轻量分隔原语。
+- **Skeleton** — 骨架屏 (`Skeleton`): 用于数据加载阶段的占位轮廓，支持文本多行、矩形、圆形以及扫光动画开关。
+- **Input & SearchInput** — 单行输入、搜索框与字段容器 (`Input`, `SearchInput`, `Field`): 覆盖基础文本输入、前后置饰件、一键清空、无框 ghost 模式、带快捷键搜索框与支持必填/说明/横向布局的 Field 容器。
+- **Textarea** — 多行文本域 (`Textarea`): 支持自动按内容增高、最大行数限制、字数计数、可选纵向拉伸与错误描边的多行文本域。
+- **Select** — 下拉选择 (`Select`): 功能完整的下拉选择器：支持扁平列表、分段标题与分隔线分组（groups）、选项图标/描述/右侧 meta、实时搜索过滤、一键清空、无框 ghost 模式与完整键盘导航。
+- **Switch** — 开关 (`Switch`): 带弹簧位移与按压拉伸手感的布尔开关，支持两种尺寸、内联文字与描述、标签左右排布及异步加载态。
+- **Checkbox** — 复选框 (`Checkbox`): 带 SVG 路径绘制勾选动画的复选框，支持半选态 indeterminate（全选联动）、辅助描述与两种尺寸。
+- **Slider** — 滑块 (`Slider`): 精密数值滑块，支持悬停/拖拽读数气泡、自定义刻度点与文案、极值显示及尺寸切换。
+- **Segmented** — 分段控制 (`Segmented`): 内置共享 layoutId 弹性滑块的分段切换器，原生支持纯文字、图标+文字、纯图标与带徽标 4 种选项形态。
+- **Card & StatCard** — 卡片、指标卡与设置分组 (`Card`, `CardHeader`, `CardContent`, `CardFooter`, `StatCard`, `SettingsGroup`): 核心表面容器族：提供 6 种材质变体、标准头/体/脚结构、KPI 指标卡 StatCard 及 macOS 风格 SettingsGroup。
+- **Tabs & TabPanel** — 标签页 (`Tabs`, `TabPanel`): 页面级标签切换器，提供下划线与胶囊两种样式、共享 layoutId 滑块、图标徽标、通栏布局及平滑 TabPanel。
+- **SidebarNav** — 侧栏导航 (`SidebarNav`): 支持多级分组、共享 layoutId 活跃指示器、状态圆点、徽标与折叠态自动 Tooltip 的桌面侧栏导航。
+- **Toolbar** — 工具栏 (`Toolbar`): left / center / right 三段对齐的 48px 标准工具栏，支持吸顶与半透明毛玻璃背景。
+- **AppShell** — 应用骨架 (`AppShell`): 经典桌面应用三栏骨架：弹性折叠侧栏、顶部工具栏、主滚动区域与按需展开的右侧检查器。
+- **SplitPane** — 拖拽分栏 (`SplitPane`): 可拖拽调整比例的双栏分割容器，支持水平/垂直方向与双击分隔条恢复默认比例。
+- **Grid & GridItem** — 响应式网格 (`Grid`, `GridItem`): 基于内联 gridTemplateColumns 的轻量网格容器，支持固定列数、auto-fill 自适应列宽与 GridItem 跨列。
+- **ScrollArea** — 滚动容器 (`ScrollArea`): 保留原生惯性滚动物理的悬浮自定义滚动条容器，支持主题色联动、轨道跳转与动态边缘渐隐遮罩。
+- **Pill / Tag / PulseDot** — 状态胶囊、标签与脉动点 (`Pill`, `Tag`, `PulseDot`): 用于状态、分类与属性标注的轻量徽标家族：Pill 为圆角状态胶囊，Tag 为等宽属性标签，PulseDot 为呼吸状态点。
+- **Metric** — 指标读数 (`Metric`): 紧凑清晰的等宽数值指标单元，支持标签、单位、涨跌徽标、实时脉动点与右侧 Sparkline 插槽。
+- **Progress & ResourceMeter** — 进度条与分段用量条 (`Progress`, `ResourceMeter`): Progress 兼容 0–1 小数、0–100 数值与自定义 max；ResourceMeter 用于展示多分类构成占比与图例。
+- **Row & SectionHeader** — 设置行与区块标题 (`Row`, `SectionHeader`): Row 用于构成清晰对齐的偏好设置或详情列表行；SectionHeader 提供带图标、徽标、说明与动作槽的区块头。
+- **SwitcherList** — 分组切换列表 (`SwitcherList`): 内置分组头、图标、右侧元信息与共享 layoutId 弹簧选中背景的可切换列表组件。
+- **MarqueeText** — 溢出滚动文本 (`MarqueeText`): 平时以省略号截断，仅在文本确实溢出且用户悬浮时平滑往返滚动展示全文。
+- **Empty** — 空状态占位 (`Empty`): 列表无数据、搜索无结果或首次引导时的克制空状态占位，支持常规与紧凑尺寸。
+- **Modal** — 模态对话框 (`Modal`): 内置焦点陷阱、IME 安全 Escape 层级栈与柔和弹簧动画的居中对话框。
+- **Drawer** — 侧滑抽屉 (`Drawer`): 从右、左或底部滑出的无打扰详情面板，复用玻璃遮罩、Escape 栈与焦点管理。
+- **Popover & Menu** — 浮层与下拉菜单 (`Popover`, `MenuItem`, `MenuLabel`, `MenuDivider`): 轻量级玻璃浮层容器与菜单原语组合：支持分段标题 MenuLabel（含图标与右侧动作）、富菜单项 MenuItem（描述/徽标/快捷键/右图标）与分隔线。
+- **Tooltip** — 文字提示 (`Tooltip`): 轻量悬浮提示气泡，支持上下左右四方向定位、快捷键键帽、多行最大宽度与触发延迟。
+- **Collapsible** — 折叠面板 (`Collapsible`): 基于真实内容高度平滑展开/收起的折叠容器，常用于高级选项、详情说明或手风琴。
+- **Callout** — 语义提示横幅 (`Callout`): 用于展示提示、成功、告警、错误说明的内联横幅，支持紧凑尺寸、操作按钮与平滑关闭动画。
+- **Toaster & toast** — 全局轻提示 (`Toaster`, `toast`, `useToast`): 非阻塞全局通知系统，支持快捷语义方法、操作回调、悬停暂停倒计时与平滑堆叠。
+- **Spinner & ThinkingIndicator** — 加载与进行中指示器 (`Spinner`, `ThinkingIndicator`): Spinner 用于紧凑内联加载；ThinkingIndicator 提供弧环、声波与流光文字 3 种进行中状态胶囊。
+- **AreaChart** — 面积与折线图 (`AreaChart`): 零依赖纯 SVG 平滑面积/折线图，支持多系列图例切换显隐、网格开关与动态悬停提示框。
+- **BarChart** — 柱状图 (`BarChart`): 支持分组对比与堆叠累计两种模式的纯 SVG 柱状图，自带弹簧生长动效与交互图例。
+- **DonutChart** — 环形分布图 (`DonutChart`): 悬浮扇区或图例自动高亮并更新中心读数与百分比的环形图。
+- **RadialGauge & MiniRing** — 仪表盘与微进度环 (`RadialGauge`, `MiniRing`): RadialGauge 支持 270° 圆环与 180° 半圆仪表；MiniRing 适合在紧凑卡片与列表行内呈现占比。
+- **Sparkline** — 迷你趋势线 (`Sparkline`): 无坐标轴的超轻量平滑趋势线，适合嵌入 Metric、表格或紧凑卡片。
+- **HeatmapChart** — 热力矩阵图 (`HeatmapChart`): 纯 SVG/DOM 热力格子矩阵，自动按主题色阶映射密度并支持悬浮 tooltip。
+- **MidouProvider & AccentPicker** — 主题上下文与强调色 (`MidouProvider`, `ThemeProvider`, `useTheme`, `AccentPicker`, `ACCENT_PRESETS`): 统一管理 7 套 WCAG 校准强调色、明暗/跟随系统模式、减少动效偏好与全局图标字重。
+- **Motion 组件族** — 物理动效组件 (`Reveal`, `StaggerList`, `StaggerItem`, `AnimatedNumber`, `SpotlightCard`, `Magnetic`, `MorphPill`, `GlowFrame`, `StreamingText`): 9 个遵循 reduce-motion 的物理动效原语：入场、错峰列表、弹簧数字滚动、光标聚光、磁性吸附、形态胶囊、流光描边与逐词打字。
+- **springs & Hooks** — 弹簧常量与交互工具 (`springs`, `easings`, `durations`, `useReducedMotionPreference`, `usePresence`, `useClickOutside`, `useOverlayEscape`, `cx`, `copyText`): 提供 6 条物理弹簧预设以及 IME 安全的浮层 Escape 栈、外部点击检测、class 拼接与剪贴板工具函数。
 
-## 典型页面配方
+## 通用页面配方
 
-- **本地 AI 对话工作台** (ai-workspace): 类似 MIMI / LM Studio / Chatbox 的三栏桌面对话应用 — 核心组件：`AppShell`、`SidebarNav`、`Toolbar`、`ModelTrigger`、`Composer`、`ReasoningPicker`、`ThinkingIndicator`、`StreamingText`、`Drawer`
-- **算力与模型监控仪表盘** (telemetry-dashboard): 零额外图表依赖的实时推理吞吐与显存观测面板 — 核心组件：`Grid`、`StatCard`、`AreaChart`、`BarChart`、`DonutChart`、`RadialGauge`、`ResourceMeter`、`HeatmapChart`、`Segmented`
-- **macOS 风格偏好设置页** (macos-settings): 高完成度分组表单与实时主题切换体验 — 核心组件：`SettingsGroup`、`Row`、`Switch`、`Select`、`Slider`、`AccentPicker`、`Callout`、`Kbd`
-- **macOS 菜单栏托盘浮窗** (menubar-tray): 专为菜单栏常驻 AI 助手设计的紧凑玻璃控制面板 — 核心组件：`MenuBarPanel`、`TrayHeader`、`TrayActionGrid`、`TrayActionButton`、`TrayTrendCard`、`TrayMetricTile`、`TraySessionList`、`TraySessionRow`
-- **物理动效产品展示区** (motion-showcase): 克制优雅、自动尊重系统 reduce-motion 的微交互陈列 — 核心组件：`Reveal`、`StaggerList`、`StaggerItem`、`SpotlightCard`、`GlowFrame`、`AnimatedNumber`、`Magnetic`、`MorphPill`
+- **通用工作台骨架** (workspace-shell): 可折叠侧栏 + 顶栏工具栏 + 主内容区 + 按需右侧检查器 — 核心组件：`AppShell`、`SidebarNav`、`Toolbar`、`Button`、`SearchInput`、`Tabs`、`Card`
+- **数据监控仪表盘** (data-dashboard): KPI 指标卡 + 面积趋势 + 分组柱状 + 环形占比 — 核心组件：`Grid`、`GridItem`、`StatCard`、`Card`、`CardHeader`、`AreaChart`、`BarChart`、`DonutChart`、`Progress`
+- **表单与偏好设置页** (form-settings): 结构化字段校验、分组开关、分组下拉与刻度滑块 — 核心组件：`SettingsGroup`、`Row`、`Field`、`Input`、`Textarea`、`Select`、`Switch`、`Checkbox`、`Slider`、`Button`
+- **筛选条与浮层交互** (filter-overlays): 工具栏组合筛选、分段菜单、侧滑抽屉与确认弹窗 — 核心组件：`Toolbar`、`SearchInput`、`Select`、`Segmented`、`Popover`、`MenuLabel`、`MenuItem`、`MenuDivider`、`Drawer`、`Modal`、`Callout`、`Empty`、`toast`

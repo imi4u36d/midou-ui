@@ -1,32 +1,38 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 wangzhuo
 
-import { useState, type ButtonHTMLAttributes } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 
-import { Icon, type IconName } from "../../core/icon";
+import { Icon, type IconName, type IconWeight } from "../../core/icon";
 import { omitMotionConflicts, springs } from "../../core/motion";
 import { copyText, cx } from "../../core/utils";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "soft" | "danger";
-export type ButtonSize = "xs" | "sm" | "md" | "icon" | "iconMd" | "iconSm" | "iconXs";
+export type ButtonVariant = "primary" | "secondary" | "soft" | "outline" | "ghost" | "danger";
+export type ButtonSize = "xs" | "sm" | "md" | "lg" | "icon" | "iconLg" | "iconMd" | "iconSm" | "iconXs";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   icon?: IconName;
+  iconRight?: IconName;
+  iconWeight?: IconWeight;
   loading?: boolean;
+  loadingText?: ReactNode;
   pill?: boolean;
+  fullWidth?: boolean;
 }
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary: "btn-primary text-on-accent border border-transparent",
   secondary:
     "bg-surface text-ink border border-line-strong/80 shadow-[var(--shadow-control)] hover:bg-well/75 hover:border-line-strong dark:bg-white/[0.05] dark:border-white/[0.11] dark:hover:bg-white/[0.09] dark:hover:border-white/[0.18]",
-  ghost:
-    "bg-transparent text-ink2 border border-transparent hover:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] hover:text-ink",
   soft:
     "bg-accent-soft text-accent border border-accent-line/70 hover:bg-accent-soft-hover hover:border-accent-line",
+  outline:
+    "bg-transparent text-ink border border-line-strong hover:bg-well/65 dark:border-white/[0.16] dark:hover:bg-white/[0.06]",
+  ghost:
+    "bg-transparent text-ink2 border border-transparent hover:bg-[color-mix(in_oklab,var(--ink)_7%,transparent)] hover:text-ink",
   danger:
     "bg-[color-mix(in_oklab,var(--bad)_10%,transparent)] text-bad border border-[color-mix(in_oklab,var(--bad)_24%,transparent)] hover:bg-[color-mix(in_oklab,var(--bad)_16%,transparent)] hover:border-[color-mix(in_oklab,var(--bad)_34%,transparent)]",
 };
@@ -35,6 +41,8 @@ const buttonSizes: Record<ButtonSize, string> = {
   xs: "h-[26px] px-2.5 text-[11.5px] rounded-[7px] gap-1",
   sm: "h-[30px] px-3 text-[12px] rounded-[8px] gap-1.5",
   md: "h-[34px] px-3.5 text-[13px] rounded-[9px] gap-1.5",
+  lg: "h-[40px] px-4 text-[14px] rounded-[10px] gap-2",
+  iconLg: "h-[40px] w-[40px] rounded-[10px] justify-center",
   icon: "h-[34px] w-[34px] rounded-[9px] justify-center",
   // 30px 方形：与 sm 档文字按钮同高，图标按钮不再被 px 撑成扁矩形。
   iconMd: "h-[30px] w-[30px] rounded-[8px] justify-center",
@@ -42,9 +50,17 @@ const buttonSizes: Record<ButtonSize, string> = {
   iconXs: "h-[24px] w-[24px] rounded-[7px] justify-center",
 };
 
+const buttonSquareWidths: Partial<Record<ButtonSize, string>> = {
+  xs: "w-[26px] !px-0",
+  sm: "w-[30px] !px-0",
+  md: "w-[34px] !px-0",
+  lg: "w-[40px] !px-0",
+};
+
 function buttonIconSize(size: ButtonSize): number {
   if (size === "xs" || size === "iconXs") return 12;
   if (size === "sm" || size === "iconMd" || size === "iconSm") return 13.5;
+  if (size === "lg" || size === "iconLg") return 16;
   return 15;
 }
 
@@ -80,8 +96,12 @@ export function Button({
   variant = "secondary",
   size = "md",
   icon,
+  iconRight,
+  iconWeight,
   loading,
+  loadingText,
   pill,
+  fullWidth,
   className,
   children,
   disabled,
@@ -89,6 +109,10 @@ export function Button({
 }: ButtonProps) {
   const iconPx = buttonIconSize(size);
   const isDisabled = Boolean(disabled || loading);
+  const content = loading && loadingText !== undefined ? loadingText : children;
+  const hasContent =
+    content !== undefined && content !== null && content !== false && content !== "";
+  const isSquareIconOnly = !hasContent && Boolean(icon || iconRight || loading);
   const safeProps = omitMotionConflicts(rest as Record<string, unknown>);
   return (
     <motion.button
@@ -99,7 +123,9 @@ export function Button({
         "focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-45 disabled:pointer-events-none",
         buttonVariants[variant],
         buttonSizes[size],
+        isSquareIconOnly && buttonSquareWidths[size],
         pill && "!rounded-full",
+        fullWidth && "w-full",
         className,
       )}
       disabled={isDisabled}
@@ -126,13 +152,23 @@ export function Button({
             transition={springs.snappy}
             className="inline-flex shrink-0"
           >
-            <Icon name={icon} size={iconPx} />
+            <Icon name={icon} size={iconPx} weight={iconWeight} />
           </motion.span>
         ) : null}
       </AnimatePresence>
-      {children}
+      {content}
+      {!loading && iconRight ? (
+        <span className="inline-flex shrink-0">
+          <Icon name={iconRight} size={iconPx} weight={iconWeight} />
+        </span>
+      ) : null}
     </motion.button>
   );
+}
+
+export interface IconButtonProps extends Omit<ButtonProps, "children" | "icon"> {
+  icon: IconName;
+  label: string;
 }
 
 export function IconButton({
@@ -141,7 +177,7 @@ export function IconButton({
   size = "iconSm",
   variant = "ghost",
   ...rest
-}: Omit<ButtonProps, "children" | "icon"> & { icon: IconName; label: string }) {
+}: IconButtonProps) {
   return (
     <Button
       size={size}
@@ -154,31 +190,38 @@ export function IconButton({
   );
 }
 
+export interface CopyButtonProps {
+  text: string;
+  label?: string;
+  copiedLabel?: string;
+  size?: ButtonSize;
+  variant?: ButtonVariant;
+  pill?: boolean;
+  className?: string;
+}
+
 export function CopyButton({
   text,
   label = "Copy",
   copiedLabel = "Copied",
   size = "iconSm",
+  variant = "ghost",
+  pill,
   className,
-}: {
-  text: string;
-  label?: string;
-  copiedLabel?: string;
-  size?: ButtonSize;
-  className?: string;
-}) {
+}: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
   const iconPx = buttonIconSize(size);
-  const hasLabel = size === "xs" || size === "sm" || size === "md";
+  const hasLabel = size === "xs" || size === "sm" || size === "md" || size === "lg";
   return (
     <Button
-      variant="ghost"
+      variant={variant}
       size={size}
+      pill={pill}
       title={label}
       aria-label={label}
       className={cx(
         copied &&
-          "bg-[color-mix(in_oklab,var(--good)_10%,transparent)] text-good hover:bg-[color-mix(in_oklab,var(--good)_14%,transparent)] hover:text-good",
+          "!bg-[color-mix(in_oklab,var(--good)_10%,transparent)] !text-good !border-[color-mix(in_oklab,var(--good)_24%,transparent)] hover:!bg-[color-mix(in_oklab,var(--good)_14%,transparent)] hover:!text-good",
         className,
       )}
       onClick={async () => {

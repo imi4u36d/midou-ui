@@ -8,21 +8,24 @@ export function Skeleton({
   width,
   height,
   lines = 1,
+  animated = true,
   className,
 }: {
   variant?: "text" | "rect" | "circle";
   width?: number | string;
   height?: number | string;
   lines?: number;
+  animated?: boolean;
   className?: string;
 }) {
+  const pulseCls = animated ? "skeleton-shimmer" : "bg-well";
   if (variant === "text" && lines > 1) {
     return (
       <div className={cx("flex flex-col gap-2", className)} aria-hidden="true">
         {Array.from({ length: lines }).map((_, idx) => (
           <span
             key={idx}
-            className="skeleton-shimmer block h-3 rounded-full"
+            className={cx(pulseCls, "block h-3 rounded-full")}
             style={{
               width: idx === lines - 1 ? "68%" : "100%",
             }}
@@ -42,7 +45,7 @@ export function Skeleton({
   return (
     <span
       aria-hidden="true"
-      className={cx("skeleton-shimmer block", shape, className)}
+      className={cx(pulseCls, "block", shape, className)}
       style={{
         width: width ?? (variant === "circle" ? 36 : "100%"),
         height: height ?? (variant === "circle" ? 36 : variant === "text" ? 12 : 44),

@@ -4,7 +4,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "motion/react";
 
-import { Icon } from "../../core/icon";
+import { Icon, type IconName } from "../../core/icon";
 import { springs } from "../../core/motion";
 import { cx, isReducedMotion } from "../../core/utils";
 
@@ -26,46 +26,99 @@ const toneClasses: Record<Tone, string> = {
 export function Pill({
   children,
   tone = "neutral",
+  size = "md",
+  icon,
   dot,
   pulse,
+  onRemove,
+  removeLabel = "Remove",
   className,
 }: {
   children: ReactNode;
   tone?: Tone;
+  size?: "sm" | "md";
+  icon?: IconName;
   dot?: boolean;
   /** 为 dot 添加柔和呼吸波纹（如正在运行的本地引擎）。 */
   pulse?: boolean;
+  onRemove?: () => void;
+  removeLabel?: string;
   className?: string;
 }) {
+  const isSm = size === "sm";
   return (
     <span
       className={cx(
-        "inline-flex h-[22px] items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-200",
+        "inline-flex items-center rounded-full border font-medium whitespace-nowrap transition-colors duration-200",
+        isSm ? "h-[20px] gap-1 px-2 text-[10.5px]" : "h-[22px] gap-1.5 px-2.5 text-[11px]",
+        onRemove && (isSm ? "pr-1" : "pr-1.5"),
         toneClasses[tone],
         className,
       )}
     >
       {dot ? (
         pulse ? (
-          <PulseDot color="currentColor" size={6} active />
+          <PulseDot color="currentColor" size={isSm ? 5 : 6} active />
         ) : (
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
+          <span className={cx("shrink-0 rounded-full bg-current", isSm ? "h-1 w-1" : "h-1.5 w-1.5")} />
         )
       ) : null}
+      {icon ? <Icon name={icon} size={isSm ? 11 : 12} className="shrink-0" /> : null}
       {children}
+      {onRemove ? (
+        <button
+          type="button"
+          aria-label={removeLabel}
+          onClick={onRemove}
+          className="inline-flex h-3.5 w-3.5 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-70 transition-opacity hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/15"
+        >
+          <Icon name="close" size={9} strokeWidth={2.2} />
+        </button>
+      ) : null}
     </span>
   );
 }
 
-export function Tag({ children, className }: { children: ReactNode; className?: string }) {
+export function Tag({
+  children,
+  tone = "neutral",
+  size = "sm",
+  icon,
+  onRemove,
+  removeLabel = "Remove",
+  className,
+}: {
+  children: ReactNode;
+  tone?: Tone;
+  size?: "sm" | "md";
+  icon?: IconName;
+  onRemove?: () => void;
+  removeLabel?: string;
+  className?: string;
+}) {
+  const isMd = size === "md";
   return (
     <span
       className={cx(
-        "inline-flex h-[20px] items-center rounded-[5px] border border-line/70 bg-well px-1.5 font-mono text-[11px] text-ink2",
+        "inline-flex items-center rounded-[5px] border font-mono whitespace-nowrap",
+        isMd ? "h-[24px] gap-1.5 px-2 text-[11.5px]" : "h-[20px] gap-1 px-1.5 text-[11px]",
+        onRemove && (isMd ? "pr-1" : "pr-1"),
+        tone === "neutral" ? "border-line/70 bg-well text-ink2" : toneClasses[tone],
         className,
       )}
     >
+      {icon ? <Icon name={icon} size={isMd ? 12 : 11} className="shrink-0" /> : null}
       {children}
+      {onRemove ? (
+        <button
+          type="button"
+          aria-label={removeLabel}
+          onClick={onRemove}
+          className="inline-flex h-3.5 w-3.5 shrink-0 cursor-pointer items-center justify-center rounded-[3px] opacity-70 transition-opacity hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/15"
+        >
+          <Icon name="close" size={9} strokeWidth={2.2} />
+        </button>
+      ) : null}
     </span>
   );
 }
@@ -137,30 +190,47 @@ const progressTones: Record<"accent" | "good" | "warn" | "bad", string> = {
   bad: "bg-bad",
 };
 
+const progressHeights: Record<"sm" | "md" | "lg", string> = {
+  sm: "h-[4px]",
+  md: "h-[6px]",
+  lg: "h-[10px]",
+};
+
 export function Progress({
   value,
+  max,
+  size = "md",
   tone = "accent",
+  label,
+  showValue,
   animated,
   indeterminate,
   className,
 }: {
   value: number;
+  /** 显式传入最大值时按 value / max 计算；未传入时兼容 0–1 小数与 >1 百分比。 */
+  max?: number;
+  size?: "sm" | "md" | "lg";
   tone?: "accent" | "good" | "warn" | "bad";
+  label?: ReactNode;
+  showValue?: boolean;
   animated?: boolean;
   indeterminate?: boolean;
   className?: string;
 }) {
-  const pct = Math.min(100, Math.max(0, value * 100));
-  const sheen = animated ?? (!indeterminate && value > 0 && value < 1);
-  return (
+  const rawPct = max !== undefined ? (value / (max || 1)) * 100 : value > 1 ? value : value * 100;
+  const pct = Math.min(100, Math.max(0, rawPct));
+  const sheen = animated ?? (!indeterminate && pct > 0 && pct < 100);
+  const track = (
     <div
       role="progressbar"
       aria-valuenow={indeterminate ? undefined : Math.round(pct)}
       aria-valuemin={0}
       aria-valuemax={100}
       className={cx(
-        "relative h-[6px] w-full overflow-hidden rounded-full bg-well shadow-[var(--shadow-inset)]",
-        className,
+        "relative w-full overflow-hidden rounded-full bg-well shadow-[var(--shadow-inset)]",
+        progressHeights[size],
+        !(label || showValue) && className,
       )}
     >
       {indeterminate ? (
@@ -190,6 +260,24 @@ export function Progress({
       )}
     </div>
   );
+
+  if (label || showValue) {
+    return (
+      <div className={cx("w-full space-y-1.5", className)}>
+        <div className="flex items-center justify-between gap-2 text-[12px]">
+          <span className="truncate font-medium text-ink2">{label}</span>
+          {showValue && !indeterminate ? (
+            <span className="num shrink-0 font-mono text-[11px] font-medium text-ink3">
+              {Math.round(pct)}%
+            </span>
+          ) : null}
+        </div>
+        {track}
+      </div>
+    );
+  }
+
+  return track;
 }
 
 export function PulseDot({
@@ -225,20 +313,46 @@ export function PulseDot({
 export function SectionHeader({
   title,
   detail,
+  icon,
+  badge,
+  size = "md",
   actions,
   className,
 }: {
   title: ReactNode;
   detail?: ReactNode;
+  icon?: IconName;
+  badge?: ReactNode;
+  size?: "sm" | "md";
   actions?: ReactNode;
   className?: string;
 }) {
+  const isSm = size === "sm";
   return (
     <div className={cx("mb-3 flex items-end justify-between gap-4", className)}>
       <div className="min-w-0">
-        <h2 className="text-[14.5px] font-semibold tracking-[-0.015em] text-ink">{title}</h2>
+        <div className="flex items-center gap-2">
+          {icon ? (
+            <Icon name={icon} size={isSm ? 14 : 16} className="shrink-0 text-accent" />
+          ) : null}
+          <h2
+            className={cx(
+              "font-semibold tracking-[-0.015em] text-ink",
+              isSm ? "text-[13px]" : "text-[14.5px]",
+            )}
+          >
+            {title}
+          </h2>
+          {badge !== undefined ? (
+            <span className="num shrink-0 rounded-full bg-well px-1.5 py-[1px] font-mono text-[10px] font-medium text-ink3">
+              {badge}
+            </span>
+          ) : null}
+        </div>
         {detail ? (
-          <p className="mt-0.5 text-[12px] leading-[1.45] text-ink3">{detail}</p>
+          <p className={cx("mt-0.5 leading-[1.45] text-ink3", isSm ? "text-[11.5px]" : "text-[12px]")}>
+            {detail}
+          </p>
         ) : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}
@@ -249,32 +363,66 @@ export function SectionHeader({
 export function Row({
   title,
   detail,
+  icon,
+  leading,
   children,
   interactive,
+  onClick,
+  disabled,
   className,
 }: {
   title: ReactNode;
   detail?: ReactNode;
+  icon?: IconName;
+  leading?: ReactNode;
   children?: ReactNode;
   interactive?: boolean;
+  onClick?: () => void;
+  disabled?: boolean;
   className?: string;
 }) {
+  const clickable = Boolean(onClick && !disabled);
   return (
     <div
+      role={clickable ? "button" : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      aria-disabled={disabled || undefined}
+      onClick={clickable ? onClick : undefined}
+      onKeyDown={
+        clickable
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onClick?.();
+              }
+            }
+          : undefined
+      }
       className={cx(
         "flex items-center justify-between gap-6 border-b border-line py-3.5 last:border-b-0",
-        interactive &&
+        (interactive || clickable) &&
           "-mx-2 rounded-[10px] px-2 transition-colors duration-150 hover:bg-well/65",
+        clickable && "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+        disabled && "cursor-not-allowed opacity-45",
         className,
       )}
     >
-      <div className="min-w-0">
-        <div className="text-[13px] font-medium text-ink">{title}</div>
-        {detail ? (
-          <div className="mt-0.5 text-[11.5px] leading-[1.45] text-ink3">{detail}</div>
+      <div className="flex min-w-0 items-center gap-3">
+        {leading ? (
+          <span className="shrink-0">{leading}</span>
+        ) : icon ? (
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-line bg-well/75 text-ink2">
+            <Icon name={icon} size={15} />
+          </span>
         ) : null}
+        <div className="min-w-0">
+          <div className="text-[13px] font-medium text-ink">{title}</div>
+          {detail ? (
+            <div className="mt-0.5 text-[11.5px] leading-[1.45] text-ink3">{detail}</div>
+          ) : null}
+        </div>
       </div>
-      <div className="shrink-0">{children}</div>
+      {children !== undefined ? <div className="shrink-0">{children}</div> : null}
     </div>
   );
 }

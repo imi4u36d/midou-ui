@@ -84,7 +84,10 @@ export const Popover = forwardRef<
 
 export function MenuItem({
   icon,
+  iconRight,
   label,
+  description,
+  badge,
   onClick,
   active,
   danger,
@@ -94,7 +97,10 @@ export function MenuItem({
   className,
 }: {
   icon?: IconName;
+  iconRight?: IconName;
   label: ReactNode;
+  description?: ReactNode;
+  badge?: ReactNode;
   onClick: () => void;
   active?: boolean;
   danger?: boolean;
@@ -113,7 +119,8 @@ export function MenuItem({
       transition={springs.tactile}
       onClick={onClick}
       className={cx(
-        "flex h-[31px] w-full cursor-pointer items-center gap-2 rounded-[7px] px-2.5 text-left text-[12px] transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+        "flex w-full cursor-pointer items-center gap-2 rounded-[7px] px-2.5 text-left text-[12px] transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+        description ? "min-h-[38px] py-1.5" : "h-[31px]",
         disabled
           ? "cursor-not-allowed text-ink3/45"
           : danger
@@ -134,7 +141,19 @@ export function MenuItem({
           )}
         />
       ) : null}
-      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate">{label}</span>
+        {description ? (
+          <span className="mt-0.5 block truncate text-[10.5px] font-normal leading-tight text-ink3">
+            {description}
+          </span>
+        ) : null}
+      </span>
+      {badge !== undefined ? (
+        <span className="num shrink-0 rounded-full bg-well px-1.5 py-px text-[10px] font-medium text-ink3">
+          {badge}
+        </span>
+      ) : null}
       {active ? (
         <motion.span
           initial={{ scale: 0.6, opacity: 0 }}
@@ -150,39 +169,81 @@ export function MenuItem({
           {shortcut}
         </kbd>
       ) : null}
+      {iconRight ? (
+        <Icon name={iconRight} size={12} className="shrink-0 text-ink3" />
+      ) : null}
     </motion.button>
   );
 }
 
-export function MenuDivider() {
-  return <div className="mx-1.5 my-1 h-px bg-line" />;
+export function MenuDivider({ className }: { className?: string }) {
+  return <div className={cx("mx-1.5 my-1 h-px bg-line", className)} />;
 }
 
-export function MenuLabel({ children }: { children: ReactNode }) {
+export function MenuLabel({
+  icon,
+  action,
+  className,
+  children,
+}: {
+  icon?: IconName;
+  action?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="px-2.5 py-1 text-[10.5px] font-medium tracking-[0.03em] text-ink3">
-      {children}
+    <div
+      className={cx(
+        "flex items-center justify-between gap-2 px-2.5 py-1 text-[10.5px] font-medium tracking-[0.03em] text-ink3",
+        className,
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-1.5">
+        {icon ? <Icon name={icon} size={12} className="shrink-0 text-ink3" /> : null}
+        <span className="truncate">{children}</span>
+      </span>
+      {action ? <span className="shrink-0">{action}</span> : null}
     </div>
   );
 }
+
+export type ModalSize = "sm" | "md" | "lg" | "xl";
+
+const modalSizeWidths: Record<ModalSize, number> = {
+  sm: 400,
+  md: 560,
+  lg: 720,
+  xl: 880,
+};
 
 export function Modal({
   open,
   onClose,
   title,
+  description,
   children,
-  width = 560,
+  width,
+  size = "md",
   footer,
+  hideCloseButton = false,
+  closeOnOverlayClick = true,
   closeLabel = "Close",
+  className,
 }: {
   open: boolean;
   onClose: () => void;
   title?: ReactNode;
+  description?: ReactNode;
   children: ReactNode;
   width?: number;
+  size?: ModalSize;
   footer?: ReactNode;
+  hideCloseButton?: boolean;
+  closeOnOverlayClick?: boolean;
   closeLabel?: string;
+  className?: string;
 }) {
+  const resolvedWidth = width ?? modalSizeWidths[size];
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const isTop = useOverlayEscape(open, onClose);
@@ -267,7 +328,7 @@ export function Modal({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
             className="glass-scrim absolute inset-0"
-            onClick={onClose}
+            onClick={closeOnOverlayClick ? onClose : undefined}
           />
           <motion.div
             key="dialog"
@@ -278,17 +339,31 @@ export function Modal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={springs.gentle}
-            className="relative flex max-h-[82vh] w-full flex-col overflow-hidden rounded-[18px] border border-line bg-surface shadow-[var(--shadow-float)] outline-none"
-            style={{ maxWidth: width }}
+            className={cx(
+              "relative flex max-h-[82vh] w-full flex-col overflow-hidden rounded-[18px] border border-line bg-surface shadow-[var(--shadow-float)] outline-none",
+              className,
+            )}
+            style={{ maxWidth: resolvedWidth }}
             role="dialog"
             aria-modal="true"
           >
-            {title ? (
-              <div className="flex h-[54px] shrink-0 items-center justify-between border-b border-line px-5">
-                <div className="text-[14.5px] font-semibold tracking-[-0.015em] text-ink">
-                  {title}
+            {title || description || !hideCloseButton ? (
+              <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-3.5">
+                <div className="min-w-0">
+                  {title ? (
+                    <div className="text-[14.5px] font-semibold tracking-[-0.015em] text-ink">
+                      {title}
+                    </div>
+                  ) : null}
+                  {description ? (
+                    <div className="mt-0.5 text-[12px] leading-[1.45] text-ink3">
+                      {description}
+                    </div>
+                  ) : null}
                 </div>
-                <IconButton icon="close" label={closeLabel} onClick={onClose} />
+                {!hideCloseButton ? (
+                  <IconButton icon="close" label={closeLabel} onClick={onClose} />
+                ) : null}
               </div>
             ) : null}
             <div className="min-h-0 flex-1 overflow-auto p-5">{children}</div>
@@ -322,6 +397,7 @@ export function Tooltip({
   side = "top",
   delay = 180,
   disabled,
+  maxWidth,
   className,
   children,
 }: {
@@ -330,6 +406,7 @@ export function Tooltip({
   side?: TooltipSide;
   delay?: number;
   disabled?: boolean;
+  maxWidth?: number;
   className?: string;
   children: ReactNode;
 }) {
@@ -372,8 +449,10 @@ export function Tooltip({
             animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, x: pos.x * 0.6, y: pos.y * 0.6 }}
             transition={springs.popover}
+            style={maxWidth ? { maxWidth, width: "max-content" } : undefined}
             className={cx(
-              "glass-panel pointer-events-none absolute z-50 inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap text-ink",
+              "glass-panel pointer-events-none absolute z-50 inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-[11.5px] font-medium text-ink",
+              maxWidth ? "leading-[1.45] whitespace-normal" : "whitespace-nowrap",
               pos.className,
             )}
           >
@@ -395,31 +474,52 @@ export function Empty({
   title,
   detail,
   action,
+  size = "md",
   className,
 }: {
   icon?: IconName;
   title: ReactNode;
   detail?: ReactNode;
   action?: ReactNode;
+  size?: "sm" | "md";
   className?: string;
 }) {
+  const isSm = size === "sm";
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={springs.gentle}
-      className={cx("flex flex-col items-center justify-center px-6 py-16 text-center", className)}
+      className={cx(
+        "flex flex-col items-center justify-center px-6 text-center",
+        isSm ? "py-8" : "py-16",
+        className,
+      )}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[14px] border border-line bg-well/80 text-accent shadow-[var(--shadow-inset)]">
-        <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-surface shadow-[var(--shadow-control)]">
-          <Icon name={icon} size={18} />
+      <div
+        className={cx(
+          "flex items-center justify-center border border-line bg-well/80 text-accent shadow-[var(--shadow-inset)]",
+          isSm ? "mb-3 h-10 w-10 rounded-[12px]" : "mb-4 h-12 w-12 rounded-[14px]",
+        )}
+      >
+        <div
+          className={cx(
+            "flex items-center justify-center bg-surface shadow-[var(--shadow-control)]",
+            isSm ? "h-7 w-7 rounded-[8px]" : "h-9 w-9 rounded-[10px]",
+          )}
+        >
+          <Icon name={icon} size={isSm ? 15 : 18} />
         </div>
       </div>
-      <div className="text-[14px] font-semibold tracking-[-0.01em] text-ink">{title}</div>
+      <div className={cx("font-semibold tracking-[-0.01em] text-ink", isSm ? "text-[13px]" : "text-[14px]")}>
+        {title}
+      </div>
       {detail ? (
-        <div className="mt-1.5 max-w-[380px] text-[12.5px] leading-5 text-ink3">{detail}</div>
+        <div className={cx("mt-1.5 max-w-[380px] leading-5 text-ink3", isSm ? "text-[12px]" : "text-[12.5px]")}>
+          {detail}
+        </div>
       ) : null}
-      {action ? <div className="mt-5">{action}</div> : null}
+      {action ? <div className={isSm ? "mt-3.5" : "mt-5"}>{action}</div> : null}
     </motion.div>
   );
 }
@@ -448,7 +548,10 @@ export function Drawer({
   description,
   children,
   footer,
+  hideCloseButton = false,
+  closeOnOverlayClick = true,
   closeLabel = "Close",
+  className,
 }: {
   open: boolean;
   onClose: () => void;
@@ -458,7 +561,10 @@ export function Drawer({
   description?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  hideCloseButton?: boolean;
+  closeOnOverlayClick?: boolean;
   closeLabel?: string;
+  className?: string;
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -557,7 +663,7 @@ export function Drawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="glass-scrim absolute inset-0"
-            onClick={onClose}
+            onClick={closeOnOverlayClick ? onClose : undefined}
           />
           <motion.div
             key="drawer"
@@ -574,9 +680,10 @@ export function Drawer({
             className={cx(
               "fixed flex flex-col overflow-hidden border-line bg-surface shadow-[var(--shadow-float)] outline-none",
               layoutClass,
+              className,
             )}
           >
-            {title || description ? (
+            {title || description || !hideCloseButton ? (
               <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4">
                 <div className="min-w-0">
                   {title ? (
@@ -590,7 +697,9 @@ export function Drawer({
                     </div>
                   ) : null}
                 </div>
-                <IconButton icon="close" label={closeLabel} onClick={onClose} />
+                {!hideCloseButton ? (
+                  <IconButton icon="close" label={closeLabel} onClick={onClose} />
+                ) : null}
               </div>
             ) : null}
             <div className="min-h-0 flex-1 overflow-auto p-5">{children}</div>

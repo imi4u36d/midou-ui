@@ -29,7 +29,7 @@ function AnimatedRouteContent({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: reduced ? 0.08 : 0.16, ease: easings.smooth }}
+        transition={{ duration: reduced ? 0.05 : 0.12, ease: easings.smooth }}
       >
         {page === "home" ? (
           <HomePage onNavigate={onNavigate} />
@@ -49,7 +49,7 @@ export function App() {
   const { route, navigate } = useHashRoute();
 
   return (
-    <MidouProvider defaultAccent="ember" defaultMode="dark">
+    <MidouProvider defaultAccent="cobalt" defaultMode="light">
       <SiteShell page={route.page} onNavigate={navigate}>
         <AnimatedRouteContent
           page={route.page}

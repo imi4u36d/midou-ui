@@ -1,6 +1,6 @@
 ---
 name: midou-ui
-description: Use midou-ui (v0.4.6) correctly to build multi-theme, physics-animated React 19 + Tailwind v4 interfaces, local AI workspaces, telemetry dashboards, macOS settings pages, and MenuBar tray popovers without inventing props, colors, or icon names.
+description: Use midou-ui (v0.4.6) generic React 19 + Tailwind v4 components correctly with multi-theme tokens, physics springs, and full variant props without inventing props, colors, or icon names.
 ---
 
 # midou-ui Skill
@@ -12,6 +12,7 @@ description: Use midou-ui (v0.4.6) correctly to build multi-theme, physics-anima
 1. 确认已引入样式表：`import "midou-ui/style.css";`
 2. 确认根组件已包裹 `<MidouProvider defaultAccent="ember" defaultMode="dark">` 并渲染一次 `<Toaster />`
 3. 仅从 `"midou-ui"` 导入组件与类型（包名不是 `midou`）
+4. 优先用通用组件自由组合页面，不要依赖历史成套业务组件
 
 ## 颜色与样式铁律
 
@@ -23,24 +24,23 @@ description: Use midou-ui (v0.4.6) correctly to build multi-theme, physics-anima
   - 强调：`bg-accent-fill` / `bg-accent-soft` / `text-accent` / `border-accent-line` / `ring-accent-ring` / `text-on-accent`
   - 状态：`text-good` / `text-warn` / `text-bad` / `text-info`
 
-## 视觉一致性与防风格割裂
+## 视觉一致性
 
-- **同一操作栏/工具栏严禁混用多种按钮材质**：不要将重灰底带投影按钮、无底裸 `<button>` 图标、白底描边空壳胶囊、高饱和彩色描边药丸混排在同一行。
-- **Ghost-first + 克制着墨**：辅助控件默认透明无边框、Hover 显轻底；多激活项共存时采用无硬描边的极淡语义底 + 图标着色 + 清晰正文，仅主操作锚点（如 `SendButton`）保留强实色对比。
-- **尺寸、圆角与图标字重统一**：同组控件严格对齐高度与同心圆角（如 `Composer` 工具栏统一 `sm=28px rounded-[8px]`、`md=30px rounded-[9px]`），小图标常态统一 `weight="regular"`。
-- **优先组合同族原子组件**：在 `Composer` 内使用 `AttachButton` / `PermissionPicker` / `ComposerAction` / `ComposerToggle` / `VoiceButton` / `ModelTrigger` / `ReasoningPicker` / `SendButton`，不要散拼跨体系按钮或裸 `<button>`。
+- 同一操作栏保持控件高度、圆角与图标字重一致，辅助控件优先 Ghost-first，主实色留给唯一主操作。
+- 按钮支持纯文字、左图标、右图标、纯图标（`IconButton` 或无 children 的 `Button`）、6 种变体（含 `outline`）及 `loadingText`。
+- `Select` 支持扁平 `options`、分段标题 `groups`（含图标/徽标/分隔线）、`searchable`、`clearable`、`ghost` 与弹出方向。
 
 ## 选型决策树
 
-- **需要桌面级应用三段式框架（侧栏 + 工具栏 + 主内容）** → 使用 `AppShell + SidebarNav + Toolbar`（避免：手写 div flex h-screen + 固定宽度 aside）
-- **AI 对话/Agent 左侧会话侧边栏（默认收起沉浸推开、工作区/时间分组、运行态感知）** → 使用 `ChatSidebarLayout + ChatSidebarFloatingTrigger + ChatSidebar + ChatSessionGroup + ChatSessionItem`（避免：强行复用 SidebarNav 或手写 AnimatePresence 抽屉与裸 button 列表）
-- **AI 对话输入框（多模态附件 + 模型切换 + 思考深度 + 流式停止）** → 使用 `Composer + AttachButton + PermissionPicker + ComposerAction + ComposerToggle + VoiceButton + ModelTrigger + ReasoningPicker + SendButton`（避免：原生 textarea + 自己拼按钮与 loading 状态）
-- **设置页分组选项（开关、下拉、滑块、快捷键）** → 使用 `SettingsGroup + Row + Switch / Select / Slider / AccentPicker`（避免：零散多个 Card 堆叠或裸 ul/li）
-- **确认操作或短表单弹窗** → 使用 `Modal（居中） / Drawer（侧滑详情或参数面板）`（避免：window.confirm 或手写 fixed inset-0 遮罩）
-- **macOS / Tauri 菜单栏托盘状态面板** → 使用 `MenuBarPanel + TrayHeader + TrayActionGrid + TrayTrendCard + TrayMetricTile + TraySessionList`（避免：普通 Card 强行凑紧凑托盘布局）
-- **算力与吞吐趋势数据可视化** → 使用 `AreaChart / BarChart / DonutChart / RadialGauge / MiniRing / HeatmapChart`（避免：额外引入重型 ECharts / Chart.js 或静态手写死 SVG）
-- **按钮旁即时反馈 / 异步任务结果通知** → 使用 `toast.success / toast.error / toast.info + <Toaster />`（避免：window.alert 或页面顶部常驻大段错误 Banner）
-- **带指针跟随光晕的高级展示卡片** → 使用 `SpotlightCard（内容区） / GlowFrame（激活态边框流光）`（避免：自行写 mousemove CSS 变量和重型 blur 滤镜）
+- **操作按钮（纯文字 / 图文 / 纯图标 / 危险 / 复制）** → 使用 `Button / IconButton / CopyButton`（避免：手写裸 <button> 或在按钮外再套图标容器）
+- **下拉选择（基础单选 / 分段标题分组 / 可搜索 / 可清空 / 无框 ghost）** → 使用 `Select（options 或 groups）`（避免：原生 <select> 或自建绝对定位列表）
+- **少量互斥选项切换（纯文字 / 图标+文字 / 纯图标 / 带徽标）** → 使用 `Segmented（2–5 项） / Tabs（页面视图切换）`（避免：用一组 Button 手写激活态背景）
+- **表单输入、搜索与校验说明** → 使用 `Field + Input / SearchInput / Textarea`（避免：裸 <input> + 零散 span 拼错误提示）
+- **布尔开关、多选与连续数值调节** → 使用 `Switch / Checkbox / Slider`（避免：混用 Switch 表达提交前勾选清单，或原生 range input）
+- **应用骨架、侧栏、工具栏与双栏拖拽** → 使用 `AppShell + SidebarNav + Toolbar + SplitPane + Grid`（避免：多层 flex div 硬编码固定侧栏宽度）
+- **确认弹窗、侧滑详情面板与操作菜单** → 使用 `Modal / Drawer / Popover + MenuLabel + MenuItem + MenuDivider`（避免：window.confirm 或手写 fixed 遮罩与全局 Escape 监听）
+- **状态标签、进度指标与设置列表** → 使用 `Pill / Tag / Progress / ResourceMeter / Row / SettingsGroup`（避免：把 Pill 当主按钮，或手写多层 Card 边框嵌套）
+- **趋势、对比、占比与分布可视化** → 使用 `AreaChart / BarChart / DonutChart / RadialGauge / MiniRing / Sparkline / HeatmapChart`（避免：额外引入重型图表库或手写静态 SVG）
 
 ## 合法图标清单（共 77 枚）
 
@@ -51,10 +51,10 @@ description: Use midou-ui (v0.4.6) correctly to build multi-theme, physics-anima
 - **硬编码色值破坏多主题与夜间模式**：用 `<div className="bg-surface text-ink border-line" />`，不要用 `<div className="bg-white text-gray-900 border-gray-200" />`
 - **忘记引入 midou-ui/style.css**：用 `import "midou-ui/style.css"; import { Button, MidouProvider } from "midou-ui";`，不要用 `import { Button, MidouProvider } from "midou-ui";`
 - **未在应用根部包裹 MidouProvider**：用 `export default function App() {   return <MidouProvider defaultAccent="ember"><Button>OK</Button><Toaster /></MidouProvider>; }`，不要用 `export default function App() { return <Button>OK</Button>; }`
-- **编造不存在的图标名称**：用 `<Icon name="sparkles" /> // 仅使用 77 个合法 IconName`，不要用 `<Icon name="rocket" /> // 类型报错且运行时无图标`
+- **编造不存在的图标名称**：用 `<Icon name="sparkles" /> // 仅使用 77 个合法 IconName`，不要用 `<Icon name="rocket" />`
 - **沿用旧包名 midou**：用 `import { Button } from "midou-ui";`，不要用 `import { Button } from "midou";`
 - **手写全局 Escape 监听掀翻多层浮层**：用 `useOverlayEscape(open, onClose); // 或直接使用 Modal / Drawer / Select`，不要用 `window.addEventListener("keydown", e => e.key === "Escape" && closeAll())`
-- **同一工具栏混拼多套按钮样式导致风格割裂**：用 `<Composer left={<><AttachButton /><PermissionPicker value={perm} options={opts} onChange={setPerm} /><ComposerAction icon="folder" label="目录" chevron active /></>} />`，不要用 `<Composer left={<><button className="p-1"><Icon name="shield" /></button><Button variant="secondary" size="sm">目录</Button></>} />`
+- **同一工具栏混拼多套按钮材质导致风格割裂**：用 `<div className="flex gap-2"><IconButton icon="filter" label="筛选" variant="ghost" size="iconMd" /><Select ghost size="sm" value={sort} onChange={setSort} options={opts} /></div>`，不要用 `<div className="flex gap-2"><button className="p-1"><Icon name="filter" /></button><Button variant="secondary" size="sm">排序</Button></div>`
 
 ## 深入查阅
 
