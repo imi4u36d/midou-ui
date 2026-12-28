@@ -32,6 +32,9 @@ export const COMPONENTS: readonly ComponentDoc[] = [
       { name: "loading / loadingText", type: "boolean / ReactNode", defaultValue: "false", description: "显示旋转 Spinner 并自动禁用；loadingText 可选替换加载中文案" },
       { name: "pill", type: "boolean", defaultValue: "false", description: "胶囊圆角外观" },
       { name: "fullWidth", type: "boolean", defaultValue: "false", description: "撑满父容器宽度" },
+      { name: "active", type: "boolean", defaultValue: "false", description: "导航/筛选激活态（ghost→浅底、outline/secondary→强调浅底描边、soft→加深强调底）" },
+      { name: "badge", type: "ReactNode", description: "紧随文案后的计数或角标（如分类数量）" },
+      { name: "href / target / rel", type: "string", description: "传入 href 时渲染为语义 <a> 标签并自动过滤 button 专属属性" },
       { name: "label (IconButton)", type: "string", required: true, description: "纯图标按钮无障碍名称与 title 提示" },
       { name: "text / label / copiedLabel / variant (CopyButton)", type: "string / string / string / ButtonVariant", defaultValue: "\"ghost\"", description: "待复制文本、按钮文案、成功文案与按钮变体" },
     ],
@@ -469,9 +472,11 @@ export const COMPONENTS: readonly ComponentDoc[] = [
       "页面内 2–4 个子视图切换请使用 Tabs",
     ],
     props: [
-      { name: "groups", type: "SidebarNavGroup[]", required: true, description: "导航分组（item 含 key / label / icon? / badge? / dotTone? / disabled?）" },
+      { name: "groups", type: "SidebarNavGroup[]", required: true, description: "导航分组（item 含 key / label / meta? / icon? / badge? / dotTone? / disabled?）" },
       { name: "value / onChange", type: "string / (key: string) => void", required: true, description: "受控当前项 key" },
       { name: "collapsed", type: "boolean", defaultValue: "false", description: "折叠为居中图标栏并自动附带 Tooltip" },
+      { name: "variant", type: "\"well\" | \"transparent\"", defaultValue: "\"well\"", description: "内凹底色或透明融入背景（适合文档左侧栏）" },
+      { name: "compact", type: "boolean", defaultValue: "false", description: "紧凑行高（30px），适配高密度目录导航" },
       { name: "header / footer", type: "ReactNode", description: "顶部与底部插槽" },
     ],
     example: `<SidebarNav
@@ -496,8 +501,10 @@ export const COMPONENTS: readonly ComponentDoc[] = [
       "复杂多行表单筛选请使用弹性 Grid 或 wrap 容器",
     ],
     props: [
-      { name: "left / center / right", type: "ReactNode", description: "三段对齐插槽" },
+      { name: "left / center / right", type: "ReactNode", description: "三段对齐插槽（无 center 时 right 自动贴合内容宽）" },
       { name: "sticky / glass", type: "boolean", defaultValue: "false", description: "吸顶定位与毛玻璃材质" },
+      { name: "maxWidth / height", type: "number | string / number", defaultValue: "— / 48", description: "全宽外壳下居中限宽内容容器与自定义工具栏高度" },
+      { name: "surface", type: "\"surface\" | \"canvas\"", defaultValue: "\"surface\"", description: "非毛玻璃模式下的表面背景层级" },
     ],
     example: `<Toolbar left={<strong>工作区</strong>} right={<Button size="sm" variant="primary">新建</Button>} />`,
     aiSnippet: "<Toolbar left center right sticky glass />。",
@@ -598,6 +605,29 @@ export const COMPONENTS: readonly ComponentDoc[] = [
     example: `<ScrollArea maxHeight={220} fade scrollbarVisibility="auto">{items}</ScrollArea>`,
     aiSnippet: "<ScrollArea orientation scrollbarVisibility=\"auto|always|hover|never\" size=\"sm|md\" fade maxHeight />。",
   },
+  {
+    id: "breadcrumb",
+    name: "Breadcrumb",
+    title: "面包屑导航",
+    category: "layout",
+    exports: ["Breadcrumb"],
+    tags: ["层级路径", "语义化 nav/ol", "aria-current", "图标", "自定义分隔符"],
+    summary: "使用语义化 <nav><ol><li> 构建的层级路径导航，末项或 active 项自动标注 aria-current=\"page\"。",
+    whenToUse: [
+      "文档详情页、多层设置页或文件目录顶部路径指示",
+    ],
+    whenNotToUse: [
+      "同级视图切换请使用 Tabs 或 Segmented",
+    ],
+    props: [
+      { name: "items", type: "BreadcrumbItem[]", required: true, description: "路径节点（label / icon? / onClick? / href? / active?）" },
+      { name: "separator", type: "ReactNode", defaultValue: "\"/\"", description: "层级分隔符（字符串或 Icon）" },
+      { name: "size", type: "\"sm\" | \"md\"", defaultValue: "\"md\"", description: "字号与间距档位" },
+      { name: "ariaLabel", type: "string", defaultValue: "\"Breadcrumb\"", description: "导航容器无障碍标签" },
+    ],
+    example: `<Breadcrumb items={[{ label: "组件", onClick: () => {} }, { label: "布局与导航" }, { label: "Breadcrumb" }]} />`,
+    aiSnippet: "<Breadcrumb items={[{ label, icon?, onClick?, href?, active? }]} separator size=\"sm|md\" />。",
+  },
 
   // ——— 4. Data Display 数据展示 ———
   {
@@ -620,6 +650,7 @@ export const COMPONENTS: readonly ComponentDoc[] = [
       { name: "size", type: "\"sm\" | \"md\"", defaultValue: "Pill: \"md\" / Tag: \"sm\"", description: "尺寸档位" },
       { name: "icon", type: "IconName", description: "前置语义图标" },
       { name: "dot / pulse (Pill)", type: "boolean", description: "前置圆点与呼吸动画" },
+      { name: "onClick (Tag)", type: "() => void", description: "点击标签动作；与 onRemove 同传时拆分为两个同级按钮避免嵌套" },
       { name: "onRemove / removeLabel", type: "() => void / string", description: "传入即渲染可点击移除按钮" },
       { name: "color / size / active (PulseDot)", type: "string / number / boolean", description: "脉动点颜色、直径与启停" },
     ],
@@ -772,6 +803,75 @@ export const COMPONENTS: readonly ComponentDoc[] = [
     example: `<Empty size="sm" icon="search" title="未找到结果" detail="换个关键词试试" action={<Button size="xs">重置</Button>} />`,
     aiSnippet: "<Empty size=\"sm|md\" icon title detail action />。",
   },
+  {
+    id: "table",
+    name: "Table",
+    title: "数据表格",
+    category: "data-display",
+    exports: ["Table", "TableHeader", "TableBody", "TableRow", "TableHead", "TableCell", "TableEmpty"],
+    tags: ["紧凑密度", "斑马纹", "吸顶表头", "可点击行", "选中态", "空状态", "嵌入 Card"],
+    summary: "轻量语义化表格家族，支持 sm/md 密度、斑马纹、吸顶表头、横向滚动、嵌套控件安全的可点击行与无外框嵌入 Card。",
+    whenToUse: [
+      "API 参数表、令牌表、决策矩阵或结构化列表展示",
+      "嵌入 <Card padding=\"none\"> 时传入 bordered={false} 避免双层边框",
+    ],
+    whenNotToUse: [
+      "单行键值对配置列表优先使用 SettingsGroup + Row",
+    ],
+    props: [
+      { name: "size", type: "\"sm\" | \"md\"", defaultValue: "\"md\"", description: "单元格密度与字号" },
+      { name: "bordered", type: "boolean", defaultValue: "true", description: "是否自带圆角边框与表面背景" },
+      { name: "striped / stickyHeader", type: "boolean", defaultValue: "false", description: "偶数行斑马纹 / 纵向滚动吸顶表头" },
+      { name: "maxHeight / caption", type: "number | string / ReactNode", description: "最大高度与表格说明" },
+      { name: "interactive / selected / onClick (TableRow)", type: "boolean / boolean / fn", description: "悬停高亮、选中态与过滤嵌套控件的安全点击/键盘激活" },
+      { name: "align / width / mono / nowrap / muted (TableHead/TableCell)", type: "string / number|string / boolean", description: "对齐、列宽、等宽字体、不换行与次要色" },
+      { name: "colSpan / icon / title / detail / action (TableEmpty)", type: "number / IconName / ReactNode", description: "内置 Empty sm 占位行" },
+    ],
+    example: `<Table striped>
+  <TableHeader>
+    <TableRow>
+      <TableHead>名称</TableHead>
+      <TableHead align="right">状态</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    <TableRow interactive onClick={() => {}}>
+      <TableCell mono>midou-ui</TableCell>
+      <TableCell align="right"><Pill tone="good" size="sm">稳定</Pill></TableCell>
+    </TableRow>
+  </TableBody>
+</Table>`,
+    aiSnippet: "<Table size=\"sm|md\" bordered striped stickyHeader maxHeight><TableHeader><TableRow><TableHead align mono /></TableRow></TableHeader><TableBody><TableRow interactive selected onClick><TableCell /></TableRow><TableEmpty colSpan title /></TableBody></Table>。",
+  },
+  {
+    id: "code-block",
+    name: "CodeBlock",
+    title: "代码块与命令条",
+    category: "data-display",
+    exports: ["CodeBlock"],
+    tags: ["语法高亮", "行号", "一键复制", "单行命令", "compact", "暗色适配"],
+    summary: "零依赖语义 Token 语法高亮代码块，同时支持多行代码展示（含标题、行号、滚动限高、复制）与 compact 单行命令模式。",
+    whenToUse: [
+      "展示安装命令、import 语句或单行 shell 指令（compact + prefix=\"$\"）",
+      "展示组件示例代码、配置文件或 Prompt 文本",
+    ],
+    whenNotToUse: [
+      "需要实时编辑代码的场景请使用专业代码编辑器",
+    ],
+    props: [
+      { name: "code", type: "string", required: true, description: "源码或单行命令字符串" },
+      { name: "language / title", type: "string", defaultValue: "\"tsx\" / —", description: "语言标识与头部标题" },
+      { name: "showLineNumbers", type: "boolean", defaultValue: "true", description: "是否显示行号" },
+      { name: "copyable / copyLabel / copiedLabel", type: "boolean / string", defaultValue: "true", description: "内置 CopyButton 与复制文案" },
+      { name: "compact / prefix", type: "boolean / ReactNode", defaultValue: "false", description: "单行命令条模式与可选前缀（如 \"$\"）" },
+      { name: "maxHeight", type: "number | string", defaultValue: "420", description: "多行模式最大滚动高度" },
+    ],
+    example: `<div className="space-y-3">
+  <CodeBlock compact prefix="$" code="npm install midou-ui motion" />
+  <CodeBlock title="App.tsx" code={\`import { Button } from "midou-ui";\`} />
+</div>`,
+    aiSnippet: "<CodeBlock code language title showLineNumbers copyable compact prefix maxHeight />。",
+  },
 
   // ——— 5. Overlays & Feedback 浮层与反馈 ———
   {
@@ -824,6 +924,30 @@ export const COMPONENTS: readonly ComponentDoc[] = [
   面板内容
 </Drawer>`,
     aiSnippet: "<Drawer open onClose side=\"right|left|bottom\" size=\"sm|md|lg\" title description footer hideCloseButton closeOnOverlayClick />。",
+  },
+  {
+    id: "command-palette",
+    name: "CommandPalette",
+    title: "命令面板",
+    category: "overlays",
+    exports: ["CommandPalette"],
+    tags: ["⌘K", "键盘导航", "分组检索", "受控搜索", "快捷键", "IME 安全"],
+    summary: "通用 ⌘K 全局命令面板：支持受控/非受控搜索词、自定义过滤、分组列表、↑/↓ 自动跳过禁用项与 IME 安全 Escape 关闭。",
+    whenToUse: [
+      "跨页面快速跳转、检索资源或集中触发全局快捷命令",
+    ],
+    whenNotToUse: [
+      "表单内单字段下拉选择请使用 Select (searchable)",
+    ],
+    props: [
+      { name: "open / onClose", type: "boolean / () => void", required: true, description: "受控开关与关闭回调" },
+      { name: "items", type: "CommandItem[]", required: true, description: "命令项（id / group / title / subtitle? / keywords? / icon? / shortcut? / badge? / disabled? / onSelect）" },
+      { name: "query / onQueryChange / filter", type: "string / fn / fn", description: "受控搜索词与自定义过滤函数" },
+      { name: "placeholder / emptyText / footer / ariaLabel", type: "string / ReactNode", description: "占位符、空状态、自定义底部提示与无障碍名称" },
+      { name: "maxWidth", type: "number | string", defaultValue: "560", description: "面板最大宽度" },
+    ],
+    example: `<CommandPalette open={open} onClose={() => setOpen(false)} items={items} placeholder="搜索命令…" />`,
+    aiSnippet: "<CommandPalette open onClose items={[{ id, group, title, subtitle?, icon?, shortcut?, disabled?, onSelect }]} query onQueryChange filter placeholder />。",
   },
   {
     id: "popover",
@@ -1125,7 +1249,7 @@ export const COMPONENTS: readonly ComponentDoc[] = [
       { name: "defaultMode / mode / onModeChange", type: "\"light\" | \"dark\" | \"system\"", defaultValue: "\"light\"", description: "明暗模式" },
       { name: "defaultIconWeight", type: "IconWeight", defaultValue: "\"duotone\"", description: "全局 Phosphor 图标字重" },
       { name: "applyToDocument", type: "boolean", defaultValue: "true", description: "false 时仅作用于局部容器" },
-      { name: "size / showLabels (AccentPicker)", type: "\"sm\" | \"md\" / boolean", description: "色点大小与是否展示中文名" },
+      { name: "value / size / showLabels (AccentPicker)", type: "AccentTheme | null / \"sm\" | \"md\" / boolean", description: "传 null 表示不选中任何色点；省略时自动跟随全局主题" },
     ],
     example: `<MidouProvider defaultAccent="cobalt" defaultMode="dark">
   <AccentPicker showLabels />

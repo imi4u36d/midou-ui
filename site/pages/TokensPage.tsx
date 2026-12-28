@@ -6,12 +6,19 @@ import { motion } from "motion/react";
 
 import {
   Button,
+  Card,
+  Grid,
   ICON_NAMES,
   Icon,
   SearchInput,
   Segmented,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
   copyText,
-  cx,
   springs,
   toast,
   useTheme,
@@ -38,31 +45,30 @@ export function TokensPage() {
 
   return (
     <div className="space-y-12">
-      <header className="space-y-1.5 border-b border-line pb-5">
+      <div className="space-y-1.5 border-b border-line pb-5">
         <h1 className="text-[26px] font-bold tracking-[-0.02em] text-ink">令牌、弹簧与图标</h1>
         <p className="text-[13.5px] text-ink2">
           7 套强调色预设、语义 CSS 变量、6 条统一阻尼弹簧与 {ICON_NAMES.length} 枚 Phosphor 语义图标。
         </p>
-      </header>
+      </div>
 
       {/* 7 套强调色 */}
       <section className="space-y-3">
         <h2 className="text-[16px] font-semibold text-ink">强调色预设（data-accent）</h2>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <Grid cols="auto" minItemWidth={260} gap="sm">
           {ACCENT_PRESET_DOCS.map((preset) => {
             const active = accent === preset.id;
             return (
-              <div
+              <Card
                 key={preset.id}
                 data-accent={preset.id}
-                className={cx(
-                  "flex items-center justify-between gap-3 rounded-[10px] border bg-surface p-3.5",
-                  active ? "border-accent-line" : "border-line",
-                )}
+                padding="sm"
+                selected={active}
+                className="flex items-center justify-between gap-3 rounded-[10px]"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
-                    <span className="h-3 w-3 rounded-full bg-accent-fill" />
+                    <span className="h-3 w-3 shrink-0 rounded-full bg-accent-fill" />
                     <span>{preset.label}</span>
                     <span className="font-mono text-[11px] font-normal text-ink3">{preset.id}</span>
                   </div>
@@ -78,10 +84,10 @@ export function TokensPage() {
                 >
                   {active ? "当前" : "应用"}
                 </Button>
-              </div>
+              </Card>
             );
           })}
-        </div>
+        </Grid>
       </section>
 
       {/* 语义令牌表 */}
@@ -103,56 +109,52 @@ export function TokensPage() {
           />
         </div>
 
-        <div className="overflow-hidden rounded-[12px] border border-line bg-surface">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[12.5px]">
-              <thead>
-                <tr className="border-b border-line bg-well/35 text-[11px] font-medium text-ink3">
-                  <th className="px-4 py-2">变量</th>
-                  <th className="px-4 py-2">Tailwind 类</th>
-                  <th className="px-4 py-2">Light</th>
-                  <th className="px-4 py-2">Dark</th>
-                  <th className="px-4 py-2">用途</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredTokens.map((t) => (
-                  <tr
-                    key={t.name}
-                    onClick={() => {
-                      const val = t.tailwindClass ?? `var(${t.name})`;
-                      void copyText(val);
-                      toast.success("已复制令牌", val);
-                    }}
-                    className="cursor-pointer border-b border-line/60 transition-colors last:border-b-0 hover:bg-well/40"
-                  >
-                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[12px] text-ink">
-                      <span className="inline-flex items-center gap-2">
-                        {t.group !== "shadow" && t.group !== "radius" ? (
-                          <span
-                            className="h-3.5 w-3.5 rounded-[4px] border border-line-strong"
-                            style={{ background: `var(${t.name})` }}
-                          />
-                        ) : null}
-                        {t.name}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11.5px] text-accent">
-                      {t.tailwindClass ?? "—"}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] text-ink3">
-                      {t.lightValue}
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] text-ink3">
-                      {t.darkValue}
-                    </td>
-                    <td className="px-4 py-2.5 text-ink2">{t.usage}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>变量</TableHead>
+              <TableHead>Tailwind 类</TableHead>
+              <TableHead>Light</TableHead>
+              <TableHead>Dark</TableHead>
+              <TableHead>用途</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredTokens.map((t) => (
+              <TableRow
+                key={t.name}
+                interactive
+                onClick={() => {
+                  const val = t.tailwindClass ?? `var(${t.name})`;
+                  void copyText(val);
+                  toast.success("已复制令牌", val);
+                }}
+              >
+                <TableCell mono nowrap className="text-[12px] text-ink">
+                  <span className="inline-flex items-center gap-2">
+                    {t.group !== "shadow" && t.group !== "radius" ? (
+                      <span
+                        className="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-line-strong"
+                        style={{ background: `var(${t.name})` }}
+                      />
+                    ) : null}
+                    {t.name}
+                  </span>
+                </TableCell>
+                <TableCell mono nowrap className="text-[11.5px] text-accent">
+                  {t.tailwindClass ?? "—"}
+                </TableCell>
+                <TableCell mono nowrap muted className="text-[11px]">
+                  {t.lightValue}
+                </TableCell>
+                <TableCell mono nowrap muted className="text-[11px]">
+                  {t.darkValue}
+                </TableCell>
+                <TableCell>{t.usage}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </section>
 
       {/* 弹簧曲线 */}
@@ -164,7 +166,7 @@ export function TokensPage() {
           </Button>
         </div>
 
-        <div className="divide-y divide-line overflow-hidden rounded-[12px] border border-line bg-surface">
+        <Card padding="none" className="divide-y divide-line overflow-hidden">
           {SPRING_DOCS.map((sp) => (
             <div key={sp.name} className="grid grid-cols-1 items-center gap-4 px-4 py-3 md:grid-cols-12">
               <div className="md:col-span-4">
@@ -199,7 +201,7 @@ export function TokensPage() {
               </div>
             </div>
           ))}
-        </div>
+        </Card>
       </section>
 
       {/* 77 图标 */}
@@ -230,23 +232,24 @@ export function TokensPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 md:grid-cols-9 lg:grid-cols-11">
+        <Grid cols="auto" minItemWidth={92} gap="sm">
           {filteredIcons.map((name) => (
-            <button
+            <Card
               key={name}
-              type="button"
+              variant="interactive"
+              padding="none"
               onClick={() => {
                 const jsx = `<Icon name="${name}" />`;
                 void copyText(jsx);
                 toast.success("已复制 JSX", jsx);
               }}
-              className="flex cursor-pointer flex-col items-center gap-1.5 rounded-[8px] border border-line bg-surface px-1.5 py-2.5 text-ink2 transition-colors hover:border-accent-line hover:text-accent"
+              className="flex flex-col items-center gap-1.5 rounded-[8px] px-1.5 py-2.5 text-ink2 hover:border-accent-line hover:text-accent"
             >
               <Icon name={name} size={18} />
               <span className="max-w-full truncate font-mono text-[9.5px] text-ink3">{name}</span>
-            </button>
+            </Card>
           ))}
-        </div>
+        </Grid>
       </section>
     </div>
   );

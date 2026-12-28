@@ -5,13 +5,25 @@ import { useMemo, useState } from "react";
 
 import {
   Button,
+  Card,
+  Checkbox,
+  CodeBlock,
   CopyButton,
+  Grid,
+  Row,
   SearchInput,
   Segmented,
   Select,
+  SidebarNav,
+  Table,
+  TableBody,
+  TableCell,
+  TableEmpty,
+  TableHead,
+  TableHeader,
+  TableRow,
   Tag,
   copyText,
-  cx,
   toast,
   type AccentTheme,
   type ThemeMode,
@@ -22,7 +34,6 @@ import {
   DECISION_MATRIX,
   RECIPES,
 } from "../../metadata";
-import { CodeBlock } from "../components/CodeBlock";
 
 type AgentTool = "skill" | "claude" | "cursor" | "registry";
 
@@ -79,10 +90,18 @@ export function AiGuidePage() {
 
   const builtPrompt = useMemo(() => {
     const modules = [
-      opts.forms ? "Field / Input / SearchInput / Textarea / Select(groups, searchable, clearable) / Switch / Checkbox / Slider / Segmented" : "",
-      opts.layout ? "AppShell / SidebarNav / Toolbar / SplitPane / Grid / Card / Tabs / ScrollArea" : "",
-      opts.overlays ? "Modal / Drawer / Popover(MenuLabel, MenuItem, MenuDivider) / Tooltip / Callout / Empty / toast" : "",
-      opts.charts ? "AreaChart / BarChart / DonutChart / RadialGauge / MiniRing / Sparkline / HeatmapChart" : "",
+      opts.forms
+        ? "Field / Input / SearchInput / Textarea / Select(groups, searchable, clearable) / Switch / Checkbox / Slider / Segmented"
+        : "",
+      opts.layout
+        ? "AppShell / SidebarNav / Toolbar / Breadcrumb / SplitPane / Grid / Card / Tabs / ScrollArea"
+        : "",
+      opts.overlays
+        ? "Modal / Drawer / CommandPalette / Popover(MenuLabel, MenuItem, MenuDivider) / Tooltip / Callout / Empty / toast"
+        : "",
+      opts.charts
+        ? "AreaChart / BarChart / DonutChart / RadialGauge / MiniRing / Sparkline / HeatmapChart"
+        : "",
     ].filter(Boolean);
 
     return `请使用 midou-ui 通用组件库构建界面：
@@ -124,39 +143,49 @@ ${modules.map((m) => `- ${m}`).join("\n")}`;
 
   return (
     <div className="space-y-12">
-      <header className="space-y-1.5 border-b border-line pb-5">
+      <div className="space-y-1.5 border-b border-line pb-5">
         <h1 className="text-[26px] font-bold tracking-[-0.02em] text-ink">AI 接入指南</h1>
         <p className="text-[13.5px] text-ink2">
           所有 AI 指导文件由 <code className="font-mono text-accent">metadata/</code> 自动生成，随 npm 包分发。
         </p>
-      </header>
+      </div>
 
       {/* 随包文件 + 接入命令 */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="divide-y divide-line overflow-hidden rounded-[12px] border border-line bg-surface lg:col-span-5">
+        <Card padding="none" className="px-4 py-1 lg:col-span-5">
           {[
             { title: "llms.txt", url: "./llms.txt", desc: "精炼组件目录与约束" },
             { title: "llms-full.txt", url: "./llms-full.txt", desc: "全量 Props、77 图标与配方" },
             { title: "registry.json", url: "./registry.json", desc: "结构化 JSON 元数据" },
           ].map((item) => (
-            <div key={item.title} className="flex items-center justify-between gap-3 px-4 py-3.5">
-              <div>
-                <div className="font-mono text-[13px] font-semibold text-ink">{item.title}</div>
-                <div className="text-[11.5px] text-ink3">{item.desc}</div>
-              </div>
+            <Row
+              key={item.title}
+              title={<span className="font-mono">{item.title}</span>}
+              detail={item.desc}
+            >
               <div className="flex gap-1.5">
-                <Button size="xs" variant="primary" onClick={() => void handleCopyFile(item.url, item.title)}>
+                <Button
+                  size="xs"
+                  variant="primary"
+                  onClick={() => void handleCopyFile(item.url, item.title)}
+                >
                   复制
                 </Button>
-                <a href={item.url} target="_blank" rel="noreferrer">
-                  <Button size="xs" variant="outline">打开</Button>
-                </a>
+                <Button
+                  size="xs"
+                  variant="outline"
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  打开
+                </Button>
               </div>
-            </div>
+            </Row>
           ))}
-        </div>
+        </Card>
 
-        <div className="rounded-[12px] border border-line bg-surface p-4 lg:col-span-7">
+        <Card padding="sm" className="lg:col-span-7">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="text-[13px] font-semibold text-ink">快速接入</span>
             <Segmented<AgentTool>
@@ -172,14 +201,20 @@ ${modules.map((m) => `- ${m}`).join("\n")}`;
             />
           </div>
           <p className="mb-2.5 text-[12px] text-ink3">{currentAgent.note}</p>
-          <CodeBlock code={currentAgent.snippet} title={currentAgent.file} maxHeight={200} />
-        </div>
+          <CodeBlock
+            code={currentAgent.snippet}
+            title={currentAgent.file}
+            copyLabel="复制代码"
+            copiedLabel="已复制"
+            maxHeight={200}
+          />
+        </Card>
       </section>
 
       {/* Prompt 组装器 */}
       <section className="space-y-3">
         <h2 className="text-[16px] font-semibold text-ink">Prompt 组装器</h2>
-        <div className="grid grid-cols-1 gap-5 rounded-[12px] border border-line bg-surface p-4 lg:grid-cols-12">
+        <Card padding="sm" className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
@@ -189,7 +224,10 @@ ${modules.map((m) => `- ${m}`).join("\n")}`;
                   size="sm"
                   value={accentChoice}
                   onChange={setAccentChoice}
-                  options={ACCENT_PRESET_DOCS.map((a) => ({ value: a.id, label: `${a.label} (${a.id})` }))}
+                  options={ACCENT_PRESET_DOCS.map((a) => ({
+                    value: a.id,
+                    label: `${a.label} (${a.id})`,
+                  }))}
                 />
               </div>
               <div className="space-y-1">
@@ -208,7 +246,7 @@ ${modules.map((m) => `- ${m}`).join("\n")}`;
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <Grid cols={2} gap="sm">
               {(
                 [
                   { key: "forms", label: "表单与选择" },
@@ -219,22 +257,23 @@ ${modules.map((m) => `- ${m}`).join("\n")}`;
               ).map((item) => {
                 const checked = opts[item.key];
                 return (
-                  <button
+                  <Card
                     key={item.key}
-                    type="button"
+                    padding="none"
+                    selected={checked}
                     onClick={() => setOpts((p) => ({ ...p, [item.key]: !p[item.key] }))}
-                    className={cx(
-                      "cursor-pointer rounded-[8px] border px-3 py-2 text-left text-[12px] font-medium transition-colors",
-                      checked
-                        ? "border-accent-line bg-accent-soft text-accent"
-                        : "border-line bg-canvas text-ink2 hover:border-line-strong",
-                    )}
+                    className="rounded-[9px] px-3 py-2 transition-colors hover:border-line-strong"
                   >
-                    {item.label}
-                  </button>
+                    <Checkbox
+                      size="sm"
+                      checked={checked}
+                      onChange={(next) => setOpts((p) => ({ ...p, [item.key]: next }))}
+                      label={item.label}
+                    />
+                  </Card>
                 );
               })}
-            </div>
+            </Grid>
 
             <Button
               size="sm"
@@ -250,43 +289,68 @@ ${modules.map((m) => `- ${m}`).join("\n")}`;
             </Button>
           </div>
           <div className="lg:col-span-7">
-            <CodeBlock code={builtPrompt} language="markdown" title="Prompt" maxHeight={260} />
+            <CodeBlock
+              code={builtPrompt}
+              language="markdown"
+              title="Prompt"
+              copyLabel="复制 Prompt"
+              copiedLabel="已复制"
+              maxHeight={260}
+            />
           </div>
-        </div>
+        </Card>
       </section>
 
       {/* 4 套通用配方 */}
       <section className="space-y-3">
         <h2 className="text-[16px] font-semibold text-ink">通用页面组合配方</h2>
-        <div className="grid grid-cols-1 overflow-hidden rounded-[12px] border border-line bg-surface lg:grid-cols-12">
-          <div className="space-y-1 border-b border-line p-3 lg:col-span-4 lg:border-b-0 lg:border-r">
-            {RECIPES.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => setSelectedRecipe(r.id)}
-                className={cx(
-                  "block w-full cursor-pointer rounded-[8px] px-3 py-2.5 text-left transition-colors",
-                  recipe.id === r.id ? "bg-accent-soft text-ink" : "text-ink2 hover:bg-well/60",
-                )}
-              >
-                <div className="text-[13px] font-semibold">{r.title}</div>
-                <div className="mt-0.5 text-[11.5px] text-ink3">{r.subtitle}</div>
-              </button>
-            ))}
+        <Card padding="none" className="grid grid-cols-1 overflow-hidden lg:grid-cols-12">
+          <div className="border-b border-line p-2.5 lg:col-span-4 lg:border-b-0 lg:border-r">
+            <SidebarNav
+              variant="transparent"
+              compact
+              value={recipe.id}
+              onChange={setSelectedRecipe}
+              className="h-auto"
+              groups={[
+                {
+                  key: "recipes",
+                  title: "组合配方",
+                  items: RECIPES.map((r) => ({
+                    key: r.id,
+                    label: r.title,
+                  })),
+                },
+              ]}
+            />
           </div>
           <div className="space-y-3 p-4 lg:col-span-8">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="flex flex-wrap gap-1">
-                {recipe.components.map((c) => (
-                  <Tag key={c}>{c}</Tag>
-                ))}
+              <div className="space-y-2">
+                <p className="text-[12.5px] text-ink2">{recipe.subtitle}</p>
+                <div className="flex flex-wrap gap-1">
+                  {recipe.components.map((c) => (
+                    <Tag key={c}>{c}</Tag>
+                  ))}
+                </div>
               </div>
-              <CopyButton text={recipe.aiPrompt} size="xs" variant="outline" label="复制 Prompt" copiedLabel="已复制" />
+              <CopyButton
+                text={recipe.aiPrompt}
+                size="xs"
+                variant="outline"
+                label="复制 Prompt"
+                copiedLabel="已复制"
+              />
             </div>
-            <CodeBlock code={recipe.code} title={`${recipe.id}.tsx`} maxHeight={340} />
+            <CodeBlock
+              code={recipe.code}
+              title={`${recipe.id}.tsx`}
+              copyLabel="复制代码"
+              copiedLabel="已复制"
+              maxHeight={340}
+            />
           </div>
-        </div>
+        </Card>
       </section>
 
       {/* 选型决策表 */}
@@ -301,51 +365,68 @@ ${modules.map((m) => `- ${m}`).join("\n")}`;
             containerClassName="w-[220px]"
           />
         </div>
-        <div className="overflow-hidden rounded-[12px] border border-line bg-surface">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[12.5px]">
-              <thead>
-                <tr className="border-b border-line bg-well/35 text-[11px] font-medium text-ink3">
-                  <th className="px-4 py-2.5">场景</th>
-                  <th className="px-4 py-2.5">推荐</th>
-                  <th className="px-4 py-2.5">避免</th>
-                  <th className="px-4 py-2.5">理由</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredDecisions.map((row) => (
-                  <tr key={row.scenario} className="border-b border-line/60 last:border-b-0">
-                    <td className="px-4 py-3 font-medium text-ink">{row.scenario}</td>
-                    <td className="px-4 py-3">
-                      <code className="rounded-[5px] bg-accent-soft px-1.5 py-0.5 font-mono text-[11px] text-accent">
-                        {row.recommended}
-                      </code>
-                    </td>
-                    <td className="px-4 py-3 text-[12px] text-bad/90">{row.avoid}</td>
-                    <td className="px-4 py-3 text-ink2">{row.reason}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>场景</TableHead>
+              <TableHead>推荐</TableHead>
+              <TableHead>避免</TableHead>
+              <TableHead>理由</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredDecisions.length === 0 ? (
+              <TableEmpty
+                colSpan={4}
+                title="没有匹配的决策场景"
+                detail="试试其他关键词或清空筛选条件。"
+                action={
+                  <Button
+                    size="xs"
+                    variant="secondary"
+                    onClick={() => setDecisionQuery("")}
+                  >
+                    清空筛选
+                  </Button>
+                }
+              />
+            ) : (
+              filteredDecisions.map((row) => (
+                <TableRow key={row.scenario}>
+                  <TableCell className="font-medium text-ink">{row.scenario}</TableCell>
+                  <TableCell>
+                    <Tag tone="accent" className="!h-auto whitespace-normal break-words py-0.5 leading-snug">
+                      {row.recommended}
+                    </Tag>
+                  </TableCell>
+                  <TableCell className="text-[12px] text-bad/90">{row.avoid}</TableCell>
+                  <TableCell>{row.reason}</TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
       </section>
 
       {/* 反模式 */}
       <section className="space-y-3">
         <h2 className="text-[16px] font-semibold text-ink">常见反模式</h2>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <Grid cols="auto" minItemWidth={360} gap="sm">
           {ANTI_PATTERNS.map((ap) => (
-            <div key={ap.id} className="space-y-2 rounded-[12px] border border-line bg-surface p-4">
+            <Card key={ap.id} padding="sm" className="space-y-2 rounded-[12px]">
               <div className="text-[13px] font-semibold text-ink">{ap.title}</div>
               <div className="space-y-1.5 font-mono text-[11px]">
-                <div className="craft-diff-bad rounded-[7px] px-2.5 py-1.5 break-words">− {ap.bad}</div>
-                <div className="craft-diff-good rounded-[7px] px-2.5 py-1.5 break-words">+ {ap.good}</div>
+                <div className="craft-diff-bad rounded-[7px] px-2.5 py-1.5 break-words">
+                  − {ap.bad}
+                </div>
+                <div className="craft-diff-good rounded-[7px] px-2.5 py-1.5 break-words">
+                  + {ap.good}
+                </div>
               </div>
               <p className="text-[12px] text-ink3">{ap.why}</p>
-            </div>
+            </Card>
           ))}
-        </div>
+        </Grid>
       </section>
     </div>
   );

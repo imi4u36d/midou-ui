@@ -21,6 +21,41 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loadingText?: ReactNode;
   pill?: boolean;
   fullWidth?: boolean;
+  active?: boolean;
+  badge?: ReactNode;
+  href?: string;
+  target?: string;
+  rel?: string;
+}
+
+const activeVariants: Record<ButtonVariant, string> = {
+  primary: "",
+  secondary: "!border-accent-line !bg-accent-soft !text-accent",
+  soft: "!border-accent-line bg-accent-soft-hover",
+  outline: "!border-accent-line !bg-accent-soft !text-accent",
+  ghost: "bg-well text-ink",
+  danger: "",
+};
+
+const BUTTON_ONLY_PROPS = new Set([
+  "type",
+  "disabled",
+  "form",
+  "formAction",
+  "formEncType",
+  "formMethod",
+  "formNoValidate",
+  "formTarget",
+  "name",
+  "value",
+]);
+
+function omitButtonOnlyProps(props: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(props)) {
+    if (!BUTTON_ONLY_PROPS.has(key)) out[key] = val;
+  }
+  return out;
 }
 
 const buttonVariants: Record<ButtonVariant, string> = {
@@ -102,6 +137,11 @@ export function Button({
   loadingText,
   pill,
   fullWidth,
+  active,
+  badge,
+  href,
+  target,
+  rel,
   className,
   children,
   disabled,
@@ -112,25 +152,22 @@ export function Button({
   const content = loading && loadingText !== undefined ? loadingText : children;
   const hasContent =
     content !== undefined && content !== null && content !== false && content !== "";
-  const isSquareIconOnly = !hasContent && Boolean(icon || iconRight || loading);
-  const safeProps = omitMotionConflicts(rest as Record<string, unknown>);
-  return (
-    <motion.button
-      whileTap={isDisabled ? undefined : { scale: 0.965 }}
-      transition={springs.tactile}
-      className={cx(
-        "relative inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,opacity] duration-150 outline-none",
-        "focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-45 disabled:pointer-events-none",
-        buttonVariants[variant],
-        buttonSizes[size],
-        isSquareIconOnly && buttonSquareWidths[size],
-        pill && "!rounded-full",
-        fullWidth && "w-full",
-        className,
-      )}
-      disabled={isDisabled}
-      {...(safeProps as HTMLMotionProps<"button">)}
-    >
+  const isSquareIconOnly =
+    !hasContent && badge === undefined && Boolean(icon || iconRight || loading);
+  const classes = cx(
+    "relative inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap transition-[background-color,border-color,color,box-shadow,opacity] duration-150 outline-none",
+    "focus-visible:ring-2 focus-visible:ring-accent-ring disabled:opacity-45 disabled:pointer-events-none",
+    buttonVariants[variant],
+    active && activeVariants[variant],
+    buttonSizes[size],
+    isSquareIconOnly && buttonSquareWidths[size],
+    pill && "!rounded-full",
+    fullWidth && "w-full",
+    isDisabled && href && "pointer-events-none opacity-45",
+    className,
+  );
+  const inner = (
+    <>
       <AnimatePresence initial={false} mode="popLayout">
         {loading ? (
           <motion.span
@@ -157,11 +194,52 @@ export function Button({
         ) : null}
       </AnimatePresence>
       {content}
+      {badge !== undefined ? (
+        <span className="num ml-0.5 font-mono text-[10.5px] opacity-75">
+          {badge}
+        </span>
+      ) : null}
       {!loading && iconRight ? (
         <span className="inline-flex shrink-0">
           <Icon name={iconRight} size={iconPx} weight={iconWeight} />
         </span>
       ) : null}
+    </>
+  );
+
+  if (href) {
+    const safeAnchorProps = omitMotionConflicts(
+      omitButtonOnlyProps(rest as Record<string, unknown>),
+    );
+    return (
+      <motion.a
+        href={isDisabled ? undefined : href}
+        target={target}
+        rel={rel}
+        aria-disabled={isDisabled || undefined}
+        data-active={active || undefined}
+        tabIndex={isDisabled ? -1 : rest.tabIndex}
+        whileTap={isDisabled ? undefined : { scale: 0.965 }}
+        transition={springs.tactile}
+        className={classes}
+        {...(safeAnchorProps as HTMLMotionProps<"a">)}
+      >
+        {inner}
+      </motion.a>
+    );
+  }
+
+  const safeProps = omitMotionConflicts(rest as Record<string, unknown>);
+  return (
+    <motion.button
+      data-active={active || undefined}
+      whileTap={isDisabled ? undefined : { scale: 0.965 }}
+      transition={springs.tactile}
+      className={classes}
+      disabled={isDisabled}
+      {...(safeProps as HTMLMotionProps<"button">)}
+    >
+      {inner}
     </motion.button>
   );
 }

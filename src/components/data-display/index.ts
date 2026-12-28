@@ -13,3 +13,27 @@ export {
   SwitcherList,
 } from "./display";
 export type { Tone, SwitcherRow, SwitcherGroup } from "./display";
+
+export {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableEmpty,
+} from "./Table";
+export type {
+  TableSize,
+  TableAlign,
+  TableProps,
+  TableHeaderProps,
+  TableBodyProps,
+  TableRowProps,
+  TableHeadProps,
+  TableCellProps,
+  TableEmptyProps,
+} from "./Table";
+
+export { CodeBlock } from "./CodeBlock";
+export type { CodeBlockProps } from "./CodeBlock";

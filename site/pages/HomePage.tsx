@@ -7,12 +7,13 @@ import { version as pkgVersion } from "../../package.json";
 import {
   AccentPicker,
   Button,
-  CopyButton,
-  Icon,
+  Card,
+  CodeBlock,
+  Empty,
+  Grid,
   SearchInput,
-  cx,
+  Tag,
   useTheme,
-  type IconName,
 } from "../../src";
 import { CATEGORIES, COMPONENTS, type ComponentCategory } from "../../metadata";
 import type { RoutePage } from "../router";
@@ -46,7 +47,7 @@ export function HomePage({ onNavigate }: { onNavigate: (page: RoutePage, param?:
   }, [query, activeCat]);
 
   const catLabelMap = useMemo(
-    () => new Map(CATEGORIES.map((c) => [c.id, { label: c.label, icon: c.icon as IconName }])),
+    () => new Map(CATEGORIES.map((c) => [c.id, c.label])),
     [],
   );
 
@@ -72,12 +73,14 @@ export function HomePage({ onNavigate }: { onNavigate: (page: RoutePage, param?:
         </div>
 
         <div className="flex flex-col items-start gap-2.5 lg:items-end">
-          <div className="flex items-center gap-2 rounded-[9px] border border-line bg-surface px-3 py-1.5 font-mono text-[12px] text-ink2">
-            <span>
-              <span className="text-accent">$</span> npm install midou-ui motion
-            </span>
-            <CopyButton text="npm install midou-ui motion" size="iconXs" label="复制安装命令" />
-          </div>
+          <CodeBlock
+            compact
+            prefix="$"
+            code="npm install midou-ui motion"
+            copyLabel="复制安装命令"
+            copiedLabel="已复制"
+            className="w-full sm:w-auto"
+          />
 
           <div className="flex flex-wrap items-center gap-2">
             <AccentPicker size="sm" />
@@ -98,40 +101,29 @@ export function HomePage({ onNavigate }: { onNavigate: (page: RoutePage, param?:
       <section className="space-y-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
+            <Button
+              size="xs"
+              variant="outline"
+              active={activeCat === "all"}
+              badge={COMPONENTS.length}
               onClick={() => setActiveCat("all")}
-              className={cx(
-                "inline-flex h-[28px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[7px] border px-2.5 text-[12px] font-medium transition-colors",
-                activeCat === "all"
-                  ? "border-accent-line bg-accent-soft text-accent"
-                  : "border-line bg-surface text-ink2 hover:border-line-strong hover:text-ink",
-              )}
+              className="!h-[28px]"
             >
               全部
-              <span className="num font-mono text-[10.5px] opacity-75">{COMPONENTS.length}</span>
-            </button>
-            {CATEGORIES.map((cat) => {
-              const active = activeCat === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setActiveCat(cat.id)}
-                  className={cx(
-                    "inline-flex h-[28px] shrink-0 cursor-pointer items-center gap-1.5 rounded-[7px] border px-2.5 text-[12px] font-medium transition-colors",
-                    active
-                      ? "border-accent-line bg-accent-soft text-accent"
-                      : "border-line bg-surface text-ink2 hover:border-line-strong hover:text-ink",
-                  )}
-                >
-                  {cat.label}
-                  <span className="num font-mono text-[10.5px] opacity-70">
-                    {catCounts.get(cat.id) ?? 0}
-                  </span>
-                </button>
-              );
-            })}
+            </Button>
+            {CATEGORIES.map((cat) => (
+              <Button
+                key={cat.id}
+                size="xs"
+                variant="outline"
+                active={activeCat === cat.id}
+                badge={catCounts.get(cat.id) ?? 0}
+                onClick={() => setActiveCat(cat.id)}
+                className="!h-[28px]"
+              >
+                {cat.label}
+              </Button>
+            ))}
           </div>
 
           <SearchInput
@@ -145,32 +137,48 @@ export function HomePage({ onNavigate }: { onNavigate: (page: RoutePage, param?:
 
         {/* 组件总览网格 */}
         {filtered.length === 0 ? (
-          <div className="rounded-[12px] border border-dashed border-line-strong py-14 text-center text-[13px] text-ink3">
-            未找到匹配的组件，试试清除筛选条件或搜索其他关键词。
-          </div>
+          <Card variant="dashed" padding="md">
+            <Empty
+              size="sm"
+              icon="search"
+              title="未找到匹配的组件"
+              detail="试试清除筛选条件或搜索其他关键词。"
+              action={
+                <Button
+                  size="xs"
+                  variant="secondary"
+                  onClick={() => {
+                    setQuery("");
+                    setActiveCat("all");
+                  }}
+                >
+                  重置筛选
+                </Button>
+              }
+            />
+          </Card>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Grid cols="auto" minItemWidth={320} gap="sm">
             {filtered.map((comp) => {
-              const meta = catLabelMap.get(comp.category);
+              const catLabel = catLabelMap.get(comp.category) ?? comp.category;
               return (
-                <button
+                <Card
                   key={comp.id}
-                  type="button"
+                  variant="interactive"
+                  padding="sm"
                   onClick={() => onNavigate("components", comp.id)}
-                  className="group flex h-full cursor-pointer flex-col rounded-[12px] border border-line bg-surface p-4 text-left transition-colors hover:border-accent-line"
+                  className="group flex h-full flex-col rounded-[12px] p-4 text-left hover:border-accent-line"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-[14px] font-semibold text-ink transition-colors group-hover:text-accent">
-                          {comp.name}
-                        </span>
+                      <div className="truncate text-[14px] font-semibold text-ink transition-colors group-hover:text-accent">
+                        {comp.name}
                       </div>
                       <div className="mt-0.5 text-[12px] text-ink3">{comp.title}</div>
                     </div>
-                    <span className="shrink-0 rounded-[5px] border border-line bg-well/70 px-1.5 py-0.5 text-[10.5px] text-ink3">
-                      {meta?.label ?? comp.category}
-                    </span>
+                    <Tag className="shrink-0 font-sans text-[10.5px] text-ink3">
+                      {catLabel}
+                    </Tag>
                   </div>
 
                   <p className="mt-2.5 line-clamp-2 text-[12.5px] leading-[1.55] text-ink2">
@@ -178,14 +186,11 @@ export function HomePage({ onNavigate }: { onNavigate: (page: RoutePage, param?:
                   </p>
 
                   {comp.tags && comp.tags.length > 0 ? (
-                    <div className="mt-auto flex flex-wrap gap-1 pt-3">
+                    <div className="mt-auto flex flex-wrap items-center gap-1 pt-3">
                       {comp.tags.slice(0, 4).map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-[5px] bg-well px-1.5 py-0.5 text-[10.5px] text-ink2"
-                        >
+                        <Tag key={tag} className="font-sans text-[10.5px]">
                           {tag}
-                        </span>
+                        </Tag>
                       ))}
                       {comp.tags.length > 4 ? (
                         <span className="px-1 py-0.5 font-mono text-[10px] text-ink3">
@@ -194,38 +199,41 @@ export function HomePage({ onNavigate }: { onNavigate: (page: RoutePage, param?:
                       ) : null}
                     </div>
                   ) : null}
-                </button>
+                </Card>
               );
             })}
-          </div>
+          </Grid>
         )}
       </section>
 
       {/* 极简底部入口 */}
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5 text-[12px] text-ink3">
         <span>midou-ui · MIT License</span>
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
+        <div className="flex flex-wrap items-center gap-1">
+          <Button
+            variant="ghost"
+            size="xs"
+            iconRight="chevronRight"
             onClick={() => onNavigate("components")}
-            className="inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-ink"
           >
-            浏览完整文档 <Icon name="chevronRight" size={12} />
-          </button>
-          <button
-            type="button"
+            浏览完整文档
+          </Button>
+          <Button
+            variant="ghost"
+            size="xs"
+            iconRight="chevronRight"
             onClick={() => onNavigate("tokens")}
-            className="inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-ink"
           >
-            令牌与 77 图标 <Icon name="chevronRight" size={12} />
-          </button>
-          <button
-            type="button"
+            令牌与 77 图标
+          </Button>
+          <Button
+            variant="ghost"
+            size="xs"
+            iconRight="chevronRight"
             onClick={() => onNavigate("ai")}
-            className="inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-ink"
           >
-            AI 接入说明 <Icon name="chevronRight" size={12} />
-          </button>
+            AI 接入说明
+          </Button>
         </div>
       </footer>
     </div>

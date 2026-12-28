@@ -4,6 +4,7 @@
 import { useState } from "react";
 import {
   AppShell,
+  Breadcrumb,
   Button,
   Card,
   CardContent,
@@ -292,5 +293,32 @@ export function ScrollAreaDemo() {
         </ScrollArea>
       </div>
     </DemoSection>
+  );
+}
+
+export function BreadcrumbDemo() {
+  return (
+    <div className="space-y-4">
+      <DemoSection title="基础层级与自定义分隔符" description="语义化 <nav><ol><li>，末项自动标注 aria-current='page'。">
+        <div className="space-y-4">
+          <Breadcrumb
+            items={[
+              { label: "首页", icon: "overview", onClick: () => {} },
+              { label: "组件", onClick: () => {} },
+              { label: "Breadcrumb" },
+            ]}
+          />
+          <Breadcrumb
+            size="sm"
+            separator="›"
+            items={[
+              { label: "工作区", onClick: () => {} },
+              { label: "设置", onClick: () => {} },
+              { label: "外观与主题" },
+            ]}
+          />
+        </div>
+      </DemoSection>
+    </div>
   );
 }

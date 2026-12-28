@@ -2,7 +2,7 @@
 
 **简约、多主题、物理动效的通用 React 19 + Tailwind v4 组件库。**
 
-- **聚焦通用组件**：提供 7 大分类、44 组独立文档与可自由组合的通用原子，覆盖纯文字 / 图标+文字 / 纯图标 / 分段标题分组 / 可搜索 / 半选态 / 刻度标记等高频变体参数。
+- **聚焦通用组件**：提供 7 大分类、48 组独立文档与可自由组合的通用原子，覆盖纯文字 / 图标+文字 / 纯图标 / 分段标题分组 / 可搜索 / 半选态 / 刻度标记等高频变体参数。
 - **7 套 WCAG 校准主题色**：内置 `ember` / `cobalt` / `emerald` / `violet` / `rose` / `cyan` / `graphite`，支持日间 / 夜间 / 跟随系统、`data-accent` 局部嵌套作用域与自定义品牌色覆盖。
 - **统一物理弹簧动效**：基于 `motion/react` 封装 6 条弹簧曲线（`tactile` / `snappy` / `smooth` / `popover` / `gentle` / `bouncy`），完整尊重 `prefers-reduced-motion`。
 - **零额外图表依赖**：自带纯 SVG 物理动效 `AreaChart`、`BarChart`、`DonutChart`、`RadialGauge`、`MiniRing`、`Sparkline`、`HeatmapChart`。
@@ -56,9 +56,9 @@ export function App() {
 | --- | --- |
 | 基础原子 | `Button` `IconButton` `CopyButton` `Icon` `ICON_NAMES` `Kbd` `Divider` `Skeleton` |
 | 表单输入 | `Input` `SearchInput` `Field` `Textarea` `Select` `Switch` `Checkbox` `Slider` `Segmented` |
-| 布局与导航 | `Card` `CardHeader` `CardContent` `CardFooter` `StatCard` `SettingsGroup` `Tabs` `TabPanel` `SidebarNav` `Toolbar` `AppShell` `SplitPane` `Grid` `GridItem` `ScrollArea` |
-| 数据展示 | `Pill` `Tag` `PulseDot` `Metric` `Progress` `ResourceMeter` `Row` `SectionHeader` `SwitcherList` `MarqueeText` `Empty` |
-| 浮层与反馈 | `Modal` `Drawer` `Popover` `MenuItem` `MenuLabel` `MenuDivider` `Tooltip` `Collapsible` `Callout` `Toaster` `toast` `useToast` `Spinner` `ThinkingIndicator` |
+| 布局与导航 | `Card` `CardHeader` `CardContent` `CardFooter` `StatCard` `SettingsGroup` `Tabs` `TabPanel` `SidebarNav` `Toolbar` `Breadcrumb` `AppShell` `SplitPane` `Grid` `GridItem` `ScrollArea` |
+| 数据展示 | `Pill` `Tag` `PulseDot` `Metric` `Progress` `ResourceMeter` `Row` `SectionHeader` `SwitcherList` `MarqueeText` `Table` `CodeBlock` `Empty` |
+| 浮层与反馈 | `Modal` `Drawer` `CommandPalette` `Popover` `MenuItem` `MenuLabel` `MenuDivider` `Tooltip` `Collapsible` `Callout` `Toaster` `toast` `useToast` `Spinner` `ThinkingIndicator` |
 | 数据图表 | `AreaChart` `BarChart` `DonutChart` `RadialGauge` `MiniRing` `Sparkline` `HeatmapChart` |
 | 主题与动效 | `MidouProvider` `ThemeProvider` `useTheme` `AccentPicker` `ACCENT_PRESETS` `Reveal` `StaggerList` `StaggerItem` `AnimatedNumber` `SpotlightCard` `Magnetic` `MorphPill` `GlowFrame` `StreamingText` `springs` `easings` `durations` `useReducedMotionPreference` `usePresence` `useClickOutside` `useOverlayEscape` `cx` `copyText` |
 

@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 
 import { Icon, type IconName } from "../../core/icon";
 import { springs } from "../../core/motion";
-import { cx, isReducedMotion } from "../../core/utils";
+import { cx, isNestedInteractive, isReducedMotion } from "../../core/utils";
 
 export type Tone = "neutral" | "accent" | "good" | "bad" | "warn" | "info";
 
@@ -84,6 +84,7 @@ export function Tag({
   tone = "neutral",
   size = "sm",
   icon,
+  onClick,
   onRemove,
   removeLabel = "Remove",
   className,
@@ -92,23 +93,54 @@ export function Tag({
   tone?: Tone;
   size?: "sm" | "md";
   icon?: IconName;
+  onClick?: () => void;
   onRemove?: () => void;
   removeLabel?: string;
   className?: string;
 }) {
   const isMd = size === "md";
-  return (
-    <span
-      className={cx(
-        "inline-flex items-center rounded-[5px] border font-mono whitespace-nowrap",
-        isMd ? "h-[24px] gap-1.5 px-2 text-[11.5px]" : "h-[20px] gap-1 px-1.5 text-[11px]",
-        onRemove && (isMd ? "pr-1" : "pr-1"),
-        tone === "neutral" ? "border-line/70 bg-well text-ink2" : toneClasses[tone],
-        className,
-      )}
-    >
+  const baseClasses = cx(
+    "inline-flex items-center rounded-[5px] border font-mono whitespace-nowrap transition-colors",
+    isMd ? "h-[24px] gap-1.5 px-2 text-[11.5px]" : "h-[20px] gap-1 px-1.5 text-[11px]",
+    onRemove && "pr-1",
+    tone === "neutral" ? "border-line/70 bg-well text-ink2" : toneClasses[tone],
+  );
+  const body = (
+    <>
       {icon ? <Icon name={icon} size={isMd ? 12 : 11} className="shrink-0" /> : null}
       {children}
+    </>
+  );
+
+  if (onClick && !onRemove) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={cx(
+          baseClasses,
+          "cursor-pointer outline-none hover:border-accent-line hover:text-accent focus-visible:ring-2 focus-visible:ring-accent-ring",
+          className,
+        )}
+      >
+        {body}
+      </button>
+    );
+  }
+
+  return (
+    <span className={cx(baseClasses, className)}>
+      {onClick ? (
+        <button
+          type="button"
+          onClick={onClick}
+          className="inline-flex cursor-pointer items-center gap-1 rounded-[3px] outline-none transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-accent-ring"
+        >
+          {body}
+        </button>
+      ) : (
+        body
+      )}
       {onRemove ? (
         <button
           type="button"
@@ -358,15 +390,6 @@ export function SectionHeader({
       {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}
     </div>
   );
-}
-
-const ROW_INTERACTIVE_SELECTOR =
-  'button, a[href], input, select, textarea, label, [role="button"], [role="switch"], [role="checkbox"], [role="combobox"], [role="listbox"], [role="tab"], [contenteditable="true"]';
-
-function isNestedInteractive(target: EventTarget | null, currentTarget: HTMLElement): boolean {
-  if (!(target instanceof Element)) return false;
-  const hit = target.closest(ROW_INTERACTIVE_SELECTOR);
-  return Boolean(hit && hit !== currentTarget && currentTarget.contains(hit));
 }
 
 export function Row({

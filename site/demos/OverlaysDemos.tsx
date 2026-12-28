@@ -6,6 +6,7 @@ import {
   Button,
   Callout,
   Collapsible,
+  CommandPalette,
   Drawer,
   IconButton,
   MenuDivider,
@@ -261,6 +262,30 @@ export function LoadingDemo() {
         <ThinkingIndicator variant="wave" label="wave 处理中…" />
         <ThinkingIndicator variant="shimmer" label="shimmer 扫描中…" />
       </div>
+    </DemoSection>
+  );
+}
+
+export function CommandPaletteDemo() {
+  const [open, setOpen] = useState(false);
+  const items = [
+    { id: "new", group: "常用操作", title: "新建页面", subtitle: "从空白模板开始", icon: "plus" as const, shortcut: ["⌘", "N"], onSelect: () => toast.success("已触发：新建页面") },
+    { id: "search", group: "常用操作", title: "全局搜索", subtitle: "查找组件、文档或令牌", icon: "search" as const, shortcut: ["⌘", "K"], onSelect: () => toast.info("已触发：全局搜索") },
+    { id: "locked", group: "状态示例", title: "禁用项（键盘上下会自动跳过）", icon: "shield" as const, disabled: true, onSelect: () => {} },
+    { id: "theme", group: "外观", title: "切换主题配色", subtitle: "7 套 WCAG 校准预设", icon: "palette" as const, onSelect: () => toast.info("已触发：切换主题配色") },
+  ];
+
+  return (
+    <DemoSection title="分组命令面板" description="支持键盘 ↑/↓ 跳过禁用项、回车执行并自动关闭、IME 安全 Escape 关闭。">
+      <Button size="sm" variant="primary" icon="search" onClick={() => setOpen(true)}>
+        打开命令面板
+      </Button>
+      <CommandPalette
+        open={open}
+        onClose={() => setOpen(false)}
+        items={items}
+        placeholder="输入关键词过滤命令…"
+      />
     </DemoSection>
   );
 }

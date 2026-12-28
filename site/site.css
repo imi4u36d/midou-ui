@@ -30,44 +30,6 @@ body {
   border: 1px solid var(--line);
 }
 
-/* 代码视图 */
-.code-surface {
-  background: color-mix(in oklab, var(--well) 90%, var(--canvas));
-  border: 1px solid var(--line);
-}
-
-.dark .code-surface {
-  background: #0e0e11;
-  border-color: rgba(255, 255, 255, 0.08);
-}
-
-.code-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in oklab, var(--ink3) 35%, transparent) transparent;
-}
-
-.code-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-.code-scroll::-webkit-scrollbar-track,
-.code-scroll::-webkit-scrollbar-corner {
-  background: transparent;
-}
-
-.code-scroll::-webkit-scrollbar-thumb {
-  background: color-mix(in oklab, var(--ink3) 34%, transparent);
-  border-radius: 999px;
-  border: 1.5px solid transparent;
-  background-clip: padding-box;
-}
-
-.code-scroll::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklab, var(--ink2) 58%, transparent);
-  background-clip: padding-box;
-}
-
 /* 反模式 diff 块 */
 .craft-diff-bad {
   background: color-mix(in oklab, var(--bad) 7%, var(--well));

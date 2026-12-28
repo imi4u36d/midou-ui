@@ -4,17 +4,30 @@
 import { useMemo, useState } from "react";
 
 import {
+  AccentPicker,
+  Breadcrumb,
   Button,
-  CopyButton,
+  Card,
+  CardHeader,
+  CodeBlock,
+  Grid,
   Icon,
+  ScrollArea,
   SearchInput,
+  SidebarNav,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
   Tag,
   copyText,
-  cx,
   toast,
   type AccentTheme,
+  type SidebarNavGroup,
 } from "../../src";
-import { ACCENT_PRESET_DOCS, CATEGORIES, COMPONENTS, type ComponentDoc } from "../../metadata";
+import { CATEGORIES, COMPONENTS, type ComponentDoc } from "../../metadata";
 import { renderComponentDemo } from "../demos";
 import type { RoutePage } from "../router";
 
@@ -60,7 +73,10 @@ export function ComponentsPage({
 
   const active = activeIndex >= 0 ? COMPONENTS[activeIndex] : null;
   const prevComp = activeIndex > 0 ? COMPONENTS[activeIndex - 1] : null;
-  const nextComp = activeIndex >= 0 && activeIndex < COMPONENTS.length - 1 ? COMPONENTS[activeIndex + 1] : null;
+  const nextComp =
+    activeIndex >= 0 && activeIndex < COMPONENTS.length - 1
+      ? COMPONENTS[activeIndex + 1]
+      : null;
 
   const groupedNav = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -78,6 +94,30 @@ export function ComponentsPage({
     }).filter((g) => g.items.length > 0);
   }, [query]);
 
+  const sidebarGroups = useMemo<SidebarNavGroup[]>(() => {
+    const overview: SidebarNavGroup = {
+      key: "overview",
+      items: [
+        {
+          key: "__overview__",
+          label: "全部组件总览",
+          icon: "overview",
+          badge: COMPONENTS.length,
+        },
+      ],
+    };
+    const catGroups: SidebarNavGroup[] = groupedNav.map(({ cat, items }) => ({
+      key: cat.id,
+      title: cat.label,
+      items: items.map((item) => ({
+        key: item.id,
+        label: item.name,
+        meta: item.title,
+      })),
+    }));
+    return [overview, ...catGroups];
+  }, [groupedNav]);
+
   const categoryMeta = active ? CATEGORIES.find((cat) => cat.id === active.category) : null;
   const importLine = active ? `import { ${active.exports.join(", ")} } from "midou-ui";` : "";
   const demoNode = active ? renderComponentDemo(active.id) : null;
@@ -85,8 +125,8 @@ export function ComponentsPage({
   return (
     <div className="flex flex-col gap-6 md:flex-row md:items-start">
       {/* 左侧精简目录 */}
-      <aside className="w-full shrink-0 md:sticky md:top-[76px] md:w-[236px]">
-        <div className="flex flex-col gap-3">
+      <aside className="w-full shrink-0 md:sticky md:top-[76px] md:w-[244px]">
+        <div className="flex flex-col gap-2.5">
           <SearchInput
             value={query}
             onChange={setQuery}
@@ -94,56 +134,22 @@ export function ComponentsPage({
             placeholder="过滤组件或中文场景…"
           />
 
-          <button
-            type="button"
-            onClick={() => onNavigate("components")}
-            className={cx(
-              "flex h-[30px] cursor-pointer items-center justify-between rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors",
-              !active
-                ? "bg-accent-soft text-accent"
-                : "text-ink2 hover:bg-well/70 hover:text-ink",
-            )}
+          <ScrollArea
+            fade
+            size="sm"
+            viewportClassName="max-h-[260px] pr-1 md:max-h-[calc(100vh-146px)]"
           >
-            <span className="inline-flex items-center gap-2">
-              <Icon name="overview" size={13.5} weight="regular" />
-              全部组件总览
-            </span>
-            <span className="num font-mono text-[10.5px] opacity-75">{COMPONENTS.length}</span>
-          </button>
-
-          <nav
-            aria-label="组件分类目录"
-            className="code-scroll max-h-[260px] space-y-4 overflow-y-auto pr-1 md:max-h-[calc(100vh-190px)]"
-          >
-            {groupedNav.map(({ cat, items }) => (
-              <div key={cat.id} className="space-y-0.5">
-                <div className="px-2.5 pb-1 text-[11px] font-semibold text-ink3">
-                  {cat.label}
-                </div>
-                {items.map((item) => {
-                  const isActive = active?.id === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => onNavigate("components", item.id)}
-                      className={cx(
-                        "flex w-full cursor-pointer items-baseline justify-between gap-2 rounded-[7px] px-2.5 py-1.5 text-left transition-colors",
-                        isActive
-                          ? "bg-well font-medium text-ink"
-                          : "text-ink2 hover:bg-well/55 hover:text-ink",
-                      )}
-                    >
-                      <span className="shrink-0 text-[12.5px]">{item.name}</span>
-                      <span className="min-w-0 truncate text-[10.5px] text-ink3">
-                        {item.title}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </nav>
+            <SidebarNav
+              variant="transparent"
+              compact
+              value={active?.id ?? "__overview__"}
+              onChange={(key) =>
+                onNavigate("components", key === "__overview__" ? undefined : key)
+              }
+              groups={sidebarGroups}
+              className="h-auto"
+            />
+          </ScrollArea>
         </div>
       </aside>
 
@@ -163,20 +169,21 @@ export function ComponentsPage({
 
             {groupedNav.map(({ cat, items }) => (
               <section key={cat.id} className="space-y-3">
-                <div className="flex items-baseline justify-between gap-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="flex items-baseline gap-2">
                     <h2 className="text-[15px] font-semibold text-ink">{cat.label}</h2>
                     <span className="font-mono text-[11px] text-ink3">{cat.enLabel}</span>
                   </div>
                   <span className="text-[12px] text-ink3">{cat.description}</span>
                 </div>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                <Grid cols="auto" minItemWidth={270} gap="sm">
                   {items.map((item) => (
-                    <button
+                    <Card
                       key={item.id}
-                      type="button"
+                      variant="interactive"
+                      padding="sm"
                       onClick={() => onNavigate("components", item.id)}
-                      className="group flex flex-col rounded-[10px] border border-line bg-surface p-3.5 text-left transition-colors hover:border-accent-line cursor-pointer"
+                      className="group flex h-full flex-col rounded-[10px] text-left hover:border-accent-line"
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="truncate text-[13.5px] font-semibold text-ink group-hover:text-accent">
@@ -188,20 +195,17 @@ export function ComponentsPage({
                         {item.summary}
                       </p>
                       {item.tags && item.tags.length > 0 ? (
-                        <div className="mt-2.5 flex flex-wrap gap-1">
+                        <div className="mt-auto flex flex-wrap gap-1 pt-2.5">
                           {item.tags.slice(0, 3).map((tag) => (
-                            <span
-                              key={tag}
-                              className="rounded-[4px] bg-well px-1.5 py-px text-[10px] text-ink3"
-                            >
+                            <Tag key={tag} className="font-sans text-[10px]">
                               {tag}
-                            </span>
+                            </Tag>
                           ))}
                         </div>
                       ) : null}
-                    </button>
+                    </Card>
                   ))}
-                </div>
+                </Grid>
               </section>
             ))}
           </div>
@@ -209,49 +213,34 @@ export function ComponentsPage({
           /* 单组件详情工作台 */
           <article className="max-w-[960px] space-y-6">
             {/* 头部信息 */}
-            <header className="space-y-4 border-b border-line pb-5">
+            <div className="space-y-4 border-b border-line pb-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink3">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate("components")}
-                    className="cursor-pointer transition-colors hover:text-ink"
-                  >
-                    组件
-                  </button>
-                  <span>/</span>
-                  <span>{categoryMeta?.label ?? active.category}</span>
-                </div>
+                <Breadcrumb
+                  size="sm"
+                  items={[
+                    { label: "组件", onClick: () => onNavigate("components") },
+                    { label: categoryMeta?.label ?? active.category },
+                  ]}
+                />
 
                 <div className="flex flex-wrap items-center gap-2">
                   {/* 局部主题色预览 */}
-                  <div className="flex items-center gap-1 rounded-full border border-line bg-surface px-2 py-1">
-                    <button
-                      type="button"
+                  <div className="flex items-center gap-1 rounded-full border border-line bg-surface py-0.5 pl-1 pr-1.5">
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      active={stageAccent === "global"}
                       onClick={() => setStageAccent("global")}
-                      className={cx(
-                        "cursor-pointer rounded-full px-1.5 text-[10px] font-medium",
-                        stageAccent === "global" ? "text-accent" : "text-ink3 hover:text-ink",
-                      )}
+                      className="!h-[22px] !rounded-full !px-2 !text-[10.5px]"
                     >
                       全局
-                    </button>
-                    {ACCENT_PRESET_DOCS.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        data-accent={p.id}
-                        onClick={() => setStageAccent(p.id)}
-                        aria-label={`局部预览：${p.label}`}
-                        title={`局部预览：${p.label}`}
-                        className={cx(
-                          "h-3 w-3 cursor-pointer rounded-full bg-accent-fill transition-transform",
-                          stageAccent === p.id
-                            ? "scale-110 ring-2 ring-ink ring-offset-1 ring-offset-surface"
-                            : "opacity-75 hover:opacity-100",
-                        )}
-                      />
-                    ))}
+                    </Button>
+                    <AccentPicker
+                      size="sm"
+                      value={stageAccent === "global" ? null : stageAccent}
+                      onChange={(next) => setStageAccent(next)}
+                      label="局部预览主题色"
+                    />
                   </div>
 
                   <Button
@@ -285,32 +274,34 @@ export function ComponentsPage({
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {active.exports.map((sym) => (
-                    <button
+                    <Tag
                       key={sym}
-                      type="button"
+                      tone="neutral"
                       onClick={() => {
                         const s = `import { ${sym} } from "midou-ui";`;
                         void copyText(s);
                         toast.success("已复制导入", s);
                       }}
-                      className="cursor-pointer rounded-[5px] border border-line bg-well/60 px-2 py-0.5 font-mono text-[11px] text-ink2 transition-colors hover:border-accent-line hover:text-accent"
+                      className="bg-surface"
                     >
                       {sym}
-                    </button>
+                    </Tag>
                   ))}
                   {active.tags?.map((t) => (
-                    <Tag key={t} tone="neutral">
+                    <Tag key={t} tone="neutral" className="font-sans">
                       {t}
                     </Tag>
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 rounded-[8px] border border-line bg-well/50 px-3 py-2 font-mono text-[12px] text-ink2">
-                  <span className="truncate">{importLine}</span>
-                  <CopyButton text={importLine} size="iconXs" label="复制导入语句" />
-                </div>
+                <CodeBlock
+                  compact
+                  code={importLine}
+                  copyLabel="复制导入语句"
+                  copiedLabel="已复制"
+                />
               </div>
-            </header>
+            </div>
 
             {/* 分场景实时示例区 */}
             {demoNode ? (
@@ -320,47 +311,46 @@ export function ComponentsPage({
             ) : null}
 
             {/* Props API 表 */}
-            <section className="overflow-hidden rounded-[12px] border border-line bg-surface">
-              <div className="flex items-center justify-between border-b border-line bg-well/40 px-4 py-2.5">
-                <h2 className="text-[13px] font-semibold text-ink">Props API</h2>
-                <span className="font-mono text-[11px] text-ink3">{active.props.length} 项</span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-[12.5px]">
-                  <thead>
-                    <tr className="border-b border-line bg-well/25 text-[11px] font-medium text-ink3">
-                      <th className="px-4 py-2">Prop</th>
-                      <th className="px-4 py-2">类型</th>
-                      <th className="px-4 py-2">默认值</th>
-                      <th className="px-4 py-2">说明</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {active.props.map((p) => (
-                      <tr key={p.name} className="border-b border-line/60 last:border-b-0">
-                        <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[12px] font-semibold text-ink">
-                          {p.name}
-                          {p.required ? <span className="ml-0.5 text-bad">*</span> : null}
-                        </td>
-                        <td className="px-4 py-2.5">
-                          <code className="rounded-[4px] bg-accent-soft px-1.5 py-0.5 font-mono text-[11px] text-accent">
-                            {p.type}
-                          </code>
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-2.5 font-mono text-[11.5px] text-ink3">
-                          {p.defaultValue ?? "—"}
-                        </td>
-                        <td className="px-4 py-2.5 text-ink2">{p.description}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+            <Card padding="none" className="overflow-hidden">
+              <CardHeader
+                title="Props API"
+                className="bg-well/40 px-4 py-2.5"
+                actions={<Tag>{active.props.length} 项</Tag>}
+              />
+              <Table bordered={false}>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Prop</TableHead>
+                    <TableHead>类型</TableHead>
+                    <TableHead>默认值</TableHead>
+                    <TableHead>说明</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {active.props.map((p) => (
+                    <TableRow key={p.name}>
+                      <TableCell mono className="max-w-[180px] break-words text-[12px] font-semibold text-ink">
+                        {p.name}
+                        {p.required ? <span className="ml-0.5 text-bad">*</span> : null}
+                      </TableCell>
+                      <TableCell className="max-w-[200px]">
+                        <Tag tone="accent" className="!h-auto whitespace-normal break-words py-0.5 leading-snug">
+                          {p.type}
+                        </Tag>
+                      </TableCell>
+                      <TableCell mono nowrap muted className="text-[11.5px]">
+                        {p.defaultValue ?? "—"}
+                      </TableCell>
+                      <TableCell className="min-w-[200px] leading-relaxed">{p.description}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Card>
 
             {/* 适用 / 避免 */}
-            <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-[12px] border border-line bg-surface p-4">
+            <Grid cols="auto" minItemWidth={280} gap="md">
+              <Card padding="sm">
                 <h3 className="text-[12.5px] font-semibold text-good">适用场景</h3>
                 <ul className="mt-2 space-y-1.5 text-[12.5px] leading-relaxed text-ink2">
                   {active.whenToUse.map((item) => (
@@ -370,8 +360,8 @@ export function ComponentsPage({
                     </li>
                   ))}
                 </ul>
-              </div>
-              <div className="rounded-[12px] border border-line bg-surface p-4">
+              </Card>
+              <Card padding="sm">
                 <h3 className="text-[12.5px] font-semibold text-bad">避免误用</h3>
                 <ul className="mt-2 space-y-1.5 text-[12.5px] leading-relaxed text-ink2">
                   {active.whenNotToUse.map((item) => (
@@ -381,44 +371,50 @@ export function ComponentsPage({
                     </li>
                   ))}
                 </ul>
-              </div>
-            </section>
+              </Card>
+            </Grid>
 
             {/* 上一个 / 下一个 */}
-            <nav className="grid grid-cols-2 gap-3 border-t border-line pt-4">
-              {prevComp ? (
-                <button
-                  type="button"
-                  onClick={() => onNavigate("components", prevComp.id)}
-                  className="group flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-line bg-surface px-4 py-3 text-left transition-colors hover:border-accent-line"
-                >
-                  <Icon name="chevronLeft" size={14} className="text-ink3 group-hover:text-accent" />
-                  <div className="min-w-0">
-                    <div className="text-[10.5px] text-ink3">上一项</div>
-                    <div className="truncate text-[13px] font-medium text-ink group-hover:text-accent">
-                      {prevComp.name}
+            <div className="border-t border-line pt-4">
+              <Grid cols={2} gap="sm">
+                {prevComp ? (
+                  <Card
+                    variant="interactive"
+                    padding="sm"
+                    onClick={() => onNavigate("components", prevComp.id)}
+                    className="group flex items-center gap-2.5 text-left hover:border-accent-line"
+                  >
+                    <Icon name="chevronLeft" size={14} className="shrink-0 text-ink3 group-hover:text-accent" />
+                    <div className="min-w-0">
+                      <div className="text-[10.5px] text-ink3">上一项</div>
+                      <div className="truncate text-[13px] font-medium text-ink group-hover:text-accent">
+                        {prevComp.name}
+                      </div>
                     </div>
-                  </div>
-                </button>
-              ) : (
-                <div />
-              )}
-              {nextComp ? (
-                <button
-                  type="button"
-                  onClick={() => onNavigate("components", nextComp.id)}
-                  className="group flex cursor-pointer items-center justify-end gap-2.5 rounded-[10px] border border-line bg-surface px-4 py-3 text-right transition-colors hover:border-accent-line"
-                >
-                  <div className="min-w-0">
-                    <div className="text-[10.5px] text-ink3">下一项</div>
-                    <div className="truncate text-[13px] font-medium text-ink group-hover:text-accent">
-                      {nextComp.name}
+                  </Card>
+                ) : (
+                  <div />
+                )}
+                {nextComp ? (
+                  <Card
+                    variant="interactive"
+                    padding="sm"
+                    onClick={() => onNavigate("components", nextComp.id)}
+                    className="group flex items-center justify-end gap-2.5 text-right hover:border-accent-line"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[10.5px] text-ink3">下一项</div>
+                      <div className="truncate text-[13px] font-medium text-ink group-hover:text-accent">
+                        {nextComp.name}
+                      </div>
                     </div>
-                  </div>
-                  <Icon name="chevronRight" size={14} className="text-ink3 group-hover:text-accent" />
-                </button>
-              ) : null}
-            </nav>
+                    <Icon name="chevronRight" size={14} className="shrink-0 text-ink3 group-hover:text-accent" />
+                  </Card>
+                ) : (
+                  <div />
+                )}
+              </Grid>
+            </div>
           </article>
         )}
       </div>

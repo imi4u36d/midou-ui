@@ -27,4 +27,10 @@ export {
 } from "./motion";
 
 export { usePresence, useClickOutside, useOverlayEscape } from "./hooks";
-export { cx, copyText, isReducedMotion, focusableElements } from "./utils";
+export {
+  cx,
+  copyText,
+  isReducedMotion,
+  focusableElements,
+  isNestedInteractive,
+} from "./utils";
