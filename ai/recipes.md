@@ -1,42 +1,47 @@
-# midou-ui — Canonical Page Recipes
+# midou-ui — Canonical Generic Page Recipes
 
-> 面向 AI 编码助手的 5 套高质量标准页面组合配方，开箱即用。
+> 面向 AI 编码助手的 4 套通用页面组合配方，开箱即用。
 
-## 本地 AI 对话工作台
+## 通用工作台骨架
 
-> 类似 MIMI / LM Studio / Chatbox 的三栏桌面对话应用
+> 可折叠侧栏 + 顶栏工具栏 + 主内容区 + 按需右侧检查器
 
-- **标签**：`AI` `Desktop` `Streaming`
-- **核心组件**：`AppShell`, `SidebarNav`, `Toolbar`, `ModelTrigger`, `Composer`, `ReasoningPicker`, `ThinkingIndicator`, `StreamingText`, `Drawer`
-- **设计说明**：左侧会话与导航、顶部模型与操作栏、中间流式思考与回答、底部多态流光 Composer，右侧按需抽屉调整推理参数。
+- **标签**：`Layout` `Navigation` `Desktop`
+- **核心组件**：`AppShell`, `SidebarNav`, `Toolbar`, `Button`, `SearchInput`, `Tabs`, `Card`
+- **设计说明**：用 AppShell 搭建清晰三栏结构，SidebarNav 负责分组导航，Toolbar 放置页面标题与筛选操作，主区通过 Tabs 切换子视图。
 
 **推荐 Prompt：**
-> 请使用 midou-ui 构建一个本地 AI 对话工作台：外层用 AppShell + SidebarNav + Toolbar，顶部用 ModelTrigger 展示当前模型，消息区使用 ThinkingIndicator 与 StreamingText 呈现推理和流式输出，底部使用 Composer 组合 AttachButton、ReasoningPicker、VoiceButton、SendButton 与 AttachmentChip。严禁硬编码颜色，只使用 bg-canvas / bg-surface / text-ink / accent-fill 等语义 token。
+> 请使用 midou-ui 构建一个通用工作台页面：使用 AppShell + SidebarNav + Toolbar 作为外层骨架，工具栏左侧放置 IconButton 折叠控制与带快捷键提示的 SearchInput，右侧放 Button 主操作，内容区使用 Tabs 和 Card 组织。仅使用语义 Token，不要硬编码颜色。
 
 ```tsx
+import { useState } from "react";
 import {
-  AppShell, SidebarNav, Toolbar, ModelTrigger,
-  ThinkingIndicator, StreamingText, Composer,
-  ReasoningPicker, AttachButton, VoiceButton, SendButton,
-  AttachmentChip, Pill, IconButton,
+  AppShell, SidebarNav, Toolbar, SearchInput,
+  Button, IconButton, Tabs, Card,
 } from "midou-ui";
 
-export function ChatWorkspace() {
+export function WorkspacePage() {
+  const [nav, setNav] = useState("overview");
+  const [tab, setTab] = useState<"all" | "active">("all");
+  const [query, setQuery] = useState("");
+  const [collapsed, setCollapsed] = useState(false);
+
   return (
     <AppShell
+      sidebarCollapsed={collapsed}
       sidebar={
         <SidebarNav
-          header={<strong>MIMI Studio</strong>}
-          value="chat"
-          onChange={() => {}}
+          collapsed={collapsed}
+          value={nav}
+          onChange={setNav}
           groups={[
             {
-              key: "workspace",
-              title: "工作区",
+              key: "main",
+              title: "导航",
               items: [
-                { key: "chat", label: "智能对话", icon: "chat", badge: 3 },
-                { key: "models", label: "模型库", icon: "models" },
-                { key: "telemetry", label: "算力遥测", icon: "gauge" },
+                { key: "overview", label: "总览", icon: "overview" },
+                { key: "projects", label: "项目", icon: "folder", badge: 8 },
+                { key: "settings", label: "设置", icon: "settings" },
               ],
             },
           ]}
@@ -44,54 +49,28 @@ export function ChatWorkspace() {
       }
       header={
         <Toolbar
-          left={<ModelTrigger name="Qwen3-32B" badge="Q4_K_M · 48.6 t/s" />}
-          right={
+          left={
             <>
-              <Pill tone="good" dot pulse>运行中</Pill>
-              <IconButton icon="sliders" label="推理参数" />
+              <IconButton icon="sidebar" label="切换侧栏" onClick={() => setCollapsed((v) => !v)} />
+              <SearchInput value={query} onChange={setQuery} size="sm" shortcut={["⌘", "K"]} placeholder="搜索…" />
             </>
+          }
+          right={
+            <Button variant="primary" size="sm" icon="plus">新建项目</Button>
           }
         />
       }
     >
-      <div className="flex h-full flex-col justify-between p-6">
-        <div className="space-y-4">
-          <ThinkingIndicator variant="orbital" label="正在深度推理…" />
-          <StreamingText
-            text="已完成代码分析，建议将状态更新拆分为受控与非受控两条路径。"
-            active
-          />
-        </div>
-        <Composer
-          glow="active"
-          attachments={<AttachmentChip name="architecture.md" kind="file" />}
-          left={
-            <>
-              <AttachButton onClick={() => {}} />
-              <ReasoningPicker
-                value="medium"
-                onChange={() => {}}
-                options={[
-                  { value: "low", label: "快速" },
-                  { value: "medium", label: "均衡" },
-                  { value: "high", label: "深度" },
-                ]}
-              />
-            </>
-          }
-          right={
-            <>
-              <VoiceButton state="idle" onClick={() => {}} />
-              <SendButton state="ready" onClick={() => {}} />
-            </>
-          }
-        >
-          <textarea
-            rows={2}
-            placeholder="向本地模型提问…"
-            className="w-full resize-none bg-transparent text-[13.5px] text-ink placeholder:text-ink3 focus:outline-none"
-          />
-        </Composer>
+      <div className="space-y-4 p-5">
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "all", label: "全部", badge: 8 },
+            { value: "active", label: "进行中", badge: 3 },
+          ]}
+        />
+        <Card>主工作区内容</Card>
       </div>
     </AppShell>
   );
@@ -100,86 +79,63 @@ export function ChatWorkspace() {
 
 ---
 
-## 算力与模型监控仪表盘
+## 数据监控仪表盘
 
-> 零额外图表依赖的实时推理吞吐与显存观测面板
+> KPI 指标卡 + 面积趋势 + 分组柱状 + 环形占比
 
-- **标签**：`Charts` `Telemetry` `KPI`
-- **核心组件**：`Grid`, `StatCard`, `AreaChart`, `BarChart`, `DonutChart`, `RadialGauge`, `ResourceMeter`, `HeatmapChart`, `Segmented`
-- **设计说明**：顶部 4 张 StatCard 搭配 AnimatedNumber 与 Sparkline，中部面积图 + 显存环形图，底部模型对比柱状图与热力图。
+- **标签**：`Charts` `KPI` `Grid`
+- **核心组件**：`Grid`, `GridItem`, `StatCard`, `Card`, `CardHeader`, `AreaChart`, `BarChart`, `DonutChart`, `Progress`
+- **设计说明**：顶部使用 Grid + StatCard 呈现核心读数，中部组合 AreaChart、DonutChart 与 BarChart，底部用 Progress 或 ResourceMeter 展示容量。
 
 **推荐 Prompt：**
-> 请使用 midou-ui 构建算力监控仪表盘：使用 Grid + StatCard + AnimatedNumber 展示核心指标，AreaChart 展示趋势，DonutChart 与 RadialGauge 展示显存与温度，ResourceMeter 展示分段占用。不要安装 ECharts 或 Chart.js。
+> 请使用 midou-ui 构建数据监控仪表盘：Grid + StatCard + AnimatedNumber 呈现顶部指标，AreaChart 展示趋势，DonutChart 展示占比，Progress(label + showValue) 展示配额。不要额外引入第三方图表库。
 
 ```tsx
 import {
-  Grid, Card, CardHeader, StatCard, AreaChart, DonutChart,
-  RadialGauge, ResourceMeter, AnimatedNumber,
+  Grid, GridItem, StatCard, Card, CardHeader, CardContent,
+  AreaChart, DonutChart, Progress, AnimatedNumber,
 } from "midou-ui";
 
-export function TelemetryDashboard() {
+export function DashboardPage() {
   return (
     <div className="space-y-4">
       <Grid cols={4} gap="md">
-        <StatCard
-          label="平均解码速率"
-          value={<AnimatedNumber value={48.6} decimals={1} />}
-          unit="tok/s"
-          delta="+12.4%"
-          deltaTone="good"
-          icon="bolt"
-        />
-        <StatCard
-          label="首字延迟 TTFT"
-          value={<AnimatedNumber value={118} />}
-          unit="ms"
-          delta="-18 ms"
-          deltaTone="good"
-          icon="clock"
-        />
-        <StatCard label="活跃会话" value={6} icon="chat" />
-        <StatCard label="显存占用" value="22.4" unit="GB" icon="chip" />
+        <StatCard label="请求量" value={<AnimatedNumber value={12840} />} delta="+14.2%" deltaTone="good" icon="pulse" />
+        <StatCard label="平均延迟" value={<AnimatedNumber value={42} />} unit="ms" delta="-6 ms" deltaTone="good" icon="clock" />
+        <StatCard label="成功率" value="99.94" unit="%" icon="checkCircle" />
+        <StatCard label="活跃节点" value={16} icon="cpu" />
       </Grid>
 
       <Grid cols={3} gap="md">
-        <Card className="col-span-2">
-          <CardHeader title="吞吐趋势" description="最近 24 小时解码速率" />
-          <AreaChart
-            labels={["00:00", "06:00", "12:00", "18:00", "22:00"]}
-            series={[{ key: "tps", label: "tok/s", data: [32, 45, 118, 186, 142] }]}
-            height={210}
-          />
-        </Card>
-        <Card>
-          <CardHeader title="统一内存分布" />
-          <DonutChart
-            centerValue="64"
-            centerLabel="GB 总量"
-            data={[
-              { key: "weights", label: "模型权重", value: 22 },
-              { key: "kv", label: "KV Cache", value: 9 },
-              { key: "free", label: "可用", value: 33 },
-            ]}
-          />
-          <div className="mt-4 flex justify-around">
-            <RadialGauge value={72} label="GPU" size={108} />
-            <RadialGauge value={58} label="温度" unit="°C" size={108} />
-          </div>
+        <GridItem colSpan={2}>
+          <Card padding="none">
+            <CardHeader title="吞吐趋势" description="最近 24 小时" />
+            <CardContent>
+              <AreaChart
+                labels={["00:00", "06:00", "12:00", "18:00", "22:00"]}
+                series={[{ key: "rps", label: "RPS", data: [120, 180, 310, 260, 295] }]}
+                height={200}
+              />
+            </CardContent>
+          </Card>
+        </GridItem>
+        <Card padding="none">
+          <CardHeader title="资源分布" />
+          <CardContent className="space-y-4">
+            <DonutChart
+              size={140}
+              centerValue="64"
+              centerLabel="GB"
+              data={[
+                { key: "used", label: "已用", value: 38 },
+                { key: "cache", label: "缓存", value: 12 },
+                { key: "free", label: "空闲", value: 14 },
+              ]}
+            />
+            <Progress value={78} label="磁盘配额" showValue tone="warn" />
+          </CardContent>
         </Card>
       </Grid>
-
-      <Card>
-        <ResourceMeter
-          label="KV Cache 分段占用"
-          total={32}
-          unit="GB"
-          segments={[
-            { key: "sys", label: "系统提示", value: 3.2, color: "var(--accent-fill)" },
-            { key: "ctx", label: "对话上下文", value: 14.8, color: "var(--info)" },
-            { key: "tool", label: "工具返回", value: 4.4, color: "var(--warn)" },
-          ]}
-        />
-      </Card>
     </div>
   );
 }
@@ -187,61 +143,77 @@ export function TelemetryDashboard() {
 
 ---
 
-## macOS 风格偏好设置页
+## 表单与偏好设置页
 
-> 高完成度分组表单与实时主题切换体验
+> 结构化字段校验、分组开关、分组下拉与刻度滑块
 
-- **标签**：`Settings` `Forms` `Theme`
-- **核心组件**：`SettingsGroup`, `Row`, `Switch`, `Select`, `Slider`, `AccentPicker`, `Callout`, `Kbd`
-- **设计说明**：用 SettingsGroup 组织语义分组，Row 承载标题与说明，右侧接入 Switch / Select / Slider / AccentPicker 与快捷键徽章。
+- **标签**：`Forms` `Settings` `Validation`
+- **核心组件**：`SettingsGroup`, `Row`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Checkbox`, `Slider`, `Button`
+- **设计说明**：用 SettingsGroup + Row 承载偏好设置项，配合 Field 统一表单校验提示，使用 Select(groups/searchable) 与带 marks 的 Slider 覆盖复杂配置。
 
 **推荐 Prompt：**
-> 请使用 midou-ui 搭建 macOS 风格偏好设置页：分组用 SettingsGroup，行项目用 Row，控件分别用 AccentPicker、Select、Switch、Slider、Kbd，顶部用 Callout 做简要提示。
+> 请使用 midou-ui 搭建表单与偏好设置页：使用 SettingsGroup、Row、Field（带 required / description）、Input(clearable)、Textarea(autoResize + showCount)、Select(groups + searchable)、Switch、Slider(marks + showValue)、Checkbox 与 Button。
 
 ```tsx
+import { useState } from "react";
 import {
-  SettingsGroup, Row, Switch, Select, Slider,
-  AccentPicker, Callout, Kbd, useTheme,
+  SettingsGroup, Row, Field, Input, Textarea,
+  Select, Switch, Checkbox, Slider, Button,
 } from "midou-ui";
 
-export function PreferencesPage() {
-  const { mode, setMode } = useTheme();
+export function SettingsPage() {
+  const [name, setName] = useState("生产工作区");
+  const [region, setRegion] = useState("ap-east");
+  const [autoSave, setAutoSave] = useState(true);
+  const [notify, setNotify] = useState(false);
+  const [rate, setRate] = useState(60);
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <Callout
-        tone="info"
-        title="实时生效"
-        description="所有主题与物理动效偏好均会即时同步到当前应用根节点。"
-      />
-
-      <SettingsGroup title="外观与主题">
-        <Row title="强调色" detail="内置 7 套 WCAG 校准主题色">
-          <AccentPicker showLabels={false} />
-        </Row>
-        <Row title="显示模式" detail="跟随系统或手动锁定亮/暗色">
-          <Select
-            value={mode}
-            onChange={setMode}
-            options={[
-              { value: "light", label: "浅色" },
-              { value: "dark", label: "深色" },
-              { value: "system", label: "跟随系统" },
-            ]}
-          />
-        </Row>
+      <SettingsGroup title="基本信息">
+        <div className="space-y-4 py-4">
+          <Field label="工作区名称" required description="将显示在导航与通知标题中">
+            <Input value={name} onChange={(e) => setName(e.target.value)} clearable onClear={() => setName("")} />
+          </Field>
+          <Field label="简介">
+            <Textarea rows={2} autoResize maxRows={5} showCount maxLength={120} placeholder="填写简介…" />
+          </Field>
+          <Field label="默认区域">
+            <Select
+              fullWidth
+              searchable
+              value={region}
+              onChange={setRegion}
+              groups={[
+                { key: "asia", label: "亚太", options: [{ value: "ap-east", label: "香港" }, { value: "ap-ne", label: "东京" }] },
+                { key: "us", label: "北美", options: [{ value: "us-west", label: "美西" }] },
+              ]}
+            />
+          </Field>
+        </div>
       </SettingsGroup>
 
-      <SettingsGroup title="推理引擎">
-        <Row title="硬件加速" detail="启用 Metal / GPU 推理后端">
-          <Switch checked onChange={() => {}} />
+      <SettingsGroup title="运行偏好">
+        <Row title="自动保存" detail="编辑后 2 秒自动同步" icon="checkCircle">
+          <Switch checked={autoSave} onChange={setAutoSave} label="自动保存" />
         </Row>
-        <Row title="上下文上限" detail="影响 KV Cache 显存占用">
-          <Slider value={32} min={4} max={128} step={4} onChange={() => {}} showValue formatValue={(v) => `${v}K`} />
+        <Row title="并发上限" detail="按节点容量分配请求阈值">
+          <div className="w-[200px]">
+            <Slider
+              value={rate}
+              min={10}
+              max={100}
+              step={10}
+              onChange={setRate}
+              showValue
+              marks={[{ value: 10, label: "10" }, { value: 60, label: "60" }, { value: 100, label: "100" }]}
+            />
+          </div>
         </Row>
-        <Row title="全局唤醒" detail="随时呼出菜单栏浮窗">
-          <Kbd keys={["⌘", "⇧", "Space"]} />
-        </Row>
+        <div className="flex items-center justify-between py-3.5">
+          <Checkbox checked={notify} onChange={setNotify} label="同步发送邮件摘要" />
+          <Button variant="primary" size="sm" icon="check">保存设置</Button>
+        </div>
       </SettingsGroup>
     </div>
   );
@@ -250,119 +222,89 @@ export function PreferencesPage() {
 
 ---
 
-## macOS 菜单栏托盘浮窗
+## 筛选条与浮层交互
 
-> 专为菜单栏常驻 AI 助手设计的紧凑玻璃控制面板
+> 工具栏组合筛选、分段菜单、侧滑抽屉与确认弹窗
 
-- **标签**：`macOS` `Tauri` `Compact`
-- **核心组件**：`MenuBarPanel`, `TrayHeader`, `TrayActionGrid`, `TrayActionButton`, `TrayTrendCard`, `TrayMetricTile`, `TraySessionList`, `TraySessionRow`
-- **设计说明**：372px 黄金宽度内高度集成引擎启停、快捷操作宫格、实时趋势图、三环系统遥测与可展开活跃会话列表。
+- **标签**：`Overlays` `Filters` `Actions`
+- **核心组件**：`Toolbar`, `SearchInput`, `Select`, `Segmented`, `Popover`, `MenuLabel`, `MenuItem`, `MenuDivider`, `Drawer`, `Modal`, `Callout`, `Empty`, `toast`
+- **设计说明**：展示如何在同一操作栏中保持高度、圆角与幽灵态一致，并合理分工 Popover 菜单、Drawer 详情与 Modal 二次确认。
 
 **推荐 Prompt：**
-> 请使用 midou-ui 的 MenuBar 托盘组件族构建一个 macOS 菜单栏状态面板，包含 MenuBarPanel、TrayHeader、TrayActionGrid/TrayActionButton、TrayTrendCard、TrayMetricTile + MiniRing、TraySessionList/TraySessionRow。
+> 请使用 midou-ui 搭建筛选条与浮层交互：同排组合 SearchInput(sm)、Select(ghost + sm)、纯图标 Segmented(sm) 与 Popover 菜单（包含 MenuLabel / MenuItem / MenuDivider），侧滑详情用 Drawer，危险确认用 Modal，反馈用 toast.success。
 
 ```tsx
+import { useState } from "react";
 import {
-  MenuBarPanel, TrayHeader, TrayActionGrid, TrayActionButton,
-  TrayTrendCard, TrayMetricTile, TraySessionList, TraySessionRow,
+  Button, IconButton, SearchInput, Select, Segmented,
+  Popover, MenuLabel, MenuItem, MenuDivider,
+  Drawer, Modal, Empty, toast, useClickOutside,
 } from "midou-ui";
 
-export function TrayPopover() {
+export function FilterToolbarExample() {
+  const [q, setQ] = useState("");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [sort, setSort] = useState("recent");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const menuRef = useClickOutside<HTMLDivElement>(() => setMenuOpen(false));
+
   return (
-    <MenuBarPanel width={372} glow>
-      <TrayHeader
-        title="MIMI Engine"
-        status="运行中"
-        statusTone="good"
-        subtitle="Apple M4 Max · 64 GB"
-      />
-      <TrayActionGrid cols={3}>
-        <TrayActionButton icon="chat" label="新对话" variant="accent" />
-        <TrayActionButton icon="refresh" label="重启引擎" />
-        <TrayActionButton icon="settings" label="偏好设置" />
-      </TrayActionGrid>
-      <TrayTrendCard
-        icon="bolt"
-        title="实时吞吐"
-        value={48.6}
-        unit="tok/s"
-        data={[22, 34, 28, 46, 52, 49, 48.6]}
-      />
-      <div className="grid grid-cols-2 gap-2">
-        <TrayMetricTile
-          icon="chip"
-          title="显存"
-          value="22.4"
-          unit="GB"
-          ring={{ value: 62 }}
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchInput value={q} onChange={setQ} size="sm" placeholder="筛选记录…" />
+        <Select
+          ghost
+          size="sm"
+          value={sort}
+          onChange={setSort}
+          options={[
+            { value: "recent", label: "最近更新" },
+            { value: "name", label: "名称排序" },
+          ]}
         />
-        <TrayMetricTile
-          icon="thermometer"
-          title="温度"
-          value="58"
-          unit="°C"
-          ring={{ value: 58, tone: "auto" }}
+        <Segmented
+          size="sm"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "grid", icon: "overview", ariaLabel: "网格视图" },
+            { value: "list", icon: "logs", ariaLabel: "列表视图" },
+          ]}
         />
+        <div ref={menuRef} className="relative ml-auto">
+          <IconButton icon="more" label="更多操作" onClick={() => setMenuOpen((v) => !v)} />
+          <Popover open={menuOpen} className="absolute right-0 top-[calc(100%+6px)] z-30 w-[196px]">
+            <MenuLabel>快捷操作</MenuLabel>
+            <MenuItem icon="sliders" label="筛选抽屉" onClick={() => { setMenuOpen(false); setDrawerOpen(true); }} />
+            <MenuDivider />
+            <MenuItem icon="trash" label="清空数据" danger onClick={() => { setMenuOpen(false); setConfirmOpen(true); }} />
+          </Popover>
+        </div>
       </div>
-      <TraySessionList countLabel="2 个活跃">
-        <TraySessionRow phase="解码中" phaseTone="info" model="Qwen3-32B" metaLeft="48 t/s" metaRight="2.1K tok" />
-        <TraySessionRow phase="待机" phaseTone="neutral" model="DeepSeek-R1" metaLeft="已驻留" metaRight="64K" />
-      </TraySessionList>
-    </MenuBarPanel>
-  );
-}
-```
 
----
+      <Empty size="sm" icon="search" title="暂无匹配项" detail="尝试调整关键词或筛选条件" />
 
-## 物理动效产品展示区
+      <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title="高级筛选" side="right" size="sm">
+        <p className="text-[13px] text-ink2">在此放置低频多条件筛选表单。</p>
+      </Drawer>
 
-> 克制优雅、自动尊重系统 reduce-motion 的微交互陈列
-
-- **标签**：`Motion` `Landing` `Polish`
-- **核心组件**：`Reveal`, `StaggerList`, `StaggerItem`, `SpotlightCard`, `GlowFrame`, `AnimatedNumber`, `Magnetic`, `MorphPill`
-- **设计说明**：通过统一弹簧曲线让页面具有真实物理重量感：入场渐显、错峰排列、光标聚光卡片、磁性主按钮与实时数字滚动。
-
-**推荐 Prompt：**
-> 请使用 midou-ui 的 Motion 组件族（Reveal / StaggerList / StaggerItem / SpotlightCard / GlowFrame / AnimatedNumber / Magnetic / MorphPill）制作精致的展示区块，不要自行引入 GSAP 或手写复杂 keyframes。
-
-```tsx
-import {
-  Reveal, StaggerList, StaggerItem, SpotlightCard,
-  GlowFrame, AnimatedNumber, Magnetic, Button, MorphPill,
-} from "midou-ui";
-
-export function MotionShowcase() {
-  return (
-    <div className="space-y-6">
-      <Reveal direction="up">
-        <GlowFrame active radius={18} innerClassName="rounded-[17px] bg-surface p-6">
-          <MorphPill stateKey="v2" tone="accent" icon="sparkles" label="物理弹簧引擎 v0.2" />
-          <h2 className="mt-3 text-2xl font-bold text-ink">真实重量感，而非塑料过渡</h2>
-          <div className="mt-4">
-            <Magnetic>
-              <Button variant="primary" icon="sparkles">立即体验</Button>
-            </Magnetic>
-          </div>
-        </GlowFrame>
-      </Reveal>
-
-      <StaggerList className="grid grid-cols-3 gap-4">
-        {[
-          { label: "内置语义图标", val: 77 },
-          { label: "校准主题色", val: 7 },
-          { label: "统一弹簧曲线", val: 6 },
-        ].map((item) => (
-          <StaggerItem key={item.label}>
-            <SpotlightCard className="p-5">
-              <div className="text-3xl font-bold text-ink">
-                <AnimatedNumber value={item.val} />
-              </div>
-              <div className="mt-1 text-[13px] text-ink2">{item.label}</div>
-            </SpotlightCard>
-          </StaggerItem>
-        ))}
-      </StaggerList>
+      <Modal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        size="sm"
+        title="确认清空"
+        description="此操作无法撤销。"
+        footer={
+          <>
+            <Button variant="ghost" size="sm" onClick={() => setConfirmOpen(false)}>取消</Button>
+            <Button variant="danger" size="sm" onClick={() => { setConfirmOpen(false); toast.success("已清空"); }}>确认</Button>
+          </>
+        }
+      >
+        <p className="text-[13px] text-ink2">确定要移除当前视图中的全部条目吗？</p>
+      </Modal>
     </div>
   );
 }

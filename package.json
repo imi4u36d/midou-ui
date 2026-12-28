@@ -1,7 +1,7 @@
 {
   "name": "midou-ui",
   "version": "0.4.6",
-  "description": "Midou UI —— 面向本地 AI 引擎的多主题、物理动效 React + Tailwind v4 组件库（AI-First）",
+  "description": "Midou UI —— 简约、多主题、物理动效通用 React + Tailwind v4 组件库",
   "type": "module",
   "license": "MIT",
   "repository": {

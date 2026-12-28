@@ -12,4 +12,14 @@ export {
   Segmented,
   Field,
 } from "./forms";
-export type { InputProps, TextareaProps, SelectOption, SelectGroup } from "./forms";
+export type {
+  InputProps,
+  InputVisualSize,
+  SearchInputProps,
+  TextareaProps,
+  SelectOption,
+  SelectGroup,
+  SelectProps,
+  SliderMark,
+  SegmentedOption,
+} from "./forms";

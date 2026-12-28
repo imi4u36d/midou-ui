@@ -276,6 +276,7 @@ const calloutDefaultIcon: Record<Tone, IconName> = {
  */
 export function Callout({
   tone = "info",
+  size = "md",
   icon,
   title,
   description,
@@ -285,6 +286,7 @@ export function Callout({
   className,
 }: {
   tone?: Tone;
+  size?: "sm" | "md";
   icon?: IconName;
   title: ReactNode;
   description?: ReactNode;
@@ -294,6 +296,7 @@ export function Callout({
   className?: string;
 }) {
   const iconName = icon ?? calloutDefaultIcon[tone];
+  const isSm = size === "sm";
   return (
     <AnimatePresence initial={false}>
       {open ? (
@@ -312,24 +315,25 @@ export function Callout({
           <div
             role="note"
             className={cx(
-              "flex items-start gap-3 rounded-[12px] border px-4 py-3",
+              "flex items-start border",
+              isSm ? "gap-2.5 rounded-[10px] px-3 py-2" : "gap-3 rounded-[12px] px-4 py-3",
               calloutSurface[tone],
               className,
             )}
           >
             <span className={cx("mt-0.5 inline-flex shrink-0", calloutIconColor[tone])}>
-              <Icon name={iconName} size={17} />
+              <Icon name={iconName} size={isSm ? 15 : 17} />
             </span>
             <div className="min-w-0 flex-1">
-              <div className="text-[12.5px] font-semibold leading-snug text-ink">
+              <div className={cx("font-semibold leading-snug text-ink", isSm ? "text-[12px]" : "text-[12.5px]")}>
                 {title}
               </div>
               {description ? (
-                <div className="mt-0.5 text-[12px] leading-[1.5] text-ink2">
+                <div className={cx("mt-0.5 leading-[1.5] text-ink2", isSm ? "text-[11.5px]" : "text-[12px]")}>
                   {description}
                 </div>
               ) : null}
-              {action ? <div className="mt-2.5">{action}</div> : null}
+              {action ? <div className={isSm ? "mt-2" : "mt-2.5"}>{action}</div> : null}
             </div>
             {onDismiss ? (
               <button

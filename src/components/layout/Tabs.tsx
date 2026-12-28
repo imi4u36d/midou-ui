@@ -22,6 +22,7 @@ export function Tabs<T extends string>({
   onChange,
   variant = "underline",
   size = "md",
+  fullWidth = false,
   className,
 }: {
   value: T;
@@ -29,6 +30,7 @@ export function Tabs<T extends string>({
   onChange: (value: T) => void;
   variant?: "underline" | "pill";
   size?: "sm" | "md";
+  fullWidth?: boolean;
   className?: string;
 }) {
   const tabsId = useId();
@@ -37,7 +39,8 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       className={cx(
-        "relative inline-flex items-center",
+        "relative items-center",
+        fullWidth ? "flex w-full" : "inline-flex",
         variant === "underline"
           ? "gap-1 border-b border-line"
           : "tactile-trough gap-0.5 rounded-[11px] p-[3px]",
@@ -57,7 +60,8 @@ export function Tabs<T extends string>({
             transition={springs.tactile}
             onClick={() => onChange(option.value)}
             className={cx(
-              "relative inline-flex cursor-pointer items-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+              "relative inline-flex cursor-pointer items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-accent-ring",
+              fullWidth && "min-w-0 flex-1",
               variant === "underline"
                 ? size === "sm"
                   ? "h-[32px] px-2.5 text-[12px]"

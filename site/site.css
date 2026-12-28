@@ -15,53 +15,6 @@ body {
   overflow-x: clip;
 }
 
-/* ——— 精密光感工坊背景：坐标点阵 + 跟随强调色的动态光场 ——— */
-.studio-bg {
-  position: relative;
-  min-height: 100vh;
-  isolation: isolate;
-  overflow-x: clip;
-}
-
-.studio-bg::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -3;
-  background-image:
-    radial-gradient(ellipse 72% 52% at 50% -14%, color-mix(in oklab, var(--accent-fill) 22%, transparent), transparent 68%),
-    radial-gradient(ellipse 44% 40% at 88% 10%, color-mix(in oklab, var(--info) 11%, transparent), transparent 68%),
-    radial-gradient(ellipse 46% 38% at 8% 42%, color-mix(in oklab, var(--accent-fill) 9%, transparent), transparent 70%),
-    radial-gradient(ellipse 52% 36% at 64% 92%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 74%);
-  transition: background 520ms ease;
-}
-
-.dark .studio-bg::before {
-  background-image:
-    radial-gradient(ellipse 76% 54% at 50% -14%, color-mix(in oklab, var(--accent-fill) 26%, transparent), transparent 66%),
-    radial-gradient(ellipse 46% 42% at 88% 10%, color-mix(in oklab, var(--info) 13%, transparent), transparent 66%),
-    radial-gradient(ellipse 48% 40% at 8% 40%, color-mix(in oklab, var(--accent-fill) 11%, transparent), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 64% 92%, color-mix(in oklab, var(--accent) 8%, transparent), transparent 72%);
-}
-
-.studio-grain {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.22;
-  background-image: radial-gradient(
-    color-mix(in oklab, var(--ink) 5%, transparent) 0.6px,
-    transparent 0.6px
-  );
-  background-size: 6px 6px;
-}
-
-.dark .studio-grain {
-  opacity: 0.28;
-}
-
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -71,296 +24,20 @@ body {
   display: none;
 }
 
-.studio-grid-pattern {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -2;
-  background-image: radial-gradient(color-mix(in oklab, var(--ink) 12%, transparent) 0.9px, transparent 0.9px);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(ellipse 78% 58% at 50% 18%, black 10%, transparent 82%);
-  -webkit-mask-image: radial-gradient(ellipse 78% 58% at 50% 18%, black 10%, transparent 82%);
-  opacity: 0.42;
-}
-
-.dark .studio-grid-pattern {
-  opacity: 0.34;
-}
-
-/* ——— 精密工艺表面与结构辅助类 ——— */
-.craft-frame {
+/* 极简平面微边框面板 */
+.panel {
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ink) 4%, rgba(255, 255, 255, 0.55));
 }
 
-.dark .craft-frame {
-  background: color-mix(in oklab, var(--surface) 94%, var(--canvas));
-  border-color: rgba(255, 255, 255, 0.085);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.craft-recess {
-  background: color-mix(in oklab, var(--well) 72%, var(--canvas));
-  border: 1px solid var(--line);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
-}
-
-.dark .craft-recess {
-  background: color-mix(in oklab, var(--well) 78%, rgba(0, 0, 0, 0.35));
-  border-color: rgba(255, 255, 255, 0.065);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.42);
-}
-
-.craft-stage-dots {
-  background-color: var(--canvas);
-  background-image: radial-gradient(color-mix(in oklab, var(--ink) 11%, transparent) 0.9px, transparent 0.9px);
-  background-size: 18px 18px;
-}
-
-.craft-stage-grid {
-  background-color: var(--canvas);
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--ink) 5%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--ink) 5%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.craft-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink3);
-}
-
-.craft-eyebrow::before {
-  content: "";
-  display: inline-block;
-  width: 14px;
-  height: 1.5px;
-  border-radius: 999px;
-  background: var(--accent-fill);
-}
-
-.craft-diff-bad {
-  background: color-mix(in oklab, var(--bad) 7%, var(--well));
-  border: 1px solid color-mix(in oklab, var(--bad) 22%, transparent);
-  color: var(--bad);
-}
-
-.craft-diff-good {
-  background: color-mix(in oklab, var(--good) 7%, var(--well));
-  border: 1px solid color-mix(in oklab, var(--good) 24%, transparent);
-  color: var(--good);
-}
-
-.craft-shimmer-line {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--accent-line) 50%,
-    transparent 100%
-  );
-  opacity: 0.72;
-}
-
-.diorama-stage {
-  perspective: 1200px;
-}
-
-.diorama-tilt {
-  transform-style: preserve-3d;
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-
-@keyframes orb-pulse-slow {
-  0%, 100% { opacity: 0.45; transform: scale(1); }
-  50% { opacity: 0.9; transform: scale(1.06); }
-}
-
-.animate-orb-pulse {
-  animation: orb-pulse-slow 4.8s ease-in-out infinite;
-}
-
-.reduce-motion .animate-orb-pulse,
-.reduce-motion .diorama-tilt {
-  animation: none !important;
-  transform: none !important;
-  transition: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-orb-pulse {
-    animation: none !important;
-  }
-  .diorama-tilt {
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
-/* ——— 悬浮磨砂顶栏 ——— */
-.site-nav-float {
-  background: color-mix(in oklab, var(--surface) 74%, transparent);
-  border: 1px solid color-mix(in oklab, var(--line-strong) 80%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
-}
-
-.dark .site-nav-float {
-  background: color-mix(in oklab, var(--surface) 76%, transparent);
-  border-color: rgba(255, 255, 255, 0.11);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.site-nav-scrolled {
-  background: color-mix(in oklab, var(--surface) 88%, transparent);
-  border-color: var(--line-strong);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58);
-}
-
-.dark .site-nav-scrolled {
-  background: color-mix(in oklab, var(--surface) 88%, transparent);
-  border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.11);
-}
-
-.hero-ambient-spotlight {
-  position: fixed;
-  inset: 0;
-  margin: 0 !important;
-  pointer-events: none;
-  z-index: -1;
-  transition: opacity 320ms ease;
-}
-
-.site-brand-mark {
-  background: linear-gradient(
-    145deg,
-    color-mix(in oklab, var(--accent-fill) 90%, white),
-    var(--accent)
-  );
-  color: var(--on-accent);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.38),
-    0 4px 14px -2px color-mix(in oklab, var(--accent) 48%, transparent);
-}
-
-/* ——— 渐变标题质感 ——— */
-.hero-headline {
-  letter-spacing: -0.04em;
-  line-height: 1.06;
-}
-
-.hero-accent-text {
-  background: linear-gradient(
-    120deg,
-    var(--accent) 0%,
-    var(--accent-fill) 52%,
-    color-mix(in oklab, var(--accent-fill) 65%, var(--info)) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* ——— macOS 桌面舞台壁纸质感 ——— */
-.desktop-stage {
-  position: relative;
-  border-radius: 22px;
-  overflow: hidden;
-  border: 1px solid color-mix(in oklab, var(--line-strong) 90%, transparent);
-  background:
-    radial-gradient(ellipse 60% 55% at 15% 15%, color-mix(in oklab, var(--accent-fill) 28%, transparent), transparent 65%),
-    radial-gradient(ellipse 55% 60% at 88% 82%, color-mix(in oklab, var(--info) 24%, transparent), transparent 66%),
-    radial-gradient(ellipse 40% 40% at 62% 18%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 68%),
-    linear-gradient(155deg, color-mix(in oklab, var(--canvas) 92%, var(--accent-fill)) 0%, var(--well) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-
-.dark .desktop-stage {
-  background:
-    radial-gradient(ellipse 62% 56% at 16% 18%, color-mix(in oklab, var(--accent-fill) 26%, transparent), transparent 64%),
-    radial-gradient(ellipse 58% 60% at 86% 84%, color-mix(in oklab, var(--info) 22%, transparent), transparent 66%),
-    radial-gradient(ellipse 40% 40% at 62% 12%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 66%),
-    linear-gradient(155deg, #111115 0%, #09090d 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.macos-menubar {
-  background: color-mix(in oklab, var(--surface) 64%, transparent);
-  backdrop-filter: blur(20px) saturate(1.5);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  border-bottom: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
-}
-
-.dark .macos-menubar {
-  background: rgba(14, 14, 18, 0.62);
-  border-bottom-color: rgba(255, 255, 255, 0.09);
-}
-
-.macos-window {
-  background: var(--canvas);
-  border: 1px solid color-mix(in oklab, var(--ink) 11%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-
-.dark .macos-window {
-  border-color: rgba(255, 255, 255, 0.13);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-/* ——— X-Ray 组件透视标注 ——— */
-.xray-active .xray-target {
-  position: relative;
-  outline: 1.5px dashed color-mix(in oklab, var(--accent-fill) 78%, transparent);
-  outline-offset: -1px;
-  border-radius: 12px;
-}
-
-.xray-badge {
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 28;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.5;
-  background: var(--accent-fill);
-  color: var(--on-accent-fill);
-  box-shadow: 0 4px 12px -2px color-mix(in oklab, var(--accent) 55%, transparent);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: transform 140ms ease;
-}
-
-.xray-badge:hover {
-  transform: translateX(-50%) scale(1.05);
-}
-
-/* ——— 精致代码视图 ——— */
+/* 代码视图 */
 .code-surface {
   background: color-mix(in oklab, var(--well) 90%, var(--canvas));
   border: 1px solid var(--line);
 }
 
 .dark .code-surface {
-  background: #0c0c10;
+  background: #0e0e11;
   border-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -391,39 +68,20 @@ body {
   background-clip: padding-box;
 }
 
-.code-scroll::-webkit-scrollbar-thumb:active {
-  background: color-mix(in oklab, var(--accent-fill) 68%, transparent);
-  background-clip: padding-box;
+/* 反模式 diff 块 */
+.craft-diff-bad {
+  background: color-mix(in oklab, var(--bad) 7%, var(--well));
+  border: 1px solid color-mix(in oklab, var(--bad) 22%, transparent);
+  color: var(--bad);
 }
 
-/* ——— 轻微漂浮呼吸 ——— */
-@keyframes soft-float {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
+.craft-diff-good {
+  background: color-mix(in oklab, var(--good) 7%, var(--well));
+  border: 1px solid color-mix(in oklab, var(--good) 24%, transparent);
+  color: var(--good);
 }
 
-.animate-soft-float {
-  animation: soft-float 6s ease-in-out infinite;
-}
-
-.reduce-motion .animate-soft-float {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-soft-float {
-    animation: none;
-  }
-}
-
-/* ——— 轨道滑球阴影 ——— */
+/* 物理弹簧实验室滑球 */
 .spring-puck {
-  background: linear-gradient(
-    145deg,
-    color-mix(in oklab, var(--accent-fill) 92%, white),
-    var(--accent)
-  );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 4px 14px -3px color-mix(in oklab, var(--accent) 52%, transparent);
+  background: var(--accent-fill);
 }

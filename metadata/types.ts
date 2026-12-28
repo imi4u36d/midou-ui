@@ -2,16 +2,13 @@
 // Copyright (c) 2026 wangzhuo
 
 export type ComponentCategory =
-  | "core"
-  | "primitives"
+  | "foundations"
   | "forms"
   | "layout"
-  | "overlays"
   | "data-display"
-  | "motion"
-  | "ai"
+  | "overlays"
   | "charts"
-  | "menubar";
+  | "theme-motion";
 
 export interface CategoryMeta {
   id: ComponentCategory;
@@ -35,6 +32,7 @@ export interface ComponentDoc {
   title: string;
   category: ComponentCategory;
   exports: readonly string[];
+  tags?: readonly string[];
   summary: string;
   whenToUse: readonly string[];
   whenNotToUse: readonly string[];

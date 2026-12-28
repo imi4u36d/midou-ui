@@ -22,33 +22,52 @@ import { Tooltip } from "../overlays/overlays";
  */
 export function Divider({
   orientation = "horizontal",
+  variant = "solid",
   label,
+  labelAlign = "center",
   className,
 }: {
   orientation?: "horizontal" | "vertical";
+  variant?: "solid" | "dashed";
   label?: ReactNode;
+  labelAlign?: "left" | "center" | "right";
   className?: string;
 }) {
+  const isDashed = variant === "dashed";
+
   if (orientation === "vertical") {
     return (
       <span
         role="separator"
         aria-orientation="vertical"
-        className={cx("inline-block h-4 w-px shrink-0 bg-line-strong/80", className)}
+        className={cx(
+          "inline-block h-4 shrink-0",
+          isDashed ? "border-l border-dashed border-line-strong/80" : "w-px bg-line-strong/80",
+          className,
+        )}
       />
     );
   }
 
   if (label) {
+    const lineCls = isDashed ? "border-t border-dashed border-line" : "h-px bg-line";
     return (
       <div
         role="separator"
         aria-orientation="horizontal"
         className={cx("flex items-center gap-3 text-[11px] font-medium text-ink3", className)}
       >
-        <span className="h-px flex-1 bg-line" />
+        {labelAlign !== "left" ? (
+          <span className={cx(lineCls, labelAlign === "right" ? "flex-1" : "flex-1")} />
+        ) : (
+          <span className={cx(lineCls, "w-4 shrink-0")} />
+        )}
         <span className="shrink-0">{label}</span>
-        <span className="h-px flex-1 bg-line" />
+        {labelAlign !== "right" ? (
+          <span className={cx(lineCls, "flex-1")} />
+        ) : (
+          <span className={cx(lineCls, "w-4 shrink-0")} />
+        )}
       </div>
     );
   }
@@ -56,7 +75,11 @@ export function Divider({
   return (
     <hr
       role="separator"
-      className={cx("h-px w-full border-0 bg-line", className)}
+      className={cx(
+        "w-full border-0",
+        isDashed ? "border-t border-dashed border-line" : "h-px bg-line",
+        className,
+      )}
     />
   );
 }
