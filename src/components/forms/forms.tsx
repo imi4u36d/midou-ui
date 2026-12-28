@@ -346,7 +346,14 @@ export function Select<T extends string>({
               className={cx("shrink-0 transition-colors", open ? "text-accent" : "text-ink3")}
             />
           ) : null}
-          <span className={cx("truncate", selected ? "text-ink" : "text-ink3")}>
+          <span
+            className={cx(
+              "truncate",
+              // ghost 时选中值继承按钮色（闭合态 ink2 / 悬停与展开态 ink），
+              // 避免 text-ink 覆盖使按钮上的 text-ink2 hover:text-ink 成为死类
+              selected ? (ghost ? undefined : "text-ink") : "text-ink3",
+            )}
+          >
             {selected ? selected.label : placeholder ?? "Select…"}
           </span>
         </span>
