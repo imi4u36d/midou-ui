@@ -33,7 +33,7 @@ site/                             # 官方文档站
 3. **统一物理动效**：使用 `src/core/motion.ts` 中的 `springs.*`，并通过 `omitMotionConflicts()` 过滤与 `motion/react` 冲突的原生 HTML 事件属性；尊重 `.reduce-motion` 与系统 `prefers-reduced-motion`。
 4. **浮层无障碍**：自建任何可 Escape 关闭的浮层必须使用 `useOverlayEscape`，保证栈式关闭并忽略 IME 组词态。
 5. **不绑定 i18n**：所有文案必须通过 props 传入（可提供合理默认值）。
-6. **向下兼容**：严禁删除或破坏性修改 `src/index.ts` 已导出的任何组件名、Props 名称或类型。
+6. **向下兼容**：默认严禁删除或破坏性修改 `src/index.ts` 已导出的任何组件名、Props 名称或类型。确需移除业务复合组件时（如 0.5.0 移除 Composer / ChatSidebar / MenuBar 家族），必须经维护者批准、升版本，并在 PR 正文与 release 说明中明示破坏性变更与下游迁移路径。
 7. **不要手改 `ai/` 下自动生成文件**：一切文档/选型/Props 变更先修改 `metadata/`，再运行 `npm run gen:ai`。
 8. **零硬形变（P0 级布局稳定红线）**：按钮点击或状态切换严禁引起卡片/容器突然形变、跳动或子树重挂载。装饰性外框（如 `GlowFrame`）必须常驻挂载并仅过渡 `opacity` 等合成属性；多模式切换优先锁定统一尺寸；若确实必须改变尺寸，必须配备流畅的动画过渡（`AnimatePresence` / `height` / `max-width` / `springs.*`）。
 9. **禁止同区风格割裂（P0 级视觉一致性红线）**：同一工具栏、操作栏或容器分组内，严禁混用多种按钮材质（例如将重灰底带投影按钮、无底裸图标、白底描边空壳胶囊、高饱和彩色描边药丸混排在同一行）。必须满足：

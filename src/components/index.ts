@@ -9,4 +9,3 @@ export * from "./data-display";
 export * from "./motion";
 export * from "./ai";
 export * from "./charts";
-export * from "./menubar";
