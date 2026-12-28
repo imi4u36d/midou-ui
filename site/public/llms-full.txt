@@ -91,7 +91,7 @@ export function Root({ children }: { children: React.ReactNode }) {
 
 ### Button — 按钮与复制动作
 - **分类**：`foundations`
-- **导出符号**：`Button`, `IconButton`, `CopyButton`, `Spinner`
+- **导出符号**：`Button`, `IconButton`, `CopyButton`
 - **能力标签**：纯文字 / 图标+文字 / 纯图标 / 右图标 / outline / 加载态 / 胶囊 / 通栏 / 复制
 - **简介**：支持纯文字、左图标+文字、右图标+文字、纯图标（自动方形）、6 种语义变体、4 档尺寸及加载态的通用按钮族。
 - **适用场景**：页面主操作使用 variant="primary"，次操作使用 secondary / outline / soft；工具栏轻量操作使用 ghost；删除等高危操作使用 danger；纯图标操作优先使用 IconButton 并提供无障碍 label（直接传无 children 的 Button 也会自动变方形）；复制文本/命令/代码使用 CopyButton，支持纯图标与带文案两种形态
@@ -225,7 +225,8 @@ export function Root({ children }: { children: React.ReactNode }) {
   - `size (Input)` (`"xs" | "sm" | "md" | "lg" | number`, default: `"md"`): 视觉高度档位（28/30/34/40px）；数字透传原生 size
   - `variant (Input)` (`"default" | "ghost"`, default: `"default"`): 常规内凹输入框或无边框幽灵输入框
   - `icon / leading / trailing` (`IconName / ReactNode / ReactNode`): 前置图标或自定义前后缀内容（如域名、单位、按钮）
-  - `clearable / onClear` (`boolean / () => void`, default: `false`): 有值时显示清空按钮
+  - `clearable / onClear` (`boolean / () => void`, default: `false`): 有值时显示清空按钮（非受控模式清空会派发 input 事件）
+  - `className / containerClassName / inputClassName` (`string`): className 与 containerClassName 作用于根节点；inputClassName 作用于内部 <input>
   - `shortcut / loading (SearchInput)` (`string[] / boolean`): 空值时右侧显示 Kbd 快捷键；loading 时替换为 Spinner
   - `required / description / layout (Field)` (`boolean / ReactNode / "vertical" | "horizontal"`, default: `"vertical"`): 必填星号、底部辅助说明与标签排版方向
 
@@ -251,6 +252,7 @@ export function Root({ children }: { children: React.ReactNode }) {
   - `showCount` (`boolean`, default: `false`): 右下角显示当前字数（配合 maxLength 显示 x/y）
   - `resizable` (`boolean`, default: `false`): 允许用户手动纵向拖拽缩放高度
   - `error` (`boolean`, default: `false`): 错误红框与 aria-invalid
+  - `className / containerClassName / textareaClassName` (`string`): className 与 containerClassName 作用于根节点；textareaClassName 作用于内部 <textarea>
 
 ```tsx
 <Textarea

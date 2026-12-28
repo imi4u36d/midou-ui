@@ -347,8 +347,13 @@ export function Modal({
             role="dialog"
             aria-modal="true"
           >
-            {title || description || !hideCloseButton ? (
-              <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-3.5">
+            {title || description ? (
+              <div
+                className={cx(
+                  "flex shrink-0 justify-between gap-3 border-b border-line px-5",
+                  description ? "items-start py-3.5" : "h-[54px] items-center",
+                )}
+              >
                 <div className="min-w-0">
                   {title ? (
                     <div className="text-[14.5px] font-semibold tracking-[-0.015em] text-ink">
@@ -683,7 +688,7 @@ export function Drawer({
               className,
             )}
           >
-            {title || description || !hideCloseButton ? (
+            {title || description ? (
               <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 py-4">
                 <div className="min-w-0">
                   {title ? (

@@ -70,12 +70,14 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   onClear?: () => void;
   variant?: "default" | "ghost";
   containerClassName?: string;
+  inputClassName?: string;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     className,
     containerClassName,
+    inputClassName,
     error,
     size = "md",
     icon,
@@ -128,21 +130,20 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   };
 
   const handleClear = () => {
-    if (!isControlled && localRef.current) {
-      localRef.current.value = "";
+    const el = localRef.current;
+    if (!isControlled) {
       setInnerHasValue(false);
     }
-    if (onClear) {
-      onClear();
-    } else if (isControlled && onChange && localRef.current) {
+    if (el && (!isControlled || (!onClear && onChange))) {
       const setter = Object.getOwnPropertyDescriptor(
         window.HTMLInputElement.prototype,
         "value",
       )?.set;
-      setter?.call(localRef.current, "");
-      localRef.current.dispatchEvent(new Event("input", { bubbles: true }));
+      setter?.call(el, "");
+      el.dispatchEvent(new Event("input", { bubbles: true }));
     }
-    localRef.current?.focus();
+    onClear?.();
+    el?.focus();
   };
 
   if (!needsWrapper) {
@@ -162,6 +163,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           inputPaddingX[visualSize],
           surfaceCls,
           className,
+          inputClassName,
         )}
         {...rest}
       />
@@ -176,6 +178,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         visualSize === "lg" ? "px-3" : "px-2.5",
         surfaceCls,
         disabled && "cursor-not-allowed opacity-45",
+        className,
         containerClassName,
       )}
     >
@@ -199,7 +202,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-invalid={error || rest["aria-invalid"]}
         className={cx(
           "h-full min-w-0 flex-1 bg-transparent text-inherit placeholder:text-ink3 focus:outline-none disabled:cursor-not-allowed",
-          className,
+          inputClassName,
         )}
         {...rest}
       />
@@ -313,11 +316,15 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   maxRows?: number;
   showCount?: boolean;
   resizable?: boolean;
+  containerClassName?: string;
+  textareaClassName?: string;
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
   {
     className,
+    containerClassName,
+    textareaClassName,
     error,
     autoResize = false,
     maxRows,
@@ -379,8 +386,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         error
           ? "border-bad/60 focus:border-bad"
           : "border-line-strong/75 hover:border-line-strong focus:border-accent-fill",
-        showCount && "pb-6",
-        className,
+        showCount ? "block h-full pb-6" : className,
+        textareaClassName,
       )}
       {...rest}
     />
@@ -389,7 +396,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   if (!showCount) return node;
 
   return (
-    <div className="relative w-full">
+    <div className={cx("relative w-full", className, containerClassName)}>
       {node}
       <span className="num pointer-events-none absolute bottom-2 right-2.5 font-mono text-[10.5px] text-ink3">
         {maxLength !== undefined ? `${charCount}/${maxLength}` : charCount}
@@ -708,7 +715,11 @@ export function Select<T extends string>({
         disabled={disabled}
         whileTap={disabled ? undefined : { scale: 0.985 }}
         transition={springs.tactile}
-        onClick={() => !disabled && setOpen((prev) => !prev)}
+        onClick={() => {
+          if (disabled) return;
+          if (open) close();
+          else setOpen(true);
+        }}
         onKeyDown={handleTriggerKeyDown}
         aria-label={ariaLabel}
         aria-expanded={open}
