@@ -51,8 +51,8 @@ import {
   type PermissionOption,
   type VoiceButtonState,
 } from "../../src";
-import { ModelThinkingBar } from "../studio/ModelThinkingBar";
-import { INITIAL_MODELS, type ThinkingLevel } from "../studio/studioData";
+import { ModelThinkingBar } from "../components/ModelThinkingBar";
+import { INITIAL_MODELS, type ThinkingLevel } from "../components/modelData";
 
 export function MotionPrimitivesDemo() {
   const [count, setCount] = useState(48.6);

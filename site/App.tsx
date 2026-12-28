@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { MidouProvider, Toaster, easings, useReducedMotionPreference } from "../src";
 import { SiteShell } from "./layout/SiteShell";
 import { AiGuidePage } from "./pages/AiGuidePage";
-import { AppStudioPage } from "./pages/AppStudioPage";
 import { ComponentsPage } from "./pages/ComponentsPage";
 import { HomePage } from "./pages/HomePage";
 import { TokensPage } from "./pages/TokensPage";
@@ -34,8 +33,6 @@ function AnimatedRouteContent({
       >
         {page === "home" ? (
           <HomePage onNavigate={onNavigate} />
-        ) : page === "studio" ? (
-          <AppStudioPage initialView={param} onNavigate={onNavigate} />
         ) : page === "components" ? (
           <ComponentsPage selectedId={param} onNavigate={onNavigate} />
         ) : page === "ai" ? (

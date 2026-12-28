@@ -14,7 +14,6 @@ import {
   Composer,
   GlowFrame,
   Icon,
-  Magnetic,
   MenuBarPanel,
   MiniRing,
   Pill,
@@ -43,8 +42,8 @@ import {
 } from "../components/MotionChoreography";
 import { SpringArena } from "../components/SpringArena";
 import type { RoutePage } from "../router";
-import { ModelThinkingBar } from "../studio/ModelThinkingBar";
-import { INITIAL_MODELS, type ThinkingLevel } from "../studio/studioData";
+import { ModelThinkingBar } from "../components/ModelThinkingBar";
+import { INITIAL_MODELS, type ThinkingLevel } from "../components/modelData";
 
 const STREAM_ANSWERS: Record<ThinkingLevel, string> = {
   off: "极速直出：AppShell + Composer + AreaChart，引入 midou-ui/style.css 即可拥有 7 套光感主题。",
@@ -231,18 +230,6 @@ export function HomePage({ onNavigate }: { onNavigate: (page: RoutePage, param?:
             transition={{ duration: 0.52, delay: 0.36, ease: easings.out }}
             className="mt-10 flex flex-wrap items-center justify-center gap-3.5"
           >
-            <Magnetic>
-              <Button
-                variant="primary"
-                size="md"
-                pill
-                icon="sparkles"
-                onClick={() => onNavigate("studio")}
-                className="!h-[46px] !px-7 !text-[14px]"
-              >
-                体验 MIMI Studio
-              </Button>
-            </Magnetic>
             <Button
               variant="secondary"
               size="md"
@@ -616,15 +603,9 @@ export function HomePage({ onNavigate }: { onNavigate: (page: RoutePage, param?:
           </div>
         </ScrollReveal>
 
-        <ScrollStagger className="mx-auto grid max-w-[960px] grid-cols-1 gap-4 md:grid-cols-3">
+        <ScrollStagger className="mx-auto grid max-w-[960px] grid-cols-1 gap-4 md:grid-cols-2">
           {(
             [
-              {
-                page: "studio" as RoutePage,
-                icon: "sparkles" as IconName,
-                title: "MIMI Studio",
-                desc: "完整本地 AI 模拟桌面应用",
-              },
               {
                 page: "components" as RoutePage,
                 icon: "layers" as IconName,

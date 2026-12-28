@@ -29,7 +29,7 @@ function dedupeThemeCss(): Plugin {
   };
 }
 
-/// 官网 & 真实模拟 App 构建配置（root: site/ → dist-site/）
+/// 官网构建配置（root: site/ → dist-site/）
 export default defineConfig({
   root: "site",
   base: "./",

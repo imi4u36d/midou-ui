@@ -15,7 +15,7 @@ import {
   MIMI_THINKING_LEVELS,
   type LocalModelItem,
   type ThinkingLevel,
-} from "./studioData";
+} from "./modelData";
 
 export function ModelThinkingBar({
   models,

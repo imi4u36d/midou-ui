@@ -436,7 +436,7 @@ export function TokensPage() {
               全部 {ICON_NAMES.length} 枚语义图标检验台
             </h2>
             <p className="mt-0.5 text-[12.5px] text-ink2">
-              全局切换字重会同步影响整座官网与 MIMI Studio；点击任意图标即可放大检验并复制 JSX。
+              全局切换字重会同步影响整座官网；点击任意图标即可放大检验并复制 JSX。
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
