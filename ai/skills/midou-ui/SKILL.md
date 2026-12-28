@@ -1,6 +1,6 @@
 ---
 name: midou-ui
-description: Use midou-ui (v0.4.8) generic React 19 + Tailwind v4 components correctly with multi-theme tokens, physics springs, and full variant props without inventing props, colors, or icon names.
+description: Use midou-ui (v0.4.9) generic React 19 + Tailwind v4 components correctly with multi-theme tokens, physics springs, and full variant props without inventing props, colors, or icon names.
 ---
 
 # midou-ui Skill
