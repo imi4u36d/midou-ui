@@ -87,8 +87,8 @@ function generateReply(
   const levelLabel =
     thinking === "low" ? "低" : thinking === "high" ? "高" : thinking === "xhigh" ? "极高" : "中";
   return {
-    thought: `思考强度：${levelLabel}。\n1. 解析用户指令「${prompt.slice(0, 32)}」；\n2. 对齐真实 MIMI App 的界面与交互契约（Composer.left 放附件/语音，Composer.right 放 ModelTrigger + ReasoningPicker + SendButton）；\n3. 组织精炼可执行的回应。`,
-    reply: `已完成「${levelLabel}」档位思考${voiceNote}。\n\n• 你可以点击输入框右下角的模型触发器，搜索并跨 Splash / oMLX / MTPLX 切换模型；\n• 点击右侧 5 档推理强度（关闭 / 低 / 中 / 高 / 极高），体验星芒思考图标与右对齐 Popover；\n• 点击左上角悬浮工具条展开 ChatSidebar，体验推开式侧栏、时间/工作区分组、状态筛选与二次确认删除！`,
+    thought: `思考强度：${levelLabel}。\n1. 解析用户指令「${prompt.slice(0, 32)}」；\n2. 对齐真实 MIMI App 的界面与交互契约（Composer.left 放附件/语音，Composer.right 放分组模型 Select + 思考强度 Select + SendButton）；\n3. 组织精炼可执行的回应。`,
+    reply: `已完成「${levelLabel}」档位思考${voiceNote}。\n\n• 你可以点击输入框右下角的分组模型 Select，跨 Splash / oMLX / MTPLX 引擎切换模型；\n• 点击右侧 5 档思考强度 Select（关闭 / 低 / 中 / 高 / 极高），弹层与模型选择同样向上右对齐开启；\n• 点击左上角悬浮工具条展开 ChatSidebar，体验推开式侧栏、时间/工作区分组、状态筛选与二次确认删除！`,
   };
 }
 
@@ -523,14 +523,14 @@ export function ChatView({
           </div>
         </div>
 
-        {/* 底部真实 MIMI Composer（left: + / 语音; right: 分组模型 Select + 5 档 ReasoningPicker + SendButton） */}
+        {/* 底部真实 MIMI Composer（left: + / 语音; right: 分组模型 Select + 5 档思考 Select + SendButton） */}
         <div className="px-4 pb-5 pt-2 sm:px-8">
           <div className="xray-target relative mx-auto max-w-[760px] space-y-2">
             <XRayTag
               enabled={xray}
-              label="Composer + Select + ReasoningPicker"
+              label="Composer + 分组模型 Select + 思考 Select"
               docId="composer"
-              aiPrompt="真实 MIMI 风格 Composer：left 放 AttachButton + ComposerToggle(语音)，right 放分组模型 Select(引擎分组、弹层向上开启) + 5 档 ReasoningPicker + SendButton。"
+              aiPrompt="真实 MIMI 风格 Composer：left 放 AttachButton + ComposerToggle(语音)，right 放分组模型 Select(引擎分组、弹层向上开启) + 5 档思考强度 Select(弹层向上开启) + SendButton。"
               onNavigate={onNavigate}
             />
 

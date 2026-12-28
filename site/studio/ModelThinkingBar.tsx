@@ -5,11 +5,10 @@ import { useMemo } from "react";
 
 import {
   IconButton,
-  ReasoningPicker,
   Select,
   cx,
-  type ReasoningOption,
   type SelectGroup,
+  type SelectOption,
 } from "../../src";
 import {
   MIMI_ENGINES,
@@ -34,7 +33,7 @@ export function ModelThinkingBar({
   thinking: ThinkingLevel;
   onThinkingChange: (level: ThinkingLevel) => void;
   onOpenParams?: () => void;
-  /** sm=28px / md=30px，与 Composer 工具栏 AttachButton / ReasoningPicker / SendButton 严格等高。 */
+  /** sm=28px / md=30px，与 Composer 工具栏 AttachButton / Select / SendButton 严格等高。 */
   size?: "sm" | "md";
   className?: string;
 }) {
@@ -62,13 +61,12 @@ export function ModelThinkingBar({
     [models],
   );
 
-  const reasoningOptions = useMemo<Array<ReasoningOption<ThinkingLevel>>>(
+  const thinkingOptions = useMemo<SelectOption<ThinkingLevel>[]>(
     () =>
       MIMI_THINKING_LEVELS.map((lv) => ({
         value: lv.id,
         label: lv.label,
-        description: lv.description,
-        level: lv.level,
+        meta: lv.description,
       })),
     [],
   );
@@ -98,13 +96,16 @@ export function ModelThinkingBar({
           onClick={onOpenParams}
         />
       ) : null}
-      <ReasoningPicker
+      <Select<ThinkingLevel>
         value={thinking}
-        options={reasoningOptions}
+        options={thinkingOptions}
         onChange={onThinkingChange}
+        icon="spark"
+        size={size === "sm" ? "xs" : "sm"}
         direction="up"
         align="right"
-        size={size}
+        menuWidth={216}
+        className={size === "sm" ? "w-[96px]" : "w-[108px]"}
       />
     </div>
   );
