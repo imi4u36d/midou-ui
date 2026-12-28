@@ -8,17 +8,16 @@ export type ThinkingLevel = "off" | "low" | "medium" | "high" | "xhigh";
 
 export interface ThinkingLevelItem {
   id: ThinkingLevel;
-  level: 0 | 1 | 2 | 3 | 4;
   label: string;
   description: string;
 }
 
 export const MIMI_THINKING_LEVELS: readonly ThinkingLevelItem[] = [
-  { id: "off", level: 0, label: "关闭", description: "关闭思考，直接作答" },
-  { id: "low", level: 1, label: "低", description: "轻度推理，快速响应" },
-  { id: "medium", level: 2, label: "中", description: "均衡深度与速度" },
-  { id: "high", level: 3, label: "高", description: "深度推理，适合难题" },
-  { id: "xhigh", level: 4, label: "极高", description: "极致思考，全力推演" },
+  { id: "off", label: "关闭", description: "关闭思考，直接作答" },
+  { id: "low", label: "低", description: "轻度推理，快速响应" },
+  { id: "medium", label: "中", description: "均衡深度与速度" },
+  { id: "high", label: "高", description: "深度推理，适合难题" },
+  { id: "xhigh", label: "极高", description: "极致思考，全力推演" },
 ] as const;
 
 export interface ChatMessage {
@@ -248,7 +247,7 @@ export const INITIAL_SESSIONS: ChatSession[] = [
         model: "Qwen3.6-35B-A3B-4bit-DWQ",
         tokensPerSec: 94.7,
         thought:
-          "对照真实 MIMI src/pages/Chat.tsx 与 src/components/ModelThinkingPicker.tsx：\n1. Composer.left 放 AttachButton(+) 与可选语音/视频 ComposerToggle；\n2. Composer.right 放分组模型 Select（Splash / oMLX / MTPLX 引擎分组，弹层向上开启）+ 5 档 ReasoningPicker（关闭 / 低 / 中 / 高 / 极高）+ SendButton；\n3. Select 与 ReasoningPicker 弹层均默认 right-0 对齐，不会再向左溢出卡片边界。",
+          "对照真实 MIMI src/pages/Chat.tsx 与 src/components/ModelThinkingPicker.tsx：\n1. Composer.left 放 AttachButton(+) 与可选语音/视频 ComposerToggle；\n2. Composer.right 放分组模型 Select（Splash / oMLX / MTPLX 引擎分组，弹层向上开启）+ 5 档思考强度 Select（关闭 / 低 / 中 / 高 / 极高）+ SendButton；\n3. 模型与思考两个 Select 弹层均默认 right-0 对齐，不会再向左溢出卡片边界。",
         content:
           "已按真实 MIMI App 1:1 复刻：\n\n• 左侧工具槽：添加附件 `+` + 语音消息开关；\n• 右侧控制槽：模型切换器 Select（Splash / oMLX / MTPLX 引擎分组，旁挂生成参数入口）+ 5 档推理强度（关闭 / 低 / 中 / 高 / 极高）+ 多态发送/停止按钮；\n• 顶栏切换至「概览」可以看到 4 列实时遥测大卡、活跃会话进度与本机接口；点击「设置」可以体验左侧 SidebarNav 多分区配置。",
       },
