@@ -7,7 +7,7 @@
 
 ```
 src/
-├── index.ts                      # 唯一公开入口，必须 100% 向下兼容
+├── index.ts                      # 唯一公开入口；默认向下兼容，破坏性移除走铁律 6 例外通道
 ├── styles/theme.css              # Tailwind v4 入口 + @source "../" + 令牌定义
 ├── core/                         # 主题、物理动效常量、77 枚图标、Hooks、工具函数
 └── components/
@@ -17,9 +17,8 @@ src/
     ├── overlays/                 # Modal, Drawer, Popover, MenuItem, Tooltip, Collapsible, Empty, Toaster, toast
     ├── data-display/             # Pill, Tag, Metric, Progress, PulseDot, SectionHeader, Row, MarqueeText, SwitcherList
     ├── motion/                   # Reveal, StaggerList, AnimatedNumber, SpotlightCard, Magnetic, MorphPill, GlowFrame, StreamingText
-    ├── ai/                       # ThinkingIndicator, ResourceMeter, Sparkline, Composer 家族
-    ├── charts/                   # AreaChart, BarChart, DonutChart, RadialGauge, MiniRing, HeatmapChart
-    └── menubar/                  # MenuBarPanel 与 Tray* 组件家族
+    ├── ai/                       # ThinkingIndicator, ResourceMeter, Sparkline
+    └── charts/                   # AreaChart, BarChart, DonutChart, RadialGauge, MiniRing, HeatmapChart
 metadata/                         # Single Source of Truth（文档、AI 产物、官网搜索共享数据源）
 scripts/generate-ai-docs.mjs      # 从 metadata/ 与 src/core/icon.tsx 自动生成 ai/ 与 site/public/
 ai/                               # 随 npm 包分发的 AI 指导文件（自动生成，勿手改）
@@ -33,13 +32,13 @@ site/                             # 官方文档站
 3. **统一物理动效**：使用 `src/core/motion.ts` 中的 `springs.*`，并通过 `omitMotionConflicts()` 过滤与 `motion/react` 冲突的原生 HTML 事件属性；尊重 `.reduce-motion` 与系统 `prefers-reduced-motion`。
 4. **浮层无障碍**：自建任何可 Escape 关闭的浮层必须使用 `useOverlayEscape`，保证栈式关闭并忽略 IME 组词态。
 5. **不绑定 i18n**：所有文案必须通过 props 传入（可提供合理默认值）。
-6. **向下兼容**：严禁删除或破坏性修改 `src/index.ts` 已导出的任何组件名、Props 名称或类型。
+6. **向下兼容**：默认严禁删除或破坏性修改 `src/index.ts` 已导出的任何组件名、Props 名称或类型。确需移除业务复合组件时（如 0.5.0 移除 Composer / ChatSidebar / MenuBar 家族），必须经维护者批准、升版本，并在 PR 正文与 release 说明中明示破坏性变更与下游迁移路径。
 7. **不要手改 `ai/` 下自动生成文件**：一切文档/选型/Props 变更先修改 `metadata/`，再运行 `npm run gen:ai`。
 8. **零硬形变（P0 级布局稳定红线）**：按钮点击或状态切换严禁引起卡片/容器突然形变、跳动或子树重挂载。装饰性外框（如 `GlowFrame`）必须常驻挂载并仅过渡 `opacity` 等合成属性；多模式切换优先锁定统一尺寸；若确实必须改变尺寸，必须配备流畅的动画过渡（`AnimatePresence` / `height` / `max-width` / `springs.*`）。
 9. **禁止同区风格割裂（P0 级视觉一致性红线）**：同一工具栏、操作栏或容器分组内，严禁混用多种按钮材质（例如将重灰底带投影按钮、无底裸图标、白底描边空壳胶囊、高饱和彩色描边药丸混排在同一行）。必须满足：
-   - **表面与层级统一**：辅助控件默认采用 Ghost-first（无边框透明底，Hover 浮现轻中性底）；多激活项共存时采用「克制着墨」（无硬描边极淡语义底 + 图标着色 + 清晰正文），把强实色/高对比造型留给唯一主操作锚点（如 `SendButton`）。
-   - **尺寸、圆角与光学对齐**：同组控件严格共享高度与同心圆角口径（例如 `Composer` 工具栏统一 `sm=28px rounded-[8px]`、`md=30px rounded-[9px]`）；工具栏小图标（14–16px）常态统一 `weight="regular"`，禁止个别图标单独加粗（`bold`）或在灰色常态下滥用易发糊的 `duotone`。
-   - **补齐同族原子而非散拼**：当业务出现新的工具栏控件需求（如权限分级、目录/角色下拉触发）时，优先沉淀或复用同组件族原子（如 `ComposerAction`、`PermissionPicker`），避免下游用裸 `<button>` 或跨体系组件混拼。
+   - **表面与层级统一**：辅助控件默认采用 Ghost-first（无边框透明底，Hover 浮现轻中性底）；多激活项共存时采用「克制着墨」（无硬描边极淡语义底 + 图标着色 + 清晰正文），把强实色/高对比造型留给唯一主操作锚点（如主操作 `Button`）。
+   - **尺寸、圆角与光学对齐**：同组控件严格共享高度与同心圆角口径（例如工具栏类控件统一 `sm=28px rounded-[8px]`、`md=30px rounded-[9px]`）；工具栏小图标（14–16px）常态统一 `weight="regular"`，禁止个别图标单独加粗（`bold`）或在灰色常态下滥用易发糊的 `duotone`。
+   - **补齐同族原子而非散拼**：当业务出现新的工具栏控件需求（如权限分级、目录/角色下拉触发）时，优先沉淀或复用同组件族原子（如 `Select`、`Segmented`、`SwitcherList` 等既有下拉/切换原子），避免下游用裸 `<button>` 或跨体系组件混拼。
 
 ## 3. 新增组件 6 步准入清单
 

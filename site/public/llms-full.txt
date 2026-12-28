@@ -26,7 +26,7 @@ export function Root({ children }: { children: React.ReactNode }) {
 - 包名固定为 `midou-ui`，样式路径固定为 `midou-ui/style.css`。
 - 7 套预设强调色（`AccentTheme`）：`ember`（琥珀）、`cobalt`（钴蓝）、`emerald`（翡翠）、`violet`（靛紫）、`rose`（玫瑰）、`cyan`（冰青）、`graphite`（石墨）。
 - 局部容器可直接挂 `data-accent="cobalt"` 或覆盖 `--accent` / `--accent-fill` CSS 变量。
-- **向下兼容说明**：历史 0.4.x 版本中的业务复合导出（如旧版 AI / 菜单栏套件）仍保留在包入口中以确保升级零破坏，但新页面推荐一律通过以下通用组件自由组合。
+- **变更说明（0.5.0 破坏性移除）**：历史业务复合导出（旧版 AI 对话套件 Composer / ChatSidebar 与菜单栏 Tray 套件）已从包入口移除、不再向下兼容保留；需要这些界面的下游应用请用以下通用组件自由组合自建（bowfin 已完成自持迁移）。
 
 ## 2. 语义设计令牌（Tokens）
 
