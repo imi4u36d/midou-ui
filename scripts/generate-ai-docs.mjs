@@ -115,7 +115,7 @@ function buildLlmsTxt(pkg, iconNames) {
 
 ## AI 上下文资源
 
-- [完整单文件知识库 (llms-full.txt)](./llms-full.txt): 包含全部 ${COMPONENTS.length} 个通用组件文档、${exportTotal} 个核心符号、Props API、选型决策树、77 枚图标、${RECIPES.length} 套通用配方与反模式清单。
+- [完整单文件知识库 (llms-full.txt)](./llms-full.txt): 包含全部 ${COMPONENTS.length} 个通用组件文档、${exportTotal} 个核心符号、Props API、选型决策树、${iconNames.length} 枚图标、${RECIPES.length} 套通用配方与反模式清单。
 - [机器可读元数据 (registry.json)](./registry.json): 适合 RAG、MCP 工具与脚本检索。
 - [通用组合配方 (recipes.md)](./recipes.md): 工作台、仪表盘、表单设置与筛选浮层 TSX 示例。
 - [Agent Skill (SKILL.md)](./skills/midou-ui/SKILL.md): 可直接放入下游项目的 AI Skill。

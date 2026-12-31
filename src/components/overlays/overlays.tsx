@@ -455,7 +455,12 @@ export function Tooltip({
       const tip = tipRef.current;
       if (!anchor || !tip) return;
       const a = anchor.getBoundingClientRect();
-      const { width, height } = tip.getBoundingClientRect();
+      // offsetWidth/Height 取布局尺寸，不受入场 scale 变换影响；视口取
+      // documentElement 客户区，不含经典滚动条宽度。
+      const width = tip.offsetWidth;
+      const height = tip.offsetHeight;
+      const viewportW = document.documentElement.clientWidth;
+      const viewportH = document.documentElement.clientHeight;
       const centeredLeft = a.left + a.width / 2 - width / 2;
       const centeredTop = a.top + a.height / 2 - height / 2;
       const left =
@@ -473,24 +478,41 @@ export function Tooltip({
       setCoords({
         left: Math.max(
           TOOLTIP_VIEWPORT_PAD,
-          Math.min(left, window.innerWidth - width - TOOLTIP_VIEWPORT_PAD),
+          Math.min(left, viewportW - width - TOOLTIP_VIEWPORT_PAD),
         ),
         top: Math.max(
           TOOLTIP_VIEWPORT_PAD,
-          Math.min(top, window.innerHeight - height - TOOLTIP_VIEWPORT_PAD),
+          Math.min(top, viewportH - height - TOOLTIP_VIEWPORT_PAD),
         ),
       });
     };
     place();
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(place);
+      if (anchorRef.current) observer.observe(anchorRef.current);
+      if (tipRef.current) observer.observe(tipRef.current);
+    }
     return () => {
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
+      observer?.disconnect();
     };
   }, [open, disabled, side]);
 
   const offset = tooltipOffset[side];
+  // 局部主题域（MidouProvider applyToDocument={false}）把 .dark / data-accent
+  // 挂在包裹 div 上：浮层挂进最近的 [data-accent] 容器继承主题，否则挂 body。
+  const themeRoot =
+    typeof document !== "undefined" ? anchorRef.current?.closest("[data-accent]") : null;
+  const portalTarget =
+    typeof document !== "undefined"
+      ? themeRoot instanceof HTMLElement
+        ? themeRoot
+        : document.body
+      : null;
 
   return (
     <span
@@ -502,7 +524,7 @@ export function Tooltip({
       onBlur={hide}
     >
       {children}
-      {typeof document !== "undefined"
+      {portalTarget
         ? createPortal(
             <AnimatePresence>
               {open && !disabled ? (
@@ -534,7 +556,7 @@ export function Tooltip({
                 </motion.span>
               ) : null}
             </AnimatePresence>,
-            document.body,
+            portalTarget,
           )
         : null}
     </span>
