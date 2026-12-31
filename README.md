@@ -43,7 +43,7 @@ export function App() {
 | 资源 | 包内路径 | 适用场景 |
 | --- | --- | --- |
 | 精炼索引 | `midou-ui/llms.txt` | AI 快速建立组件库心智模型 |
-| 完整知识库 | `midou-ui/llms-full.txt` | 单文件包含全量 Props、77 枚图标、选型决策树与通用配方 |
+| 完整知识库 | `midou-ui/llms-full.txt` | 单文件包含全量 Props、81 枚自研图标、选型决策树与通用配方 |
 | 结构化元数据 | `midou-ui/registry.json` | RAG、MCP 工具与自动化校验 |
 | Agent Skill | `midou-ui/skill` | 直接挂载到 Antigravity / Claude Code / Codex |
 | Cursor Rules | `node_modules/midou-ui/ai/cursor-rules.mdc` | 复制到下游项目 `.cursor/rules/` |

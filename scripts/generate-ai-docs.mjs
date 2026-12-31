@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 wangzhuo
 //
-// 从 metadata/（Single Source of Truth）与 src/core/icon.tsx 自动生成全部 AI 指导产物：
+// 从 metadata/（Single Source of Truth）与 src/core/icon-glyphs.tsx 自动生成全部 AI 指导产物：
 //   - ai/registry.json
 //   - ai/llms.txt
 //   - ai/llms-full.txt
@@ -34,14 +34,14 @@ function readPkg() {
 }
 
 function extractIconNames() {
-  const src = fs.readFileSync(path.join(root, "src/core/icon.tsx"), "utf8");
-  const match = src.match(/const iconMap:\s*Record<IconName,\s*ComponentType<PhosphorIconProps>>\s*=\s*\{([\s\S]*?)\};/);
+  const src = fs.readFileSync(path.join(root, "src/core/icon-glyphs.tsx"), "utf8");
+  const match = src.match(/export const ICON_GLYPHS:\s*Record<IconName,\s*ReactNode>\s*=\s*\{([\s\S]*?)\n\};/);
   if (!match) {
-    throw new Error("无法从 src/core/icon.tsx 解析 iconMap");
+    throw new Error("无法从 src/core/icon-glyphs.tsx 解析 ICON_GLYPHS");
   }
   const names = [];
   for (const line of match[1].split("\n")) {
-    const m = line.match(/^\s*([a-zA-Z0-9_]+)\s*:/);
+    const m = line.match(/^ {2}([a-zA-Z0-9_]+)\s*:/);
     if (m) names.push(m[1]);
   }
   return names;
@@ -102,7 +102,7 @@ function buildLlmsTxt(pkg, iconNames) {
 
 > 简约、多主题、物理动效的通用 React 19 + Tailwind v4 组件库（聚焦可自由组合的基础与通用组件）。
 
-自带完整编译样式表、7 套 WCAG 校准主题色、6 条统一物理弹簧曲线与 ${iconNames.length} 枚 Phosphor 语义图标。
+自带完整编译样式表、7 套 WCAG 校准主题色、6 条统一物理弹簧曲线与 ${iconNames.length} 枚自研精工几何线性语义图标。
 
 ## 快速开始铁律（必须遵守）
 
@@ -115,7 +115,7 @@ function buildLlmsTxt(pkg, iconNames) {
 
 ## AI 上下文资源
 
-- [完整单文件知识库 (llms-full.txt)](./llms-full.txt): 包含全部 ${COMPONENTS.length} 个通用组件文档、${exportTotal} 个核心符号、Props API、选型决策树、77 枚图标、${RECIPES.length} 套通用配方与反模式清单。
+- [完整单文件知识库 (llms-full.txt)](./llms-full.txt): 包含全部 ${COMPONENTS.length} 个通用组件文档、${exportTotal} 个核心符号、Props API、选型决策树、${iconNames.length} 枚图标、${RECIPES.length} 套通用配方与反模式清单。
 - [机器可读元数据 (registry.json)](./registry.json): 适合 RAG、MCP 工具与脚本检索。
 - [通用组合配方 (recipes.md)](./recipes.md): 工作台、仪表盘、表单设置与筛选浮层 TSX 示例。
 - [Agent Skill (SKILL.md)](./skills/midou-ui/SKILL.md): 可直接放入下游项目的 AI Skill。

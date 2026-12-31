@@ -9,7 +9,7 @@
 src/
 ├── index.ts                      # 唯一公开入口；默认向下兼容，破坏性移除走铁律 6 例外通道
 ├── styles/theme.css              # Tailwind v4 入口 + @source "../" + 令牌定义
-├── core/                         # 主题、物理动效常量、78 枚图标、Hooks、工具函数
+├── core/                         # 主题、物理动效常量、81 枚自研图标、Hooks、工具函数
 └── components/
     ├── primitives/               # Button, IconButton, CopyButton, Spinner, Kbd, Skeleton
     ├── forms/                    # Input, SearchInput, Textarea, Select, Slider, Switch, Checkbox, Segmented, Field
@@ -20,7 +20,7 @@ src/
     ├── ai/                       # ThinkingIndicator, ResourceMeter, Sparkline
     └── charts/                   # AreaChart, BarChart, DonutChart, RadialGauge, MiniRing, HeatmapChart
 metadata/                         # Single Source of Truth（文档、AI 产物、官网搜索共享数据源）
-scripts/generate-ai-docs.mjs      # 从 metadata/ 与 src/core/icon.tsx 自动生成 ai/ 与 site/public/
+scripts/generate-ai-docs.mjs      # 从 metadata/ 与 src/core/icon-glyphs.tsx 自动生成 ai/ 与 site/public/
 ai/                               # 随 npm 包分发的 AI 指导文件（自动生成，勿手改）
 site/                             # 官方文档站
 ```

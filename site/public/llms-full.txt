@@ -67,11 +67,11 @@ export function Root({ children }: { children: React.ReactNode }) {
 | `springs.gentle` | 320 / 30 / 0.95 | 模态框、抽屉、高度折叠与卡片展开过渡 | Modal, Drawer, Collapsible, Reveal, Empty |
 | `springs.bouncy` | 460 / 22 / 0.7 | 复制成功、完成确认等少量点缀性回弹 | CopyButton, MorphPill |
 
-## 4. 全部 78 枚合法图标（IconName）
+## 4. 全部 81 枚合法图标（IconName）
 
 严禁使用未列在此处的名称：
 
-`overview`, `chat`, `models`, `engines`, `logs`, `settings`, `search`, `plus`, `close`, `chevronDown`, `chevronRight`, `chevronLeft`, `arrowUp`, `arrowDown`, `arrowLeft`, `play`, `speaker`, `stop`, `power`, `refresh`, `copy`, `check`, `warning`, `info`, `trash`, `pin`, `download`, `pause`, `folder`, `external`, `more`, `send`, `image`, `clock`, `bolt`, `shield`, `tool`, `eye`, `link`, `spark`, `compose`, `film`, `chip`, `globe`, `terminal`, `book`, `sliders`, `restore`, `thermometer`, `transfer`, `pulse`, `circleDashed`, `dots`, `filter`, `slash`, `heart`, `sun`, `moon`, `palette`, `cpu`, `layers`, `command`, `sidebar`, `checkCircle`, `alertCircle`, `sparkles`, `brain`, `database`, `gauge`, `microphone`, `waveform`, `code`, `key`, `lock`, `paperclip`, `fileText`, `camera`, `fan`
+`overview`, `chat`, `models`, `engines`, `logs`, `settings`, `sidebar`, `terminal`, `bolt`, `pulse`, `book`, `chip`, `spark`, `sparkles`, `cpu`, `gauge`, `thermometer`, `brain`, `database`, `layers`, `fan`, `chevronDown`, `chevronRight`, `chevronLeft`, `arrowUp`, `arrowDown`, `arrowLeft`, `transfer`, `plus`, `close`, `check`, `more`, `dots`, `search`, `filter`, `external`, `play`, `pause`, `stop`, `power`, `refresh`, `restore`, `speaker`, `microphone`, `waveform`, `image`, `film`, `camera`, `copy`, `compose`, `send`, `download`, `trash`, `pin`, `folder`, `fileText`, `paperclip`, `code`, `sliders`, `tool`, `link`, `globe`, `clock`, `command`, `slash`, `info`, `warning`, `alertCircle`, `checkCircle`, `circleDashed`, `shield`, `eye`, `key`, `lock`, `heart`, `sun`, `moon`, `palette`, `yen`, `maximize`, `minimize`
 
 ## 5. 组件选型决策树
 
@@ -128,12 +128,12 @@ export function Root({ children }: { children: React.ReactNode }) {
 ### Icon — 语义图标
 - **分类**：`foundations`
 - **导出符号**：`Icon`, `ICON_NAMES`
-- **能力标签**：78 枚 / duotone / 字重切换 / Phosphor
-- **简介**：封装 78 枚 Phosphor Icons 语义图标，全局响应 MidouProvider 的 iconWeight，并对加减箭头等极简线条自动回落 regular 避免脏色块。
+- **能力标签**：81 枚 / 自研图标集 / 字重切换 / fill 实心
+- **简介**：内置 81 枚自研精工几何线性图标（20×20 光学网格、currentColor 描边），全局响应 MidouProvider 的 iconWeight，并为播放、心形、星芒等提供 fill 实心字形。
 - **适用场景**：界面中所有图标统一使用 <Icon name="..." />；构建图标列表时遍历导出的 ICON_NAMES 数组
 - **不适用场景**：不要编造不在 ICON_NAMES 内的图标名；避免混装其他图标库造成笔画粗细不统一
 - **核心 Props**：
-  - `name` (`IconName`, required): 78 枚合法语义图标名之一
+  - `name` (`IconName`, required): 81 枚合法语义图标名之一
   - `size` (`number`, default: `16`): 图标像素尺寸
   - `weight` (`IconWeight`): 覆盖全局字重（thin / light / regular / bold / fill / duotone）
   - `className` (`string`): 颜色与布局类，继承 currentColor
@@ -1110,7 +1110,7 @@ toast.success("已保存", "偏好设置已同步");
 - **核心 Props**：
   - `defaultAccent / accent / onAccentChange` (`AccentTheme`, default: `"ember"`): ember / cobalt / emerald / violet / rose / cyan / graphite
   - `defaultMode / mode / onModeChange` (`"light" | "dark" | "system"`, default: `"light"`): 明暗模式
-  - `defaultIconWeight` (`IconWeight`, default: `"duotone"`): 全局 Phosphor 图标字重
+  - `defaultIconWeight` (`IconWeight`, default: `"duotone"`): 全局图标字重
   - `applyToDocument` (`boolean`, default: `true`): false 时仅作用于局部容器
   - `value / size / showLabels (AccentPicker)` (`AccentTheme | null / "sm" | "md" / boolean`): 传 null 表示不选中任何色点；省略时自动跟随全局主题
 
@@ -1463,8 +1463,8 @@ export function FilterToolbarExample() {
 
 ### ✕ 编造不存在的图标名称
 - **错误写法**：`<Icon name="rocket" />`
-- **正确写法**：`<Icon name="sparkles" /> // 仅使用 78 个合法 IconName`
-- **原因**：请务必从 registry.json 或 llms-full.txt 中的 78 枚合法 IconName 列表中选择，切勿臆造其他图标库名称。
+- **正确写法**：`<Icon name="sparkles" /> // 仅使用 81 个合法 IconName`
+- **原因**：请务必从 registry.json 或 llms-full.txt 中的 81 枚合法 IconName 列表中选择，切勿臆造其他图标库名称。
 
 ### ✕ 沿用旧包名 midou
 - **错误写法**：`import { Button } from "midou";`
