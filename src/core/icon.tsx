@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 wangzhuo
 
-import type { SVGProps } from "react";
+import { useId, type SVGProps } from "react";
 
-import { ICON_FILLED_GLYPHS, ICON_GLYPHS, type IconName } from "./icon-glyphs";
+import {
+  ICON_FILLED_GLYPHS,
+  ICON_GLYPHS,
+  ICON_MASKED_FILLED_GLYPHS,
+  type IconName,
+} from "./icon-glyphs";
 import { useTheme, type IconWeight } from "./theme";
 
 export type { IconName, IconWeight };
@@ -39,10 +44,14 @@ export function Icon({
   ...rest
 }: IconProps) {
   const { iconWeight } = useTheme();
+  const maskId = `midou-icon-mask-${useId().replace(/:/g, "")}`;
   const baseWeight: IconWeight =
     weight ??
     (strokeWidth !== undefined && strokeWidth >= 2.1 ? "bold" : iconWeight);
-  const glyph = (baseWeight === "fill" ? ICON_FILLED_GLYPHS[name] : undefined) ?? ICON_GLYPHS[name];
+  const glyph =
+    (baseWeight === "fill" ? ICON_MASKED_FILLED_GLYPHS[name]?.(maskId) : undefined) ??
+    (baseWeight === "fill" ? ICON_FILLED_GLYPHS[name] : undefined) ??
+    ICON_GLYPHS[name];
 
   return (
     <svg

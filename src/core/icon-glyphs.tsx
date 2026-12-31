@@ -544,17 +544,29 @@ export const ICON_FILLED_GLYPHS: Partial<Record<IconName, ReactNode>> = {
       <path d="M7.85 12.15 3.5 16.5" />
     </>
   ),
-  checkCircle: (
+};
+
+/// 需要透明挖空的 fill 字形：圆底 + 反相线条用 <mask> 真正镂空，不引用任何背景色 Token。
+export const ICON_MASKED_FILLED_GLYPHS: Partial<
+  Record<IconName, (maskId: string) => ReactNode>
+> = {
+  checkCircle: (maskId) => (
     <>
-      <circle cx="10" cy="10" r="7.5" fill="currentColor" stroke="none" />
-      <path d="M7 10.3l2 2 4.1-4.3" stroke="var(--surface)" strokeWidth={1.9} />
+      <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20">
+        <circle cx="10" cy="10" r="7.5" fill="#fff" stroke="none" />
+        <path d="M7 10.3l2 2 4.1-4.3" fill="none" stroke="#000" strokeWidth={1.9} />
+      </mask>
+      <circle cx="10" cy="10" r="7.5" fill="currentColor" stroke="none" mask={`url(#${maskId})`} />
     </>
   ),
-  alertCircle: (
+  alertCircle: (maskId) => (
     <>
-      <circle cx="10" cy="10" r="7.5" fill="currentColor" stroke="none" />
-      <path d="M10 6.5v4.2" stroke="var(--surface)" strokeWidth={1.9} />
-      <circle cx="10" cy="13.5" r="0.95" fill="var(--surface)" stroke="none" />
+      <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20">
+        <circle cx="10" cy="10" r="7.5" fill="#fff" stroke="none" />
+        <path d="M10 6.5v4.2" fill="none" stroke="#000" strokeWidth={1.9} />
+        <circle cx="10" cy="13.5" r="0.95" fill="#000" stroke="none" />
+      </mask>
+      <circle cx="10" cy="10" r="7.5" fill="currentColor" stroke="none" mask={`url(#${maskId})`} />
     </>
   ),
 };

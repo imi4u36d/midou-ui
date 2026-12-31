@@ -846,7 +846,7 @@
           "description": "颜色与布局类，继承 currentColor"
         }
       ],
-      "example": "<div className=\"flex items-center gap-3 text-ink2\">\n  <Icon name=\"sparkles\" size={18} className=\"text-accent\" />\n  <Icon name=\"settings\" size={18} weight=\"regular\" />\n  <Icon name=\"shield\" size={18} weight=\"fill\" />\n</div>",
+      "example": "<div className=\"flex items-center gap-3 text-ink2\">\n  <Icon name=\"sparkles\" size={18} className=\"text-accent\" />\n  <Icon name=\"settings\" size={18} weight=\"regular\" />\n  <Icon name=\"checkCircle\" size={18} weight=\"fill\" />\n</div>",
       "aiSnippet": "<Icon name=\"...\" size={16} weight=\"regular|duotone|bold|fill\" /> — 仅使用 ICON_NAMES 中的 81 个合法名称。"
     },
     {

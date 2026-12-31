@@ -75,7 +75,7 @@ export const COMPONENTS: readonly ComponentDoc[] = [
     example: `<div className="flex items-center gap-3 text-ink2">
   <Icon name="sparkles" size={18} className="text-accent" />
   <Icon name="settings" size={18} weight="regular" />
-  <Icon name="shield" size={18} weight="fill" />
+  <Icon name="checkCircle" size={18} weight="fill" />
 </div>`,
     aiSnippet: "<Icon name=\"...\" size={16} weight=\"regular|duotone|bold|fill\" /> — 仅使用 ICON_NAMES 中的 81 个合法名称。",
   },

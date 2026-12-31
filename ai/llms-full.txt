@@ -142,7 +142,7 @@ export function Root({ children }: { children: React.ReactNode }) {
 <div className="flex items-center gap-3 text-ink2">
   <Icon name="sparkles" size={18} className="text-accent" />
   <Icon name="settings" size={18} weight="regular" />
-  <Icon name="shield" size={18} weight="fill" />
+  <Icon name="checkCircle" size={18} weight="fill" />
 </div>
 ```
 
