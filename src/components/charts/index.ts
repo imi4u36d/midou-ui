@@ -10,6 +10,8 @@ export {
   HeatmapChart,
 } from "./charts";
 export type {
+  BarChartProps,
+  BarChartTooltipContext,
   ChartSeries,
   DonutSlice,
   GaugeTone,
