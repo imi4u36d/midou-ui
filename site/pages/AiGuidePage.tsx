@@ -51,7 +51,7 @@ cp node_modules/midou-ui/ai/skills/midou-ui/SKILL.md .agent/skills/midou-ui/`,
 本项目使用 \`midou-ui\` (React 19 + Tailwind v4)。
 - 开始编写 UI 前读取 \`node_modules/midou-ui/ai/llms-full.txt\`
 - 入口引入 \`midou-ui/style.css\`，根部包裹 \`<MidouProvider>\`
-- 严禁硬编码颜色，图标仅限 78 枚合法 IconName`,
+- 严禁硬编码颜色，图标仅限 81 枚合法 IconName`,
   },
   cursor: {
     file: ".cursor/rules/midou-ui.mdc",
@@ -110,7 +110,7 @@ export function AiGuidePage() {
 1. 入口引入：import "midou-ui/style.css";
 2. 根部包裹：<MidouProvider defaultAccent="${accentChoice}" defaultMode="${modeChoice}"> ... <Toaster /> </MidouProvider>
 3. 严禁硬编码颜色，只使用 bg-canvas / bg-surface / bg-well / text-ink / text-ink2 / border-line / accent-* 等语义 Token。
-4. 图标仅允许使用内置 78 枚 IconName，详情见 node_modules/midou-ui/ai/llms-full.txt。
+4. 图标仅允许使用内置 81 枚 IconName，详情见 node_modules/midou-ui/ai/llms-full.txt。
 
 【选用通用组件】
 ${modules.map((m) => `- ${m}`).join("\n")}`;
@@ -155,7 +155,7 @@ ${modules.map((m) => `- ${m}`).join("\n")}`;
         <Card padding="none" className="px-4 py-1 lg:col-span-5">
           {[
             { title: "llms.txt", url: "./llms.txt", desc: "精炼组件目录与约束" },
-            { title: "llms-full.txt", url: "./llms-full.txt", desc: "全量 Props、78 图标与配方" },
+            { title: "llms-full.txt", url: "./llms-full.txt", desc: "全量 Props、81 图标与配方" },
             { title: "registry.json", url: "./registry.json", desc: "结构化 JSON 元数据" },
           ].map((item) => (
             <Row

@@ -56,8 +56,8 @@ export const COMPONENTS: readonly ComponentDoc[] = [
     title: "语义图标",
     category: "foundations",
     exports: ["Icon", "ICON_NAMES"],
-    tags: ["78 枚", "duotone", "字重切换", "Phosphor"],
-    summary: "封装 78 枚 Phosphor Icons 语义图标，全局响应 MidouProvider 的 iconWeight，并对加减箭头等极简线条自动回落 regular 避免脏色块。",
+    tags: ["81 枚", "自研图标集", "字重切换", "fill 实心"],
+    summary: "内置 81 枚自研精工几何线性图标（20×20 光学网格、currentColor 描边），全局响应 MidouProvider 的 iconWeight，并为播放、心形、星芒等提供 fill 实心字形。",
     whenToUse: [
       "界面中所有图标统一使用 <Icon name=\"...\" />",
       "构建图标列表时遍历导出的 ICON_NAMES 数组",
@@ -67,7 +67,7 @@ export const COMPONENTS: readonly ComponentDoc[] = [
       "避免混装其他图标库造成笔画粗细不统一",
     ],
     props: [
-      { name: "name", type: "IconName", required: true, description: "78 枚合法语义图标名之一" },
+      { name: "name", type: "IconName", required: true, description: "81 枚合法语义图标名之一" },
       { name: "size", type: "number", defaultValue: "16", description: "图标像素尺寸" },
       { name: "weight", type: "IconWeight", description: "覆盖全局字重（thin / light / regular / bold / fill / duotone）" },
       { name: "className", type: "string", description: "颜色与布局类，继承 currentColor" },
@@ -75,9 +75,9 @@ export const COMPONENTS: readonly ComponentDoc[] = [
     example: `<div className="flex items-center gap-3 text-ink2">
   <Icon name="sparkles" size={18} className="text-accent" />
   <Icon name="settings" size={18} weight="regular" />
-  <Icon name="shield" size={18} weight="fill" />
+  <Icon name="checkCircle" size={18} weight="fill" />
 </div>`,
-    aiSnippet: "<Icon name=\"...\" size={16} weight=\"regular|duotone|bold|fill\" /> — 仅使用 ICON_NAMES 中的 78 个合法名称。",
+    aiSnippet: "<Icon name=\"...\" size={16} weight=\"regular|duotone|bold|fill\" /> — 仅使用 ICON_NAMES 中的 81 个合法名称。",
   },
   {
     id: "kbd",
@@ -1251,7 +1251,7 @@ export const COMPONENTS: readonly ComponentDoc[] = [
     props: [
       { name: "defaultAccent / accent / onAccentChange", type: "AccentTheme", defaultValue: "\"ember\"", description: "ember / cobalt / emerald / violet / rose / cyan / graphite" },
       { name: "defaultMode / mode / onModeChange", type: "\"light\" | \"dark\" | \"system\"", defaultValue: "\"light\"", description: "明暗模式" },
-      { name: "defaultIconWeight", type: "IconWeight", defaultValue: "\"duotone\"", description: "全局 Phosphor 图标字重" },
+      { name: "defaultIconWeight", type: "IconWeight", defaultValue: "\"duotone\"", description: "全局图标字重" },
       { name: "applyToDocument", type: "boolean", defaultValue: "true", description: "false 时仅作用于局部容器" },
       { name: "value / size / showLabels (AccentPicker)", type: "AccentTheme | null / \"sm\" | \"md\" / boolean", description: "传 null 表示不选中任何色点；省略时自动跟随全局主题" },
     ],

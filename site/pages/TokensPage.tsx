@@ -48,7 +48,7 @@ export function TokensPage() {
       <div className="space-y-1.5 border-b border-line pb-5">
         <h1 className="text-[26px] font-bold tracking-[-0.02em] text-ink">令牌、弹簧与图标</h1>
         <p className="text-[13.5px] text-ink2">
-          7 套强调色预设、语义 CSS 变量、6 条统一阻尼弹簧与 {ICON_NAMES.length} 枚 Phosphor 语义图标。
+          7 套强调色预设、语义 CSS 变量、6 条统一阻尼弹簧与 {ICON_NAMES.length} 枚自研精工几何线性语义图标。
         </p>
       </div>
 
@@ -204,7 +204,7 @@ export function TokensPage() {
         </Card>
       </section>
 
-      {/* 78 图标 */}
+      {/* 全部图标 */}
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[16px] font-semibold text-ink">

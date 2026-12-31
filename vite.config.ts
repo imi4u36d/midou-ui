@@ -20,7 +20,6 @@ export default defineConfig({
         "react/jsx-runtime",
         "motion",
         "motion/react",
-        "@phosphor-icons/react",
       ],
     },
   },

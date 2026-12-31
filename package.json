@@ -59,7 +59,6 @@
     "vite": "^7.1.9"
   },
   "dependencies": {
-    "@phosphor-icons/react": "^2.1.10",
     "motion": "^15.0.3"
   }
 }
