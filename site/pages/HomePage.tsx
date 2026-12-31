@@ -224,7 +224,7 @@ export function HomePage({ onNavigate }: { onNavigate: (page: RoutePage, param?:
             iconRight="chevronRight"
             onClick={() => onNavigate("tokens")}
           >
-            令牌与 77 图标
+            令牌与 78 图标
           </Button>
           <Button
             variant="ghost"
