@@ -750,12 +750,10 @@ export function BarChart({
                         rx={col.rTop}
                         initial={reduced ? false : { y: baseLineY, height: col.rTop * 2 }}
                         animate={{
-                          x: col.startX,
-                          width: barZone,
                           y: baseLineY - col.colTotalBarH,
                           height: col.colTotalBarH + col.rTop * 2,
                         }}
-                        transition={springs.gentle}
+                        transition={reduced ? { duration: 0 } : springs.gentle}
                       />
                     </clipPath>
                   ) : null,
@@ -808,6 +806,9 @@ export function BarChart({
               6,
               (barZone - gap * (visibleSeries.length - 1)) / Math.max(1, visibleSeries.length),
             );
+            const totalGroupBarsW =
+              visibleSeries.length * bw + Math.max(0, visibleSeries.length - 1) * gap;
+            const groupStartX = col.gx + (groupW - totalGroupBarsW) / 2;
 
             return (
               <g
@@ -842,16 +843,18 @@ export function BarChart({
                             fill={seg.color}
                             initial={reduced ? false : { y: baseLineY, height: 0 }}
                             animate={{
-                              x: col.startX,
-                              width: barZone,
                               y,
                               height: Math.max(0, seg.height),
                               opacity: getSegmentOpacity(col.idx, seg.key),
                             }}
-                            transition={{
-                              ...springs.gentle,
-                              opacity: { duration: reduced ? 0 : 0.14 },
-                            }}
+                            transition={
+                              reduced
+                                ? { duration: 0 }
+                                : {
+                                    ...springs.gentle,
+                                    opacity: { duration: 0.14 },
+                                  }
+                            }
                             onMouseEnter={() => {
                               setHoverIdx(col.idx);
                               setHoverSeriesKey(seg.key);
@@ -868,7 +871,7 @@ export function BarChart({
                       const val = Math.max(0, s.data[col.idx] ?? 0);
                       const h = val > 0 ? Math.min(maxBarH, Math.max(3, (val / maxVal) * innerH)) : 0;
                       const rTop = Math.min(5, bw / 2, h);
-                      const bx = col.startX + sIdx * (bw + gap);
+                      const bx = groupStartX + sIdx * (bw + gap);
                       const y = baseLineY - h;
                       return (
                         <motion.rect
@@ -879,16 +882,18 @@ export function BarChart({
                           fill={s.color}
                           initial={reduced ? false : { y: baseLineY, height: 0 }}
                           animate={{
-                            x: bx,
-                            width: bw,
                             y,
                             height: val > 0 ? h + rTop * 2 : 0,
                             opacity: getSegmentOpacity(col.idx, s.key),
                           }}
-                          transition={{
-                            ...springs.gentle,
-                            opacity: { duration: reduced ? 0 : 0.14 },
-                          }}
+                          transition={
+                            reduced
+                              ? { duration: 0 }
+                              : {
+                                  ...springs.gentle,
+                                  opacity: { duration: 0.14 },
+                                }
+                          }
                           onMouseEnter={() => {
                             setHoverIdx(col.idx);
                             setHoverSeriesKey(s.key);
