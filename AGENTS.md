@@ -9,7 +9,7 @@
 src/
 ├── index.ts                      # 唯一公开入口；默认向下兼容，破坏性移除走铁律 6 例外通道
 ├── styles/theme.css              # Tailwind v4 入口 + @source "../" + 令牌定义
-├── core/                         # 主题、物理动效常量、77 枚图标、Hooks、工具函数
+├── core/                         # 主题、物理动效常量、78 枚图标、Hooks、工具函数
 └── components/
     ├── primitives/               # Button, IconButton, CopyButton, Spinner, Kbd, Skeleton
     ├── forms/                    # Input, SearchInput, Textarea, Select, Slider, Switch, Checkbox, Segmented, Field
