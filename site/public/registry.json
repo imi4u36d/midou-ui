@@ -1,7 +1,7 @@
 {
   "$schema": "https://midou-ui.dev/schemas/registry-v1.json",
   "name": "midou-ui",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Midou UI —— 简约、多主题、物理动效通用 React + Tailwind v4 组件库",
   "generatedAt": "2026-12-31",
   "install": {
@@ -14,7 +14,7 @@
     "categories": 7,
     "componentDocs": 48,
     "exportedSymbols": 97,
-    "icons": 77,
+    "icons": 78,
     "accentPresets": 7,
     "springs": 6,
     "recipes": 4
@@ -468,7 +468,8 @@
     "lock",
     "paperclip",
     "fileText",
-    "camera"
+    "camera",
+    "fan"
   ],
   "decisionMatrix": [
     {
@@ -552,8 +553,8 @@
       "id": "invented-icon-names",
       "title": "编造不存在的图标名称",
       "bad": "<Icon name=\"rocket\" />",
-      "good": "<Icon name=\"sparkles\" /> // 仅使用 77 个合法 IconName",
-      "why": "请务必从 registry.json 或 llms-full.txt 中的 77 枚合法 IconName 列表中选择，切勿臆造其他图标库名称。"
+      "good": "<Icon name=\"sparkles\" /> // 仅使用 78 个合法 IconName",
+      "why": "请务必从 registry.json 或 llms-full.txt 中的 78 枚合法 IconName 列表中选择，切勿臆造其他图标库名称。"
     },
     {
       "id": "wrong-package-name",
@@ -804,12 +805,12 @@
         "ICON_NAMES"
       ],
       "tags": [
-        "77 枚",
+        "78 枚",
         "duotone",
         "字重切换",
         "Phosphor"
       ],
-      "summary": "封装 77 枚 Phosphor Icons 语义图标，全局响应 MidouProvider 的 iconWeight，并对加减箭头等极简线条自动回落 regular 避免脏色块。",
+      "summary": "封装 78 枚 Phosphor Icons 语义图标，全局响应 MidouProvider 的 iconWeight，并对加减箭头等极简线条自动回落 regular 避免脏色块。",
       "whenToUse": [
         "界面中所有图标统一使用 <Icon name=\"...\" />",
         "构建图标列表时遍历导出的 ICON_NAMES 数组"
@@ -823,7 +824,7 @@
           "name": "name",
           "type": "IconName",
           "required": true,
-          "description": "77 枚合法语义图标名之一"
+          "description": "78 枚合法语义图标名之一"
         },
         {
           "name": "size",
@@ -843,7 +844,7 @@
         }
       ],
       "example": "<div className=\"flex items-center gap-3 text-ink2\">\n  <Icon name=\"sparkles\" size={18} className=\"text-accent\" />\n  <Icon name=\"settings\" size={18} weight=\"regular\" />\n  <Icon name=\"shield\" size={18} weight=\"fill\" />\n</div>",
-      "aiSnippet": "<Icon name=\"...\" size={16} weight=\"regular|duotone|bold|fill\" /> — 仅使用 ICON_NAMES 中的 77 个合法名称。"
+      "aiSnippet": "<Icon name=\"...\" size={16} weight=\"regular|duotone|bold|fill\" /> — 仅使用 ICON_NAMES 中的 78 个合法名称。"
     },
     {
       "id": "kbd",
@@ -2611,7 +2612,7 @@
         "多行 maxWidth",
         "延迟"
       ],
-      "summary": "轻量悬浮提示气泡，支持上下左右四方向定位、快捷键键帽、多行最大宽度与触发延迟。",
+      "summary": "轻量悬浮提示气泡，经 portal 挂到 body 按视口定位、不被 overflow 容器裁切；支持上下左右四方向、快捷键键帽、多行最大宽度与触发延迟。",
       "whenToUse": [
         "解释纯图标按钮含义或补充简洁快捷键提示"
       ],

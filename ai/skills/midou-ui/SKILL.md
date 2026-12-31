@@ -1,6 +1,6 @@
 ---
 name: midou-ui
-description: Use midou-ui (v0.5.2) generic React 19 + Tailwind v4 components correctly with multi-theme tokens, physics springs, and full variant props without inventing props, colors, or icon names.
+description: Use midou-ui (v0.6.0) generic React 19 + Tailwind v4 components correctly with multi-theme tokens, physics springs, and full variant props without inventing props, colors, or icon names.
 ---
 
 # midou-ui Skill
@@ -42,16 +42,16 @@ description: Use midou-ui (v0.5.2) generic React 19 + Tailwind v4 components cor
 - **状态标签、进度指标与设置列表** → 使用 `Pill / Tag / Progress / ResourceMeter / Row / SettingsGroup`（避免：把 Pill 当主按钮，或手写多层 Card 边框嵌套）
 - **趋势、对比、占比与分布可视化** → 使用 `AreaChart / BarChart / DonutChart / RadialGauge / MiniRing / Sparkline / HeatmapChart`（避免：额外引入重型图表库或手写静态 SVG）
 
-## 合法图标清单（共 77 枚）
+## 合法图标清单（共 78 枚）
 
-`overview`, `chat`, `models`, `engines`, `logs`, `settings`, `search`, `plus`, `close`, `chevronDown`, `chevronRight`, `chevronLeft`, `arrowUp`, `arrowDown`, `arrowLeft`, `play`, `speaker`, `stop`, `power`, `refresh`, `copy`, `check`, `warning`, `info`, `trash`, `pin`, `download`, `pause`, `folder`, `external`, `more`, `send`, `image`, `clock`, `bolt`, `shield`, `tool`, `eye`, `link`, `spark`, `compose`, `film`, `chip`, `globe`, `terminal`, `book`, `sliders`, `restore`, `thermometer`, `transfer`, `pulse`, `circleDashed`, `dots`, `filter`, `slash`, `heart`, `sun`, `moon`, `palette`, `cpu`, `layers`, `command`, `sidebar`, `checkCircle`, `alertCircle`, `sparkles`, `brain`, `database`, `gauge`, `microphone`, `waveform`, `code`, `key`, `lock`, `paperclip`, `fileText`, `camera`
+`overview`, `chat`, `models`, `engines`, `logs`, `settings`, `search`, `plus`, `close`, `chevronDown`, `chevronRight`, `chevronLeft`, `arrowUp`, `arrowDown`, `arrowLeft`, `play`, `speaker`, `stop`, `power`, `refresh`, `copy`, `check`, `warning`, `info`, `trash`, `pin`, `download`, `pause`, `folder`, `external`, `more`, `send`, `image`, `clock`, `bolt`, `shield`, `tool`, `eye`, `link`, `spark`, `compose`, `film`, `chip`, `globe`, `terminal`, `book`, `sliders`, `restore`, `thermometer`, `transfer`, `pulse`, `circleDashed`, `dots`, `filter`, `slash`, `heart`, `sun`, `moon`, `palette`, `cpu`, `layers`, `command`, `sidebar`, `checkCircle`, `alertCircle`, `sparkles`, `brain`, `database`, `gauge`, `microphone`, `waveform`, `code`, `key`, `lock`, `paperclip`, `fileText`, `camera`, `fan`
 
 ## 严禁反模式
 
 - **硬编码色值破坏多主题与夜间模式**：用 `<div className="bg-surface text-ink border-line" />`，不要用 `<div className="bg-white text-gray-900 border-gray-200" />`
 - **忘记引入 midou-ui/style.css**：用 `import "midou-ui/style.css"; import { Button, MidouProvider } from "midou-ui";`，不要用 `import { Button, MidouProvider } from "midou-ui";`
 - **未在应用根部包裹 MidouProvider**：用 `export default function App() {   return <MidouProvider defaultAccent="ember"><Button>OK</Button><Toaster /></MidouProvider>; }`，不要用 `export default function App() { return <Button>OK</Button>; }`
-- **编造不存在的图标名称**：用 `<Icon name="sparkles" /> // 仅使用 77 个合法 IconName`，不要用 `<Icon name="rocket" />`
+- **编造不存在的图标名称**：用 `<Icon name="sparkles" /> // 仅使用 78 个合法 IconName`，不要用 `<Icon name="rocket" />`
 - **沿用旧包名 midou**：用 `import { Button } from "midou-ui";`，不要用 `import { Button } from "midou";`
 - **手写全局 Escape 监听掀翻多层浮层**：用 `useOverlayEscape(open, onClose); // 或直接使用 Modal / Drawer / Select`，不要用 `window.addEventListener("keydown", e => e.key === "Escape" && closeAll())`
 - **同一工具栏混拼多套按钮材质导致风格割裂**：用 `<div className="flex gap-2"><IconButton icon="filter" label="筛选" variant="ghost" size="iconMd" /><Select ghost size="sm" value={sort} onChange={setSort} options={opts} /></div>`，不要用 `<div className="flex gap-2"><button className="p-1"><Icon name="filter" /></button><Button variant="secondary" size="sm">排序</Button></div>`

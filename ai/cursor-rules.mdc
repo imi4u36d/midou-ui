@@ -4,7 +4,7 @@ globs: **/*.{ts,tsx,css}
 alwaysApply: false
 ---
 
-# midou-ui (v0.5.2) Rules
+# midou-ui (v0.6.0) Rules
 
 - Package name is `midou-ui`. Always import stylesheet once at entry: `import "midou-ui/style.css";`
 - Always wrap app root with `<MidouProvider defaultAccent="ember" defaultMode="dark">` and include `<Toaster />`.
@@ -17,5 +17,5 @@ alwaysApply: false
   - Overlays: `Modal`, `Drawer`, `Popover`, `MenuLabel`, `MenuItem`, `MenuDivider`, `Tooltip`, `Collapsible`, `Callout`, `Toaster`, `toast`
   - Charts: `AreaChart`, `BarChart`, `DonutChart`, `RadialGauge`, `MiniRing`, `Sparkline`, `HeatmapChart`
   - Theme & Motion: `MidouProvider`, `AccentPicker`, `Reveal`, `StaggerList`, `AnimatedNumber`, `SpotlightCard`, `Magnetic`, `MorphPill`, `GlowFrame`, `StreamingText`, `springs.*`
-- Valid `IconName` values (77): overview, chat, models, engines, logs, settings, search, plus, close, chevronDown, chevronRight, chevronLeft, arrowUp, arrowDown, arrowLeft, play, speaker, stop, power, refresh, copy, check, warning, info, trash, pin, download, pause, folder, external, more, send, image, clock, bolt, shield, tool, eye, link, spark, compose, film, chip, globe, terminal, book, sliders, restore, thermometer, transfer, pulse, circleDashed, dots, filter, slash, heart, sun, moon, palette, cpu, layers, command, sidebar, checkCircle, alertCircle, sparkles, brain, database, gauge, microphone, waveform, code, key, lock, paperclip, fileText, camera. Never invent icon names.
+- Valid `IconName` values (78): overview, chat, models, engines, logs, settings, search, plus, close, chevronDown, chevronRight, chevronLeft, arrowUp, arrowDown, arrowLeft, play, speaker, stop, power, refresh, copy, check, warning, info, trash, pin, download, pause, folder, external, more, send, image, clock, bolt, shield, tool, eye, link, spark, compose, film, chip, globe, terminal, book, sliders, restore, thermometer, transfer, pulse, circleDashed, dots, filter, slash, heart, sun, moon, palette, cpu, layers, command, sidebar, checkCircle, alertCircle, sparkles, brain, database, gauge, microphone, waveform, code, key, lock, paperclip, fileText, camera, fan. Never invent icon names.
 - Full API reference: `node_modules/midou-ui/ai/llms-full.txt` and `node_modules/midou-ui/ai/registry.json`.
