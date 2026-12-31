@@ -18,6 +18,7 @@ import { IconButton } from "../primitives/Button";
 import { Icon, type IconName } from "../../core/icon";
 import { useOverlayEscape } from "../../core/hooks";
 import { easings, springs } from "../../core/motion";
+import { useTheme } from "../../core/theme";
 import { cx, focusableElements } from "../../core/utils";
 
 export function Collapsible({
@@ -455,7 +456,12 @@ export function Tooltip({
       const tip = tipRef.current;
       if (!anchor || !tip) return;
       const a = anchor.getBoundingClientRect();
-      const { width, height } = tip.getBoundingClientRect();
+      // offsetWidth/Height 取布局尺寸，不受入场 scale 变换影响；视口取
+      // documentElement 客户区，不含经典滚动条宽度。
+      const width = tip.offsetWidth;
+      const height = tip.offsetHeight;
+      const viewportW = document.documentElement.clientWidth;
+      const viewportH = document.documentElement.clientHeight;
       const centeredLeft = a.left + a.width / 2 - width / 2;
       const centeredTop = a.top + a.height / 2 - height / 2;
       const left =
@@ -473,24 +479,35 @@ export function Tooltip({
       setCoords({
         left: Math.max(
           TOOLTIP_VIEWPORT_PAD,
-          Math.min(left, window.innerWidth - width - TOOLTIP_VIEWPORT_PAD),
+          Math.min(left, viewportW - width - TOOLTIP_VIEWPORT_PAD),
         ),
         top: Math.max(
           TOOLTIP_VIEWPORT_PAD,
-          Math.min(top, window.innerHeight - height - TOOLTIP_VIEWPORT_PAD),
+          Math.min(top, viewportH - height - TOOLTIP_VIEWPORT_PAD),
         ),
       });
     };
     place();
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(place);
+      if (anchorRef.current) observer.observe(anchorRef.current);
+      if (tipRef.current) observer.observe(tipRef.current);
+    }
     return () => {
       window.removeEventListener("resize", place);
       window.removeEventListener("scroll", place, true);
+      observer?.disconnect();
     };
   }, [open, disabled, side]);
 
   const offset = tooltipOffset[side];
+  // 浮层 portal 到 document.body 后脱离局部主题域：从最近的 MidouProvider
+  // 取 accent/resolvedMode 镜像到浮层节点（data-accent + .dark），拿回主题
+  // 变量与暗色；reduce-motion 由 MotionConfig 负责。
+  const theme = useTheme();
 
   return (
     <span
@@ -509,6 +526,7 @@ export function Tooltip({
                 <motion.span
                   ref={tipRef}
                   role="tooltip"
+                  data-accent={theme.accent}
                   initial={{ opacity: 0, scale: 0.92, x: offset.x, y: offset.y }}
                   animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
                   exit={{ opacity: 0, scale: 0.94, x: offset.x * 0.6, y: offset.y * 0.6 }}
@@ -523,6 +541,7 @@ export function Tooltip({
                   className={cx(
                     "glass-panel pointer-events-none z-50 inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-[11.5px] font-medium text-ink",
                     maxWidth ? "leading-[1.45] whitespace-normal" : "whitespace-nowrap",
+                    theme.resolvedMode === "dark" && "dark",
                   )}
                 >
                   <span>{content}</span>
