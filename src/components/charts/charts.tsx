@@ -22,6 +22,9 @@ const DEFAULT_PALETTE = [
   "var(--good)",
   "var(--info)",
   "var(--bad)",
+  "color-mix(in oklab, var(--accent-fill) 58%, var(--info))",
+  "color-mix(in oklab, var(--good) 58%, var(--info))",
+  "color-mix(in oklab, var(--warn) 58%, var(--bad))",
 ];
 
 function useContainerSize(fallbackWidth = 520, fallbackHeight = 210) {
@@ -78,8 +81,11 @@ function smoothPath(points: Array<{ x: number; y: number }>, curved: boolean): s
 }
 
 function shortAxisNum(value: number): string {
-  if (Math.abs(value) >= 10000) return `${(value / 1000).toFixed(0)}K`;
-  if (Math.abs(value) >= 1000) return `${(value / 1000).toFixed(1)}K`;
+  const abs = Math.abs(value);
+  if (abs >= 1e9) return `${(value / 1e9).toFixed(abs >= 1e10 ? 0 : 1).replace(/\.0$/, "")}B`;
+  if (abs >= 1e6) return `${(value / 1e6).toFixed(abs >= 1e7 ? 0 : 1).replace(/\.0$/, "")}M`;
+  if (abs >= 10000) return `${(value / 1000).toFixed(0)}K`;
+  if (abs >= 1000) return `${(value / 1000).toFixed(1)}K`;
   if (Number.isInteger(value)) return String(value);
   return value.toFixed(1);
 }
@@ -385,7 +391,116 @@ export function AreaChart({
   );
 }
 
-/* ——— 2. BarChart：分组 / 堆叠柱状图 ——— */
+/* ——— 2. BarChart：分组 / 堆叠（连续实心柱身）柱状图 ——— */
+
+export interface BarChartTooltipContext {
+  index: number;
+  label: string;
+  total: number;
+  activeSeriesKey: string | null;
+  items: Array<{
+    key: string;
+    label: string;
+    color: string;
+    value: number;
+    ratio: number;
+  }>;
+}
+
+export interface BarChartProps {
+  labels: string[];
+  series: ChartSeries[];
+  height?: number | "auto";
+  stacked?: boolean | "percent";
+  unit?: string;
+  showGrid?: boolean;
+  showLegend?: boolean;
+  formatValue?: (v: number) => string;
+  formatAxisValue?: (v: number) => string;
+  totalLabel?: ReactNode;
+  showZeroInTooltip?: boolean;
+  showPercent?: boolean;
+  renderTooltipFooter?: (ctx: BarChartTooltipContext) => ReactNode;
+  className?: string;
+}
+
+function formatBarPercent(val: number, total: number): string {
+  if (total <= 0 || val <= 0) return "0%";
+  const pct = (val / total) * 100;
+  if (pct < 1 || (pct > 99 && pct < 100)) return `${pct.toFixed(1)}%`;
+  return `${Math.round(pct)}%`;
+}
+
+function layoutStackedSegments<T extends { val: number }>(
+  items: T[],
+  totalBarH: number,
+  minSegH = 4,
+): Array<T & { offsetFromBottom: number; height: number }> {
+  const n = items.length;
+  if (n === 0 || totalBarH <= 0) return [];
+  const totalVal = items.reduce((acc, it) => acc + it.val, 0);
+  if (totalVal <= 0) return [];
+
+  const effMin = Math.min(minSegH, totalBarH / n);
+  const heights = items.map((it) => (it.val / totalVal) * totalBarH);
+
+  let deficit = 0;
+  let surplusTotal = 0;
+  for (let i = 0; i < n; i += 1) {
+    if (heights[i] < effMin) {
+      deficit += effMin - heights[i];
+      heights[i] = effMin;
+    } else {
+      surplusTotal += heights[i] - effMin;
+    }
+  }
+
+  if (deficit > 0 && surplusTotal > 0) {
+    const takeRatio = Math.min(1, deficit / surplusTotal);
+    for (let i = 0; i < n; i += 1) {
+      if (heights[i] > effMin) {
+        heights[i] -= (heights[i] - effMin) * takeRatio;
+      }
+    }
+  }
+
+  const sumH = heights.reduce((a, b) => a + b, 0);
+  if (sumH > 0 && Math.abs(sumH - totalBarH) > 0.01) {
+    const scale = totalBarH / sumH;
+    for (let i = 0; i < n; i += 1) {
+      heights[i] *= scale;
+    }
+  }
+
+  if (totalBarH >= n) {
+    const cum: number[] = [0];
+    for (let i = 0; i < n; i += 1) {
+      cum.push(cum[i] + heights[i]);
+    }
+    const bounds: number[] = new Array(n + 1);
+    bounds[0] = 0;
+    bounds[n] = totalBarH;
+    for (let i = 1; i < n; i += 1) {
+      bounds[i] = Math.max(
+        bounds[i - 1] + 1,
+        Math.min(totalBarH - (n - i), Math.round(cum[i])),
+      );
+    }
+    return items.map((item, i) => ({
+      ...item,
+      offsetFromBottom: bounds[i],
+      height: bounds[i + 1] - bounds[i],
+    }));
+  }
+
+  let acc = 0;
+  return items.map((item, i) => {
+    const h = heights[i];
+    const seg = { ...item, offsetFromBottom: acc, height: h };
+    acc += h;
+    return seg;
+  });
+}
 
 export function BarChart({
   labels,
@@ -396,24 +511,27 @@ export function BarChart({
   showGrid = true,
   showLegend = true,
   formatValue,
+  formatAxisValue,
+  totalLabel = "合计",
+  showZeroInTooltip,
+  showPercent,
+  renderTooltipFooter,
   className,
-}: {
-  labels: string[];
-  series: ChartSeries[];
-  height?: number | "auto";
-  stacked?: boolean;
-  unit?: string;
-  showGrid?: boolean;
-  showLegend?: boolean;
-  formatValue?: (v: number) => string;
-  className?: string;
-}) {
+}: BarChartProps) {
+  const safeUid = useId().replace(/:/g, "");
   const reduced = useReducedMotionPreference();
   const isAutoHeight = height === "auto";
   const { ref, width, height: measuredHeight } = useContainerSize(540, isAutoHeight ? 140 : height);
   const chartH = isAutoHeight ? Math.max(72, measuredHeight) : height;
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [hoverSeriesKey, setHoverSeriesKey] = useState<string | null>(null);
+  const [hoverLegendKey, setHoverLegendKey] = useState<string | null>(null);
+
+  const isStacked = stacked === true || stacked === "percent";
+  const isPercent = stacked === "percent";
+  const effectiveShowZero = showZeroInTooltip ?? !isStacked;
+  const effectiveShowPercent = showPercent ?? isStacked;
 
   const visibleSeries = useMemo(
     () =>
@@ -424,16 +542,19 @@ export function BarChart({
   );
 
   const pad = showGrid
-    ? { top: 14, right: 14, bottom: 26, left: 42 }
+    ? { top: 14, right: 14, bottom: 26, left: 44 }
     : { top: 8, right: 6, bottom: 20, left: 6 };
   const innerW = Math.max(80, width - pad.left - pad.right);
-  const innerH = Math.max(40, chartH - pad.top - pad.bottom);
+  const innerH = Math.max(40, Math.round(chartH - pad.top - pad.bottom));
+  const baseLineY = Math.round(pad.top + innerH);
+  const maxBarH = Math.floor(innerH);
 
   const maxVal = useMemo(() => {
+    if (isPercent) return 100;
     if (labels.length === 0 || visibleSeries.length === 0) return 10;
     let max = 0;
     for (let i = 0; i < labels.length; i += 1) {
-      if (stacked) {
+      if (isStacked) {
         const sum = visibleSeries.reduce((acc, s) => acc + Math.max(0, s.data[i] ?? 0), 0);
         if (sum > max) max = sum;
       } else {
@@ -444,24 +565,129 @@ export function BarChart({
       }
     }
     return niceMax(max * 1.12);
-  }, [labels.length, visibleSeries, stacked]);
+  }, [labels.length, visibleSeries, isStacked, isPercent]);
 
-  const yTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => maxVal * t);
-  const yAt = (val: number) => pad.top + innerH - (Math.max(0, val) / maxVal) * innerH;
+  const yTicks = isPercent
+    ? [0, 25, 50, 75, 100]
+    : [0, 0.25, 0.5, 0.75, 1].map((t) => maxVal * t);
+  const yAt = (val: number) => baseLineY - (Math.max(0, val) / maxVal) * innerH;
   const groupW = labels.length > 0 ? innerW / labels.length : innerW;
+  const barZone = Math.min(
+    groupW * 0.66,
+    isStacked ? 52 : Math.max(24, visibleSeries.length * 22),
+  );
+  const labelStride = labels.length > 10 ? Math.ceil(labels.length / 7) : 1;
+
   const fmt = (v: number) => (formatValue ? formatValue(v) : `${shortAxisNum(v)}${unit ? ` ${unit}` : ""}`);
+  const fmtAxis = (v: number) => {
+    if (formatAxisValue) return formatAxisValue(v);
+    return isPercent ? `${v}%` : shortAxisNum(v);
+  };
 
   const toggleSeries = (key: string) => {
     setHidden((prev) => {
       const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else if (series.length - next.size > 1) next.add(key);
+      if (next.has(key)) {
+        next.delete(key);
+      } else if (series.length - next.size > 1) {
+        next.add(key);
+        if (hoverSeriesKey === key) setHoverSeriesKey(null);
+        if (hoverLegendKey === key) setHoverLegendKey(null);
+      }
       return next;
     });
   };
 
+  const getSegmentOpacity = (barIdx: number, seriesKey: string) => {
+    if (hoverLegendKey !== null) {
+      return seriesKey === hoverLegendKey ? 1 : 0.24;
+    }
+    if (hoverIdx !== null) {
+      if (barIdx === hoverIdx) {
+        if (hoverSeriesKey !== null) {
+          return seriesKey === hoverSeriesKey ? 1 : 0.48;
+        }
+        return 1;
+      }
+      if (hoverSeriesKey !== null) {
+        return seriesKey === hoverSeriesKey ? 0.42 : 0.24;
+      }
+      return 0.36;
+    }
+    return 1;
+  };
+
+  const columns = useMemo(
+    () =>
+      labels.map((lbl, idx) => {
+        const gx = pad.left + idx * groupW;
+        const startX = gx + (groupW - barZone) / 2;
+        const nonZero = visibleSeries
+          .map((s) => ({
+            key: s.key,
+            label: s.label,
+            color: s.color,
+            val: Math.max(0, s.data[idx] ?? 0),
+          }))
+          .filter((it) => it.val > 0);
+        const colSum = nonZero.reduce((acc, it) => acc + it.val, 0);
+        const colTotalBarH =
+          isStacked && colSum > 0
+            ? isPercent
+              ? maxBarH
+              : Math.min(
+                  maxBarH,
+                  Math.max(Math.min(6, maxBarH), Math.round((colSum / maxVal) * innerH)),
+                )
+            : 0;
+        const rTop = Math.min(6, barZone / 2, colTotalBarH);
+        const segments = isStacked ? layoutStackedSegments(nonZero, colTotalBarH, 4) : [];
+        return {
+          idx,
+          label: lbl,
+          gx,
+          startX,
+          colSum,
+          colTotalBarH,
+          rTop,
+          segments,
+        };
+      }),
+    [labels, visibleSeries, pad.left, groupW, barZone, isStacked, isPercent, maxBarH, maxVal, innerH],
+  );
+
   const hoverCenter = hoverIdx !== null ? pad.left + hoverIdx * groupW + groupW / 2 : 0;
-  const flipTooltip = hoverCenter > width * 0.62;
+  const barHalf = barZone / 2;
+  const flipTooltip = hoverCenter > width * 0.58;
+
+  const tooltipData = useMemo(() => {
+    if (hoverIdx === null || hoverIdx < 0 || hoverIdx >= labels.length) return null;
+    const total = visibleSeries.reduce((acc, s) => acc + Math.max(0, s.data[hoverIdx] ?? 0), 0);
+    const ordered = isStacked ? visibleSeries.slice().reverse() : visibleSeries;
+    const allItems = ordered.map((s) => {
+      const value = Math.max(0, s.data[hoverIdx] ?? 0);
+      return {
+        key: s.key,
+        label: s.label,
+        color: s.color,
+        value,
+        ratio: total > 0 ? value / total : 0,
+      };
+    });
+    const filtered = effectiveShowZero
+      ? allItems
+      : allItems.filter((item) => item.value > 0);
+    const rows = filtered.length > 0 ? filtered : allItems;
+    const ctx: BarChartTooltipContext = {
+      index: hoverIdx,
+      label: labels[hoverIdx],
+      total,
+      activeSeriesKey: hoverSeriesKey,
+      items: allItems,
+    };
+    const footer = renderTooltipFooter ? renderTooltipFooter(ctx) : null;
+    return { label: labels[hoverIdx], total, rows, footer };
+  }, [hoverIdx, labels, visibleSeries, isStacked, effectiveShowZero, hoverSeriesKey, renderTooltipFooter]);
 
   return (
     <div className={cx("w-full", isAutoHeight && "flex h-full min-h-0 flex-col", className)}>
@@ -470,16 +696,23 @@ export function BarChart({
           {series.map((s, idx) => {
             const color = s.color ?? DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length];
             const isHidden = hidden.has(s.key);
+            const isFocused = !isHidden && (hoverLegendKey === s.key || hoverSeriesKey === s.key);
             return (
               <button
                 key={s.key}
                 type="button"
                 onClick={() => toggleSeries(s.key)}
+                onMouseEnter={() => {
+                  if (!isHidden) setHoverLegendKey(s.key);
+                }}
+                onMouseLeave={() => setHoverLegendKey(null)}
                 className={cx(
                   "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-all duration-150",
                   isHidden
                     ? "border-line bg-transparent text-ink3/55 line-through"
-                    : "border-line bg-well/75 text-ink2 hover:border-line-strong hover:text-ink",
+                    : isFocused
+                      ? "border-line-strong bg-well text-ink"
+                      : "border-line bg-well/75 text-ink2 hover:border-line-strong hover:text-ink",
                 )}
               >
                 <span
@@ -497,9 +730,39 @@ export function BarChart({
         ref={ref}
         className={cx("relative w-full select-none", isAutoHeight && "min-h-0 flex-1")}
         style={isAutoHeight ? undefined : { height: chartH }}
-        onMouseLeave={() => setHoverIdx(null)}
+        onMouseLeave={() => {
+          setHoverIdx(null);
+          setHoverSeriesKey(null);
+        }}
       >
         <svg width={width} height={chartH} className="block overflow-visible">
+          <defs>
+            <clipPath id={`${safeUid}-plot-clip`}>
+              <rect x={pad.left} y={pad.top} width={innerW} height={innerH} />
+            </clipPath>
+            {isStacked
+              ? columns.map((col) =>
+                  col.colTotalBarH > 0 ? (
+                    <clipPath key={`clip-${col.idx}`} id={`${safeUid}-clip-${col.idx}`}>
+                      <motion.rect
+                        x={col.startX}
+                        width={barZone}
+                        rx={col.rTop}
+                        initial={reduced ? false : { y: baseLineY, height: col.rTop * 2 }}
+                        animate={{
+                          x: col.startX,
+                          width: barZone,
+                          y: baseLineY - col.colTotalBarH,
+                          height: col.colTotalBarH + col.rTop * 2,
+                        }}
+                        transition={springs.gentle}
+                      />
+                    </clipPath>
+                  ) : null,
+                )
+              : null}
+          </defs>
+
           {showGrid
             ? yTicks.map((tick, idx) => {
                 const y = yAt(tick);
@@ -521,7 +784,7 @@ export function BarChart({
                       fontSize="10"
                       className="num"
                     >
-                      {shortAxisNum(tick)}
+                      {fmtAxis(tick)}
                     </text>
                   </g>
                 );
@@ -529,139 +792,204 @@ export function BarChart({
             : (
               <line
                 x1={pad.left}
-                y1={pad.top + innerH}
+                y1={baseLineY}
                 x2={width - pad.right}
-                y2={pad.top + innerH}
+                y2={baseLineY}
                 stroke="var(--line)"
               />
             )}
 
-          {labels.map((lbl, idx) => {
-            const gx = pad.left + idx * groupW;
-            const isHovered = hoverIdx === idx;
-            const dimmed = hoverIdx !== null && !isHovered;
-            const barZone = Math.min(groupW * 0.66, stacked ? 44 : Math.max(24, visibleSeries.length * 22));
-            const startX = gx + (groupW - barZone) / 2;
-
-            let stackAcc = 0;
+          {columns.map((col) => {
+            const isHovered = hoverIdx === col.idx;
+            const showLabel =
+              col.idx % labelStride === 0 || col.idx === labels.length - 1 || isHovered;
+            const gap = 4;
+            const bw = Math.max(
+              6,
+              (barZone - gap * (visibleSeries.length - 1)) / Math.max(1, visibleSeries.length),
+            );
 
             return (
               <g
-                key={`${lbl}-${idx}`}
-                onMouseEnter={() => setHoverIdx(idx)}
+                key={`${col.label}-${col.idx}`}
+                onMouseEnter={() => setHoverIdx(col.idx)}
+                onMouseLeave={() => {
+                  setHoverIdx(null);
+                  setHoverSeriesKey(null);
+                }}
                 style={{ cursor: "pointer" }}
               >
                 <rect
-                  x={gx}
+                  x={col.gx + 2}
                   y={pad.top}
-                  width={groupW}
+                  width={Math.max(10, groupW - 4)}
                   height={innerH}
                   rx="8"
                   fill={isHovered ? "color-mix(in oklab, var(--ink) 4.5%, transparent)" : "transparent"}
                 />
 
-                {visibleSeries.map((s, sIdx) => {
-                  const val = Math.max(0, s.data[idx] ?? 0);
-                  const h = val > 0 ? Math.max(3, (val / maxVal) * innerH) : 0;
-                  if (stacked) {
-                    const y = pad.top + innerH - stackAcc - h;
-                    stackAcc += h;
-                    return (
-                      <motion.rect
-                        key={s.key}
-                        x={startX}
-                        width={barZone}
-                        rx={sIdx === visibleSeries.length - 1 ? 5 : 2}
-                        fill={s.color}
-                        initial={reduced ? false : { y: pad.top + innerH, height: 0 }}
-                        animate={{
-                          y,
-                          height: Math.max(0, h),
-                          opacity: dimmed ? 0.38 : 1,
-                        }}
-                        transition={springs.gentle}
-                      />
-                    );
-                  }
-                  const gap = 4;
-                  const bw = Math.max(
-                    6,
-                    (barZone - gap * (visibleSeries.length - 1)) / Math.max(1, visibleSeries.length),
-                  );
-                  const bx = startX + sIdx * (bw + gap);
-                  const y = pad.top + innerH - h;
-                  return (
-                    <motion.rect
-                      key={s.key}
-                      x={bx}
-                      width={bw}
-                      rx="5"
-                      fill={s.color}
-                      initial={reduced ? false : { y: pad.top + innerH, height: 0 }}
-                      animate={{
-                        y,
-                        height: Math.max(0, h),
-                        opacity: dimmed ? 0.38 : 1,
-                      }}
-                      transition={springs.gentle}
-                    />
-                  );
-                })}
+                {isStacked ? (
+                  col.colTotalBarH > 0 ? (
+                    <g clipPath={`url(#${safeUid}-clip-${col.idx})`}>
+                      {col.segments.map((seg) => {
+                        const y = baseLineY - seg.offsetFromBottom - seg.height;
+                        return (
+                          <motion.rect
+                            key={seg.key}
+                            x={col.startX}
+                            width={barZone}
+                            rx={0}
+                            fill={seg.color}
+                            initial={reduced ? false : { y: baseLineY, height: 0 }}
+                            animate={{
+                              x: col.startX,
+                              width: barZone,
+                              y,
+                              height: Math.max(0, seg.height),
+                              opacity: getSegmentOpacity(col.idx, seg.key),
+                            }}
+                            transition={{
+                              ...springs.gentle,
+                              opacity: { duration: reduced ? 0 : 0.14 },
+                            }}
+                            onMouseEnter={() => {
+                              setHoverIdx(col.idx);
+                              setHoverSeriesKey(seg.key);
+                            }}
+                            onMouseLeave={() => setHoverSeriesKey(null)}
+                          />
+                        );
+                      })}
+                    </g>
+                  ) : null
+                ) : (
+                  <g clipPath={`url(#${safeUid}-plot-clip)`}>
+                    {visibleSeries.map((s, sIdx) => {
+                      const val = Math.max(0, s.data[col.idx] ?? 0);
+                      const h = val > 0 ? Math.min(maxBarH, Math.max(3, (val / maxVal) * innerH)) : 0;
+                      const rTop = Math.min(5, bw / 2, h);
+                      const bx = col.startX + sIdx * (bw + gap);
+                      const y = baseLineY - h;
+                      return (
+                        <motion.rect
+                          key={s.key}
+                          x={bx}
+                          width={bw}
+                          rx={rTop}
+                          fill={s.color}
+                          initial={reduced ? false : { y: baseLineY, height: 0 }}
+                          animate={{
+                            x: bx,
+                            width: bw,
+                            y,
+                            height: val > 0 ? h + rTop * 2 : 0,
+                            opacity: getSegmentOpacity(col.idx, s.key),
+                          }}
+                          transition={{
+                            ...springs.gentle,
+                            opacity: { duration: reduced ? 0 : 0.14 },
+                          }}
+                          onMouseEnter={() => {
+                            setHoverIdx(col.idx);
+                            setHoverSeriesKey(s.key);
+                          }}
+                          onMouseLeave={() => setHoverSeriesKey(null)}
+                        />
+                      );
+                    })}
+                  </g>
+                )}
 
-                <text
-                  x={gx + groupW / 2}
-                  y={chartH - 6}
-                  textAnchor="middle"
-                  fill={isHovered ? "var(--ink)" : "var(--ink3)"}
-                  fontSize="10.5"
-                  fontWeight={isHovered ? 600 : 400}
-                >
-                  {lbl}
-                </text>
+                {showLabel ? (
+                  <text
+                    x={col.gx + groupW / 2}
+                    y={chartH - 6}
+                    textAnchor="middle"
+                    fill={isHovered ? "var(--ink)" : "var(--ink3)"}
+                    fontSize="10.5"
+                    fontWeight={isHovered ? 600 : 400}
+                  >
+                    {col.label}
+                  </text>
+                ) : null}
               </g>
             );
           })}
         </svg>
 
         <AnimatePresence>
-          {hoverIdx !== null ? (
+          {tooltipData ? (
             <motion.div
               key="tooltip"
               initial={{ opacity: 0, y: 4, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={springs.popover}
-              className="glass-panel pointer-events-none absolute top-2 z-20 min-w-[152px] rounded-[11px] px-3 py-2 text-[11.5px]"
+              className="glass-panel pointer-events-none absolute top-2 z-20 min-w-[176px] max-w-[260px] rounded-[11px] px-3 py-2 text-[11.5px]"
               style={
                 flipTooltip
-                  ? { right: Math.max(8, width - hoverCenter + 14) }
-                  : { left: Math.min(width - 160, hoverCenter + 14) }
+                  ? { right: Math.max(8, Math.min(width - 184, width - hoverCenter + barHalf + 12)) }
+                  : { left: Math.max(8, Math.min(width - 184, hoverCenter + barHalf + 12)) }
               }
             >
-              <div className="mb-1.5 border-b border-line pb-1 text-[11px] font-semibold text-ink">
-                {labels[hoverIdx]}
+              <div className="mb-1.5 flex items-center justify-between gap-3 border-b border-line pb-1 text-[11px] font-semibold text-ink">
+                <span>{tooltipData.label}</span>
+                {isPercent ? (
+                  <span className="font-mono text-[10px] font-medium text-ink3">100%</span>
+                ) : null}
               </div>
-              <div className="flex flex-col gap-1">
-                {visibleSeries.map((s) => (
-                  <div key={s.key} className="flex items-center justify-between gap-4">
-                    <span className="inline-flex items-center gap-1.5 text-ink2">
+              <div className="flex flex-col gap-0.5">
+                {tooltipData.rows.map((item) => {
+                  const isActive = hoverSeriesKey === item.key;
+                  const isZero = item.value <= 0;
+                  return (
+                    <div
+                      key={item.key}
+                      className={cx(
+                        "-mx-1.5 flex items-center justify-between gap-4 rounded-[7px] border-l-2 border-transparent px-1.5 py-0.5 transition-colors duration-100",
+                        isActive && "bg-well",
+                        isZero && "opacity-45",
+                      )}
+                      style={isActive ? { borderLeftColor: item.color } : undefined}
+                    >
                       <span
-                        className="h-2 w-2 rounded-[3px]"
-                        style={{ backgroundColor: s.color }}
-                      />
-                      {s.label}
-                    </span>
+                        className={cx(
+                          "inline-flex min-w-0 items-center gap-1.5",
+                          isActive ? "font-medium text-ink" : "text-ink2",
+                        )}
+                      >
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: item.color }}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <span className="inline-flex shrink-0 items-baseline gap-1.5">
+                        <span className="num font-mono font-semibold text-ink">
+                          {fmt(item.value)}
+                        </span>
+                        {effectiveShowPercent ? (
+                          <span className="num min-w-[34px] text-right font-mono text-[10px] text-ink3">
+                            {formatBarPercent(item.value, tooltipData.total)}
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
+                  );
+                })}
+                {isStacked && visibleSeries.length > 1 && totalLabel !== null ? (
+                  <div className="mt-1 flex items-center justify-between gap-4 border-t border-line pt-1 text-ink3">
+                    <span>{totalLabel}</span>
                     <span className="num font-mono font-semibold text-ink">
-                      {fmt(s.data[hoverIdx] ?? 0)}
+                      {fmt(tooltipData.total)}
                     </span>
                   </div>
-                ))}
-                {stacked && visibleSeries.length > 1 ? (
-                  <div className="mt-1 flex items-center justify-between gap-4 border-t border-line pt-1 text-ink3">
-                    <span>合计</span>
-                    <span className="num font-mono font-semibold text-ink">
-                      {fmt(visibleSeries.reduce((acc, s) => acc + (s.data[hoverIdx] ?? 0), 0))}
-                    </span>
+                ) : null}
+                {tooltipData.footer !== null &&
+                tooltipData.footer !== undefined &&
+                tooltipData.footer !== false ? (
+                  <div className="mt-1 border-t border-line pt-1">
+                    {tooltipData.footer}
                   </div>
                 ) : null}
               </div>

@@ -10,6 +10,7 @@ import {
   HeatmapChart,
   MiniRing,
   RadialGauge,
+  Segmented,
   Sparkline,
 } from "../../src";
 import { DemoSection } from "./DemoSection";
@@ -37,21 +38,64 @@ export function AreaChartDemo() {
   );
 }
 
+type BarDemoMode = "stacked" | "percent" | "grouped";
+
+const BAR_DEMO_SAVINGS = ["¥19.40", "¥28.60", "¥34.20", "¥117.05", "¥6.80", "¥21.50", "¥26.10"];
+
+function formatDemoToken(v: number): string {
+  if (!v || v <= 0) return "0";
+  if (v >= 1000) return `${(v / 1000).toFixed(1).replace(/\.0$/, "")}B`;
+  if (v >= 10) return `${Math.round(v)}M`;
+  return `${Number(v.toFixed(1))}M`;
+}
+
 export function BarChartDemo() {
-  const [stacked, setStacked] = useState(false);
+  const [mode, setMode] = useState<BarDemoMode>("stacked");
+  const stackedProp = mode === "percent" ? "percent" : mode === "stacked";
+
   return (
-    <DemoSection title="分组与堆叠柱状图">
-      <div className="mb-3">
-        <Checkbox size="sm" checked={stacked} onChange={setStacked} label="堆叠模式 (stacked)" />
+    <DemoSection
+      title="分组与连续实心堆叠柱状图"
+      description="支持单柱多类型无缝堆叠、极小段可见保底、段级悬停聚焦、图例双向联动与 Tooltip 页脚扩展槽。"
+    >
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <Segmented<BarDemoMode>
+          size="xs"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "stacked", label: "堆叠（连续柱身）" },
+            { value: "percent", label: "100% 占比" },
+            { value: "grouped", label: "分组对比" },
+          ]}
+        />
+        <span className="num text-[11.5px] text-ink3">
+          近 7 日活跃 · 共 12,111 次 · 1.9B tok
+        </span>
       </div>
       <BarChart
-        stacked={stacked}
-        height={200}
-        labels={["Q1", "Q2", "Q3", "Q4"]}
+        stacked={stackedProp}
+        height={210}
+        labels={["12/23", "12/24", "12/25", "12/26", "12/27", "12/28", "12/29"]}
         series={[
-          { key: "a", label: "桌面端", data: [48, 62, 55, 78] },
-          { key: "b", label: "移动端", data: [32, 44, 52, 60], color: "var(--info)" },
+          { key: "miss", label: "输入·未命中", data: [180, 90, 290, 1200, 42, 145, 220] },
+          { key: "hit", label: "输入·命中", data: [95, 160, 0, 0, 12, 58, 36], color: "var(--warn)" },
+          { key: "out", label: "输出", data: [18, 22, 28, 3.3, 16, 19, 24], color: "var(--info)" },
         ]}
+        formatValue={formatDemoToken}
+        formatAxisValue={mode === "percent" ? undefined : formatDemoToken}
+        totalLabel="总 token"
+        renderTooltipFooter={(ctx) => (
+          <div className="flex items-center justify-between gap-4 text-[11.5px]">
+            <span className="inline-flex items-center gap-1.5 text-ink2">
+              <span className="h-2 w-2 rounded-full bg-accent-fill" />
+              节省
+            </span>
+            <span className="num font-mono font-semibold text-accent">
+              {BAR_DEMO_SAVINGS[ctx.index]}
+            </span>
+          </div>
+        )}
       />
     </DemoSection>
   );

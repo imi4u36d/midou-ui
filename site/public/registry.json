@@ -3,7 +3,7 @@
   "name": "midou-ui",
   "version": "0.5.0",
   "description": "Midou UI —— 简约、多主题、物理动效通用 React + Tailwind v4 组件库",
-  "generatedAt": "2026-12-28",
+  "generatedAt": "2026-12-31",
   "install": {
     "command": "npm install midou-ui motion",
     "stylesheetImport": "import \"midou-ui/style.css\";",
@@ -2867,12 +2867,14 @@
       "tags": [
         "分组",
         "堆叠",
+        "百分比堆叠",
+        "段级高亮",
         "图例筛选",
         "悬停提示"
       ],
-      "summary": "支持分组对比与堆叠累计两种模式的纯 SVG 柱状图，自带弹簧生长动效与交互图例。",
+      "summary": "支持分组对比、连续实心柱身堆叠（绝对值 / 100% 占比）、段级悬停聚焦、图例双向联动与可扩展 Tooltip 的纯 SVG 柱状图。",
       "whenToUse": [
-        "多类别数量对比或总量构成比较"
+        "多类别数量对比、单柱多类型总量构成或 100% 占比构成比较"
       ],
       "whenNotToUse": [
         "高频连续时间点趋势优先使用 AreaChart"
@@ -2882,22 +2884,43 @@
           "name": "labels / series",
           "type": "string[] / ChartSeries[]",
           "required": true,
-          "description": "分类标签与系列"
+          "description": "分类标签与系列（堆叠模式下按数组顺序自底向上叠放）"
         },
         {
           "name": "stacked",
-          "type": "boolean",
+          "type": "boolean | \"percent\"",
           "defaultValue": "false",
-          "description": "切换为堆叠柱状图"
+          "description": "false 分组对比，true 绝对值连续实心堆叠，\"percent\" 为 100% 占比堆叠"
         },
         {
           "name": "height / showGrid / showLegend / unit",
           "type": "number|\"auto\" / boolean / boolean / string",
           "description": "高度、网格、图例与单位"
+        },
+        {
+          "name": "formatValue / formatAxisValue",
+          "type": "(v: number) => string",
+          "description": "Tooltip 数值与 Y 轴刻度自定义格式化"
+        },
+        {
+          "name": "totalLabel",
+          "type": "ReactNode",
+          "defaultValue": "\"合计\"",
+          "description": "堆叠 Tooltip 合计行文案，传 null 可隐藏（不绑定 i18n）"
+        },
+        {
+          "name": "showZeroInTooltip / showPercent",
+          "type": "boolean",
+          "description": "控制 Tooltip 是否显示 0 值段与占比百分比（默认堆叠模式隐藏 0 值并显示占比）"
+        },
+        {
+          "name": "renderTooltipFooter",
+          "type": "(ctx: BarChartTooltipContext) => ReactNode",
+          "description": "Tooltip 底部自定义扩展槽（如节省金额、同比或备注指标）"
         }
       ],
-      "example": "<BarChart labels={[\"Q1\", \"Q2\", \"Q3\"]} series={[{ key: \"a\", label: \"A\", data: [40, 62, 54] }]} stacked height={180} />",
-      "aiSnippet": "<BarChart labels series stacked height showGrid showLegend unit formatValue />。"
+      "example": "<BarChart stacked totalLabel=\"总 token\" labels={[\"12/25\", \"12/26\", \"12/27\"]} series={[{ key: \"miss\", label: \"输入·未命中\", data: [290, 1200, 42] }, { key: \"hit\", label: \"输入·命中\", data: [0, 0, 12] }, { key: \"out\", label: \"输出\", data: [28, 3.3, 16] }]} height={200} />",
+      "aiSnippet": "<BarChart labels series stacked={boolean|\"percent\"} height showGrid showLegend unit formatValue formatAxisValue totalLabel showZeroInTooltip showPercent renderTooltipFooter />。"
     },
     {
       "id": "donut-chart",

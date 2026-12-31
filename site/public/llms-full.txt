@@ -1,7 +1,7 @@
 # midou-ui v0.5.0 — Complete AI Reference (llms-full.txt)
 
 > 简约、多主题、物理动效的通用 React 19 + Tailwind v4 组件库。
-> 生成日期：2026-12-28
+> 生成日期：2026-12-31
 
 ## 1. 安装与根部启动（铁律）
 
@@ -1007,17 +1007,21 @@ toast.success("已保存", "偏好设置已同步");
 ### BarChart — 柱状图
 - **分类**：`charts`
 - **导出符号**：`BarChart`
-- **能力标签**：分组 / 堆叠 / 图例筛选 / 悬停提示
-- **简介**：支持分组对比与堆叠累计两种模式的纯 SVG 柱状图，自带弹簧生长动效与交互图例。
-- **适用场景**：多类别数量对比或总量构成比较
+- **能力标签**：分组 / 堆叠 / 百分比堆叠 / 段级高亮 / 图例筛选 / 悬停提示
+- **简介**：支持分组对比、连续实心柱身堆叠（绝对值 / 100% 占比）、段级悬停聚焦、图例双向联动与可扩展 Tooltip 的纯 SVG 柱状图。
+- **适用场景**：多类别数量对比、单柱多类型总量构成或 100% 占比构成比较
 - **不适用场景**：高频连续时间点趋势优先使用 AreaChart
 - **核心 Props**：
-  - `labels / series` (`string[] / ChartSeries[]`, required): 分类标签与系列
-  - `stacked` (`boolean`, default: `false`): 切换为堆叠柱状图
+  - `labels / series` (`string[] / ChartSeries[]`, required): 分类标签与系列（堆叠模式下按数组顺序自底向上叠放）
+  - `stacked` (`boolean | "percent"`, default: `false`): false 分组对比，true 绝对值连续实心堆叠，"percent" 为 100% 占比堆叠
   - `height / showGrid / showLegend / unit` (`number|"auto" / boolean / boolean / string`): 高度、网格、图例与单位
+  - `formatValue / formatAxisValue` (`(v: number) => string`): Tooltip 数值与 Y 轴刻度自定义格式化
+  - `totalLabel` (`ReactNode`, default: `"合计"`): 堆叠 Tooltip 合计行文案，传 null 可隐藏（不绑定 i18n）
+  - `showZeroInTooltip / showPercent` (`boolean`): 控制 Tooltip 是否显示 0 值段与占比百分比（默认堆叠模式隐藏 0 值并显示占比）
+  - `renderTooltipFooter` (`(ctx: BarChartTooltipContext) => ReactNode`): Tooltip 底部自定义扩展槽（如节省金额、同比或备注指标）
 
 ```tsx
-<BarChart labels={["Q1", "Q2", "Q3"]} series={[{ key: "a", label: "A", data: [40, 62, 54] }]} stacked height={180} />
+<BarChart stacked totalLabel="总 token" labels={["12/25", "12/26", "12/27"]} series={[{ key: "miss", label: "输入·未命中", data: [290, 1200, 42] }, { key: "hit", label: "输入·命中", data: [0, 0, 12] }, { key: "out", label: "输出", data: [28, 3.3, 16] }]} height={200} />
 ```
 
 ---

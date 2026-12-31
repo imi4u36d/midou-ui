@@ -62,7 +62,7 @@
 - **Toaster & toast** — 全局轻提示 (`Toaster`, `toast`, `useToast`): 非阻塞全局通知系统，支持快捷语义方法、操作回调、悬停暂停倒计时与平滑堆叠。
 - **Spinner & ThinkingIndicator** — 加载与进行中指示器 (`Spinner`, `ThinkingIndicator`): Spinner 用于紧凑内联加载；ThinkingIndicator 提供弧环、声波与流光文字 3 种进行中状态胶囊。
 - **AreaChart** — 面积与折线图 (`AreaChart`): 零依赖纯 SVG 平滑面积/折线图，支持多系列图例切换显隐、网格开关与动态悬停提示框。
-- **BarChart** — 柱状图 (`BarChart`): 支持分组对比与堆叠累计两种模式的纯 SVG 柱状图，自带弹簧生长动效与交互图例。
+- **BarChart** — 柱状图 (`BarChart`): 支持分组对比、连续实心柱身堆叠（绝对值 / 100% 占比）、段级悬停聚焦、图例双向联动与可扩展 Tooltip 的纯 SVG 柱状图。
 - **DonutChart** — 环形分布图 (`DonutChart`): 悬浮扇区或图例自动高亮并更新中心读数与百分比的环形图。
 - **RadialGauge & MiniRing** — 仪表盘与微进度环 (`RadialGauge`, `MiniRing`): RadialGauge 支持 270° 圆环与 180° 半圆仪表；MiniRing 适合在紧凑卡片与列表行内呈现占比。
 - **Sparkline** — 迷你趋势线 (`Sparkline`): 无坐标轴的超轻量平滑趋势线，适合嵌入 Metric、表格或紧凑卡片。
