@@ -375,8 +375,8 @@ export const ANTI_PATTERNS: readonly AntiPatternDoc[] = [
     id: "invented-icon-names",
     title: "编造不存在的图标名称",
     bad: `<Icon name="rocket" />`,
-    good: `<Icon name="sparkles" /> // 仅使用 77 个合法 IconName`,
-    why: "请务必从 registry.json 或 llms-full.txt 中的 77 枚合法 IconName 列表中选择，切勿臆造其他图标库名称。",
+    good: `<Icon name="sparkles" /> // 仅使用 78 个合法 IconName`,
+    why: "请务必从 registry.json 或 llms-full.txt 中的 78 枚合法 IconName 列表中选择，切勿臆造其他图标库名称。",
   },
   {
     id: "wrong-package-name",

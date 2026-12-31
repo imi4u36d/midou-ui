@@ -56,8 +56,8 @@ export const COMPONENTS: readonly ComponentDoc[] = [
     title: "语义图标",
     category: "foundations",
     exports: ["Icon", "ICON_NAMES"],
-    tags: ["77 枚", "duotone", "字重切换", "Phosphor"],
-    summary: "封装 77 枚 Phosphor Icons 语义图标，全局响应 MidouProvider 的 iconWeight，并对加减箭头等极简线条自动回落 regular 避免脏色块。",
+    tags: ["78 枚", "duotone", "字重切换", "Phosphor"],
+    summary: "封装 78 枚 Phosphor Icons 语义图标，全局响应 MidouProvider 的 iconWeight，并对加减箭头等极简线条自动回落 regular 避免脏色块。",
     whenToUse: [
       "界面中所有图标统一使用 <Icon name=\"...\" />",
       "构建图标列表时遍历导出的 ICON_NAMES 数组",
@@ -67,7 +67,7 @@ export const COMPONENTS: readonly ComponentDoc[] = [
       "避免混装其他图标库造成笔画粗细不统一",
     ],
     props: [
-      { name: "name", type: "IconName", required: true, description: "77 枚合法语义图标名之一" },
+      { name: "name", type: "IconName", required: true, description: "78 枚合法语义图标名之一" },
       { name: "size", type: "number", defaultValue: "16", description: "图标像素尺寸" },
       { name: "weight", type: "IconWeight", description: "覆盖全局字重（thin / light / regular / bold / fill / duotone）" },
       { name: "className", type: "string", description: "颜色与布局类，继承 currentColor" },
@@ -77,7 +77,7 @@ export const COMPONENTS: readonly ComponentDoc[] = [
   <Icon name="settings" size={18} weight="regular" />
   <Icon name="shield" size={18} weight="fill" />
 </div>`,
-    aiSnippet: "<Icon name=\"...\" size={16} weight=\"regular|duotone|bold|fill\" /> — 仅使用 ICON_NAMES 中的 77 个合法名称。",
+    aiSnippet: "<Icon name=\"...\" size={16} weight=\"regular|duotone|bold|fill\" /> — 仅使用 ICON_NAMES 中的 78 个合法名称。",
   },
   {
     id: "kbd",
@@ -985,7 +985,7 @@ export const COMPONENTS: readonly ComponentDoc[] = [
     category: "overlays",
     exports: ["Tooltip"],
     tags: ["四方向", "快捷键", "多行 maxWidth", "延迟"],
-    summary: "轻量悬浮提示气泡，支持上下左右四方向定位、快捷键键帽、多行最大宽度与触发延迟。",
+    summary: "轻量悬浮提示气泡，经 portal 挂到 body 按视口定位、不被 overflow 容器裁切；支持上下左右四方向、快捷键键帽、多行最大宽度与触发延迟。",
     whenToUse: [
       "解释纯图标按钮含义或补充简洁快捷键提示",
     ],

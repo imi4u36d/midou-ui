@@ -1,4 +1,4 @@
-# midou-ui v0.5.2 — Complete AI Reference (llms-full.txt)
+# midou-ui v0.6.0 — Complete AI Reference (llms-full.txt)
 
 > 简约、多主题、物理动效的通用 React 19 + Tailwind v4 组件库。
 > 生成日期：2026-12-31
@@ -67,11 +67,11 @@ export function Root({ children }: { children: React.ReactNode }) {
 | `springs.gentle` | 320 / 30 / 0.95 | 模态框、抽屉、高度折叠与卡片展开过渡 | Modal, Drawer, Collapsible, Reveal, Empty |
 | `springs.bouncy` | 460 / 22 / 0.7 | 复制成功、完成确认等少量点缀性回弹 | CopyButton, MorphPill |
 
-## 4. 全部 77 枚合法图标（IconName）
+## 4. 全部 78 枚合法图标（IconName）
 
 严禁使用未列在此处的名称：
 
-`overview`, `chat`, `models`, `engines`, `logs`, `settings`, `search`, `plus`, `close`, `chevronDown`, `chevronRight`, `chevronLeft`, `arrowUp`, `arrowDown`, `arrowLeft`, `play`, `speaker`, `stop`, `power`, `refresh`, `copy`, `check`, `warning`, `info`, `trash`, `pin`, `download`, `pause`, `folder`, `external`, `more`, `send`, `image`, `clock`, `bolt`, `shield`, `tool`, `eye`, `link`, `spark`, `compose`, `film`, `chip`, `globe`, `terminal`, `book`, `sliders`, `restore`, `thermometer`, `transfer`, `pulse`, `circleDashed`, `dots`, `filter`, `slash`, `heart`, `sun`, `moon`, `palette`, `cpu`, `layers`, `command`, `sidebar`, `checkCircle`, `alertCircle`, `sparkles`, `brain`, `database`, `gauge`, `microphone`, `waveform`, `code`, `key`, `lock`, `paperclip`, `fileText`, `camera`
+`overview`, `chat`, `models`, `engines`, `logs`, `settings`, `search`, `plus`, `close`, `chevronDown`, `chevronRight`, `chevronLeft`, `arrowUp`, `arrowDown`, `arrowLeft`, `play`, `speaker`, `stop`, `power`, `refresh`, `copy`, `check`, `warning`, `info`, `trash`, `pin`, `download`, `pause`, `folder`, `external`, `more`, `send`, `image`, `clock`, `bolt`, `shield`, `tool`, `eye`, `link`, `spark`, `compose`, `film`, `chip`, `globe`, `terminal`, `book`, `sliders`, `restore`, `thermometer`, `transfer`, `pulse`, `circleDashed`, `dots`, `filter`, `slash`, `heart`, `sun`, `moon`, `palette`, `cpu`, `layers`, `command`, `sidebar`, `checkCircle`, `alertCircle`, `sparkles`, `brain`, `database`, `gauge`, `microphone`, `waveform`, `code`, `key`, `lock`, `paperclip`, `fileText`, `camera`, `fan`
 
 ## 5. 组件选型决策树
 
@@ -128,12 +128,12 @@ export function Root({ children }: { children: React.ReactNode }) {
 ### Icon — 语义图标
 - **分类**：`foundations`
 - **导出符号**：`Icon`, `ICON_NAMES`
-- **能力标签**：77 枚 / duotone / 字重切换 / Phosphor
-- **简介**：封装 77 枚 Phosphor Icons 语义图标，全局响应 MidouProvider 的 iconWeight，并对加减箭头等极简线条自动回落 regular 避免脏色块。
+- **能力标签**：78 枚 / duotone / 字重切换 / Phosphor
+- **简介**：封装 78 枚 Phosphor Icons 语义图标，全局响应 MidouProvider 的 iconWeight，并对加减箭头等极简线条自动回落 regular 避免脏色块。
 - **适用场景**：界面中所有图标统一使用 <Icon name="..." />；构建图标列表时遍历导出的 ICON_NAMES 数组
 - **不适用场景**：不要编造不在 ICON_NAMES 内的图标名；避免混装其他图标库造成笔画粗细不统一
 - **核心 Props**：
-  - `name` (`IconName`, required): 77 枚合法语义图标名之一
+  - `name` (`IconName`, required): 78 枚合法语义图标名之一
   - `size` (`number`, default: `16`): 图标像素尺寸
   - `weight` (`IconWeight`): 覆盖全局字重（thin / light / regular / bold / fill / duotone）
   - `className` (`string`): 颜色与布局类，继承 currentColor
@@ -898,7 +898,7 @@ export function Root({ children }: { children: React.ReactNode }) {
 - **分类**：`overlays`
 - **导出符号**：`Tooltip`
 - **能力标签**：四方向 / 快捷键 / 多行 maxWidth / 延迟
-- **简介**：轻量悬浮提示气泡，支持上下左右四方向定位、快捷键键帽、多行最大宽度与触发延迟。
+- **简介**：轻量悬浮提示气泡，经 portal 挂到 body 按视口定位、不被 overflow 容器裁切；支持上下左右四方向、快捷键键帽、多行最大宽度与触发延迟。
 - **适用场景**：解释纯图标按钮含义或补充简洁快捷键提示
 - **不适用场景**：不要在 Tooltip 中放置重要操作或长段说明
 - **核心 Props**：
@@ -1463,8 +1463,8 @@ export function FilterToolbarExample() {
 
 ### ✕ 编造不存在的图标名称
 - **错误写法**：`<Icon name="rocket" />`
-- **正确写法**：`<Icon name="sparkles" /> // 仅使用 77 个合法 IconName`
-- **原因**：请务必从 registry.json 或 llms-full.txt 中的 77 枚合法 IconName 列表中选择，切勿臆造其他图标库名称。
+- **正确写法**：`<Icon name="sparkles" /> // 仅使用 78 个合法 IconName`
+- **原因**：请务必从 registry.json 或 llms-full.txt 中的 78 枚合法 IconName 列表中选择，切勿臆造其他图标库名称。
 
 ### ✕ 沿用旧包名 midou
 - **错误写法**：`import { Button } from "midou";`

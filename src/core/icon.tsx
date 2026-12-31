@@ -32,6 +32,7 @@ import {
   DotsThreeVerticalIcon,
   DownloadSimpleIcon,
   EyeIcon,
+  FanIcon,
   FileTextIcon,
   FilmStripIcon,
   FolderIcon,
@@ -163,7 +164,8 @@ export type IconName =
   | "lock"
   | "paperclip"
   | "fileText"
-  | "camera";
+  | "camera"
+  | "fan";
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, "name"> {
   name: IconName;
@@ -325,9 +327,10 @@ const iconMap: Record<IconName, ComponentType<PhosphorIconProps>> = {
   paperclip: PaperclipIcon,
   fileText: FileTextIcon,
   camera: CameraIcon,
+  fan: FanIcon,
 };
 
-/** 全部 77 枚内置语义图标名称（与 IconName 类型严格同步）。 */
+/** 全部 78 枚内置语义图标名称（与 IconName 类型严格同步）。 */
 export const ICON_NAMES = Object.keys(iconMap) as readonly IconName[];
 
 // Phosphor 的 duotone 样式会给 +、×、✓、箭头等极简线条图标垫上一块半透明灰底，

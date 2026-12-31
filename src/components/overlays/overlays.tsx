@@ -11,6 +11,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 
 import { IconButton } from "../primitives/Button";
@@ -386,15 +387,22 @@ export function Modal({
 
 export type TooltipSide = "top" | "bottom" | "left" | "right";
 
-const tooltipPos: Record<TooltipSide, { className: string; x: number; y: number }> = {
-  top: { className: "bottom-[calc(100%+7px)] left-1/2 -translate-x-1/2", x: 0, y: 4 },
-  bottom: { className: "top-[calc(100%+7px)] left-1/2 -translate-x-1/2", x: 0, y: -4 },
-  left: { className: "right-[calc(100%+7px)] top-1/2 -translate-y-1/2", x: 4, y: 0 },
-  right: { className: "left-[calc(100%+7px)] top-1/2 -translate-y-1/2", x: -4, y: 0 },
+/** 浮层与触发元素的间距（px）与视口边缘留白（px）。 */
+const TOOLTIP_GAP = 7;
+const TOOLTIP_VIEWPORT_PAD = 8;
+
+/** 各方向的入场偏移（px），沿用弹簧入场的轻微位移。 */
+const tooltipOffset: Record<TooltipSide, { x: number; y: number }> = {
+  top: { x: 0, y: 4 },
+  bottom: { x: 0, y: -4 },
+  left: { x: 4, y: 0 },
+  right: { x: -4, y: 0 },
 };
 
 /**
  * 轻量悬浮提示：支持上下左右四方向与可选快捷键徽标，带弹簧入场。
+ * 浮层经 portal 挂到 body 并按触发元素的视口坐标 fixed 定位，避免被
+ * overflow 容器裁切；靠近视口边缘时收进视口内。
  */
 export function Tooltip({
   content,
@@ -416,7 +424,10 @@ export function Tooltip({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState<{ left: number; top: number } | null>(null);
   const timerRef = useRef<number | null>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const tipRef = useRef<HTMLSpanElement>(null);
 
   const show = () => {
     if (disabled) return;
@@ -435,10 +446,55 @@ export function Tooltip({
     };
   }, []);
 
-  const pos = tooltipPos[side];
+  // 挂载后（绘制前）量取浮层尺寸，按 side 与视口边界算 fixed 坐标；窗口或
+  // 任意滚动容器变化时重算，防止浮层与触发元素脱节。
+  useLayoutEffect(() => {
+    if (!open || disabled || typeof window === "undefined") return;
+    const place = () => {
+      const anchor = anchorRef.current;
+      const tip = tipRef.current;
+      if (!anchor || !tip) return;
+      const a = anchor.getBoundingClientRect();
+      const { width, height } = tip.getBoundingClientRect();
+      const centeredLeft = a.left + a.width / 2 - width / 2;
+      const centeredTop = a.top + a.height / 2 - height / 2;
+      const left =
+        side === "left"
+          ? a.left - TOOLTIP_GAP - width
+          : side === "right"
+            ? a.right + TOOLTIP_GAP
+            : centeredLeft;
+      const top =
+        side === "top"
+          ? a.top - TOOLTIP_GAP - height
+          : side === "bottom"
+            ? a.bottom + TOOLTIP_GAP
+            : centeredTop;
+      setCoords({
+        left: Math.max(
+          TOOLTIP_VIEWPORT_PAD,
+          Math.min(left, window.innerWidth - width - TOOLTIP_VIEWPORT_PAD),
+        ),
+        top: Math.max(
+          TOOLTIP_VIEWPORT_PAD,
+          Math.min(top, window.innerHeight - height - TOOLTIP_VIEWPORT_PAD),
+        ),
+      });
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open, disabled, side]);
+
+  const offset = tooltipOffset[side];
 
   return (
     <span
+      ref={anchorRef}
       className={cx("relative inline-flex", className)}
       onMouseEnter={show}
       onMouseLeave={hide}
@@ -446,30 +502,41 @@ export function Tooltip({
       onBlur={hide}
     >
       {children}
-      <AnimatePresence>
-        {open && !disabled ? (
-          <motion.span
-            role="tooltip"
-            initial={{ opacity: 0, scale: 0.92, x: pos.x, y: pos.y }}
-            animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, x: pos.x * 0.6, y: pos.y * 0.6 }}
-            transition={springs.popover}
-            style={maxWidth ? { maxWidth, width: "max-content" } : undefined}
-            className={cx(
-              "glass-panel pointer-events-none absolute z-50 inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-[11.5px] font-medium text-ink",
-              maxWidth ? "leading-[1.45] whitespace-normal" : "whitespace-nowrap",
-              pos.className,
-            )}
-          >
-            <span>{content}</span>
-            {shortcut ? (
-              <kbd className="kbd-cap rounded-[4px] px-1 py-[1px] font-mono text-[9.5px] leading-none text-ink3">
-                {shortcut}
-              </kbd>
-            ) : null}
-          </motion.span>
-        ) : null}
-      </AnimatePresence>
+      {typeof document !== "undefined"
+        ? createPortal(
+            <AnimatePresence>
+              {open && !disabled ? (
+                <motion.span
+                  ref={tipRef}
+                  role="tooltip"
+                  initial={{ opacity: 0, scale: 0.92, x: offset.x, y: offset.y }}
+                  animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, x: offset.x * 0.6, y: offset.y * 0.6 }}
+                  transition={springs.popover}
+                  style={{
+                    position: "fixed",
+                    left: coords?.left ?? 0,
+                    top: coords?.top ?? 0,
+                    visibility: coords ? undefined : "hidden",
+                    ...(maxWidth ? { maxWidth, width: "max-content" } : null),
+                  }}
+                  className={cx(
+                    "glass-panel pointer-events-none z-50 inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-[11.5px] font-medium text-ink",
+                    maxWidth ? "leading-[1.45] whitespace-normal" : "whitespace-nowrap",
+                  )}
+                >
+                  <span>{content}</span>
+                  {shortcut ? (
+                    <kbd className="kbd-cap rounded-[4px] px-1 py-[1px] font-mono text-[9.5px] leading-none text-ink3">
+                      {shortcut}
+                    </kbd>
+                  ) : null}
+                </motion.span>
+              ) : null}
+            </AnimatePresence>,
+            document.body,
+          )
+        : null}
     </span>
   );
 }
