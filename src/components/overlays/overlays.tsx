@@ -18,6 +18,7 @@ import { IconButton } from "../primitives/Button";
 import { Icon, type IconName } from "../../core/icon";
 import { useOverlayEscape } from "../../core/hooks";
 import { easings, springs } from "../../core/motion";
+import { useTheme } from "../../core/theme";
 import { cx, focusableElements } from "../../core/utils";
 
 export function Collapsible({
@@ -503,16 +504,10 @@ export function Tooltip({
   }, [open, disabled, side]);
 
   const offset = tooltipOffset[side];
-  // 局部主题域（MidouProvider applyToDocument={false}）把 .dark / data-accent
-  // 挂在包裹 div 上：浮层挂进最近的 [data-accent] 容器继承主题，否则挂 body。
-  const themeRoot =
-    typeof document !== "undefined" ? anchorRef.current?.closest("[data-accent]") : null;
-  const portalTarget =
-    typeof document !== "undefined"
-      ? themeRoot instanceof HTMLElement
-        ? themeRoot
-        : document.body
-      : null;
+  // 浮层 portal 到 document.body 后脱离局部主题域：从最近的 MidouProvider
+  // 取 accent/resolvedMode 镜像到浮层节点（data-accent + .dark），拿回主题
+  // 变量与暗色；reduce-motion 由 MotionConfig 负责。
+  const theme = useTheme();
 
   return (
     <span
@@ -524,13 +519,14 @@ export function Tooltip({
       onBlur={hide}
     >
       {children}
-      {portalTarget
+      {typeof document !== "undefined"
         ? createPortal(
             <AnimatePresence>
               {open && !disabled ? (
                 <motion.span
                   ref={tipRef}
                   role="tooltip"
+                  data-accent={theme.accent}
                   initial={{ opacity: 0, scale: 0.92, x: offset.x, y: offset.y }}
                   animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
                   exit={{ opacity: 0, scale: 0.94, x: offset.x * 0.6, y: offset.y * 0.6 }}
@@ -545,6 +541,7 @@ export function Tooltip({
                   className={cx(
                     "glass-panel pointer-events-none z-50 inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-[11.5px] font-medium text-ink",
                     maxWidth ? "leading-[1.45] whitespace-normal" : "whitespace-nowrap",
+                    theme.resolvedMode === "dark" && "dark",
                   )}
                 >
                   <span>{content}</span>
@@ -556,7 +553,7 @@ export function Tooltip({
                 </motion.span>
               ) : null}
             </AnimatePresence>,
-            portalTarget,
+            document.body,
           )
         : null}
     </span>
