@@ -825,7 +825,7 @@ export function BarChart({
                   width={Math.max(10, groupW - 4)}
                   height={innerH}
                   rx="8"
-                  fill={isHovered ? "color-mix(in oklab, var(--ink) 4.5%, transparent)" : "transparent"}
+                  fill="transparent"
                 />
 
                 {isStacked ? (
